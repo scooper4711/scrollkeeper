@@ -1,13 +1,13 @@
 {
-  "originHash" : "caedd3017018af2708de9fd43fb730dca5ad78afd334f04095dc27b30a92dd9d",
+  "originHash" : "cbf5d610a96ca25fd20d85b59686d0ba5efb7cbcb9472a1799a0b3cb701ed477",
   "pins" : [
     {
       "identity" : "tabletop-kit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scooper4711/tabletop-kit.git",
       "state" : {
-        "revision" : "e13cb6646adb1a158dae6b904656e729bdcf18ce",
-        "version" : "1.25.0"
+        "revision" : "e3b63f9af146f632ba1686e0b637c8b279113bf9",
+        "version" : "1.26.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/weichsel/ZIPFoundation.git",
       "state" : {
-        "revision" : "22787ffb59de99e5dc1fbfe80b19c97a904ad48d",
-        "version" : "0.9.20"
+        "revision" : "e7048f0569f0ba37df26f8357f560b9d25e9a284",
+        "version" : "0.9.21"
       }
     }
   ],
