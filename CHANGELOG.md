@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Requires macOS 15, iPadOS 18 or iOS 18
 - Scrollkeeper tells paizo.com that it is Scrollkeeper, with its version and project page, and no longer names a
   browser as well
 
