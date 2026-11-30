@@ -47,7 +47,7 @@ It is free and open source, and it only accesses files that your own account is 
 
 ## Requirements
 
-macOS 14 or later, iPadOS 17 or later, or iOS 17 or later on the iPhone.
+macOS 15 or later, iPadOS 18 or later, or iOS 18 or later on the iPhone.
 
 ## Installing a release
 
@@ -64,8 +64,7 @@ time:
    about Scrollkeeper.
 3. Click Open Anyway and confirm.
 
-After that it opens normally. On macOS 14 you can instead right-click the app
-and choose Open; from macOS 15 on, that shortcut no longer works.
+After that it opens normally.
 
 ## Tableside Toolkit
 

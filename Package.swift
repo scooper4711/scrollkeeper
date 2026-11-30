@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Scrollkeeper",
-    platforms: [.macOS(.v14), .iOS(.v17)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "ScrollkeeperKit", targets: ["ScrollkeeperKit"]),
         .library(name: "ScrollkeeperUI", targets: ["ScrollkeeperUI"]),
