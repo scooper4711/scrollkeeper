@@ -222,7 +222,7 @@ once, online or off.
 
 ## 10. iPad
 
-10.1 The app also runs on iPad (iPadOS 17 or later) with the same catalog
+10.1 The app also runs on iPad (iPadOS 18 or later) with the same catalog
      sync, artwork, grouping, classification, search, filters, three views,
      detail pane and tags as on the Mac.
 10.2 The account is kept in the iPad's Keychain and the sign-in fields support
@@ -244,7 +244,7 @@ once, online or off.
 10.7 Settings are reached from a button in the toolbar.
 10.8 The Mac and the iPad each sync with Paizo on their own; catalog, tags and
      downloads are not shared between devices.
-10.9 The iPad app runs on the iPhone too (iOS 17 or later), one screen at a
+10.9 The iPad app runs on the iPhone too (iOS 18 or later), one screen at a
      time: the scopes, then the library. The bar holds the title, the
      filters, the downloads and a menu with the view (covers or list), Check
      for New Titles and Settings. The columns view needs more width than a
