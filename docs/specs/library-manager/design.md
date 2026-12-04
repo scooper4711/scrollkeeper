@@ -48,9 +48,13 @@ column at a time. `LibraryWindow` reads the horizontal size class itself, outsid
 the split view, because the columns are compact on the iPad too, and on a
 compact window it builds `phoneToolbar` (filters, downloads, a menu with the
 view, Check for New Titles and Settings), shows the list for the columns view,
-and binds the inspector to an unsaved `showsPhoneDetails`: the saved
-`showInspector` would open an empty sheet at launch. The downloads popover keeps
-`.presentationCompactAdaptation(.popover)`.
+and binds the inspector to `showsPhoneDetails`, a sheet open while a title is
+chosen. The downloads popover keeps `.presentationCompactAdaptation(.popover)`.
+
+On iOS neither `showsPhoneDetails` nor the iPad's `showInspector` is kept between
+launches: no title is chosen at launch, so the pane would open empty, in portrait
+over the library and the sign-in screen (#89). Only the Mac keeps `showInspector`
+(`@AppStorage`), because its details are a column beside the library.
 
 ## How the Paizo library works
 
