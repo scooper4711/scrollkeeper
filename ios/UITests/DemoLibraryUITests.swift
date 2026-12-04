@@ -22,4 +22,19 @@ final class DemoLibraryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Try the Demo Library"].waitForExistence(timeout: 30),
                       "leaving the demo didn't return to signing in")
     }
+
+    /// A pane left open at the last launch stays closed on an iPad (#89): it would cover the demo button.
+    func testDetailsLeftOpenDoNotCoverTheDemoButtonAtLaunch() {
+        let app = XCUIApplication()
+        XCUIDevice.shared.orientation = .portrait
+        app.launchArguments = ["-viewMode", "list", "-showInspector", "YES"]
+        app.launch()
+        let tryDemo = app.buttons["Try the Demo Library"]
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 30), "the sign-in screen offers no demo")
+        XCTAssertFalse(app.staticTexts["No Title Selected"].exists, "the details opened empty at launch")
+
+        tryDemo.tap()
+
+        XCTAssertTrue(app.titleRow("Sample Creature Rulebook").exists, "the first tap didn't open the demo")
+    }
 }

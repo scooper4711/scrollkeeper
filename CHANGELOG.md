@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scrollkeeper tells paizo.com that it is Scrollkeeper, with its version and project page, and no longer names a
   browser as well
 
+### Fixed
+- On the iPad, the details no longer open empty over the library at launch, where they covered Try the Demo
+  Library
+
 ## [2.0.1] - 2026-11-21
 
 ### Fixed

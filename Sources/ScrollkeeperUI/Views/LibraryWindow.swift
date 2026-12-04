@@ -33,10 +33,16 @@ struct LibraryWindow: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
     @AppStorage("viewMode") private var viewMode = ViewMode.covers
-    @AppStorage("showInspector") private var showInspector = LibraryWindow.showsInspectorAtFirst
+    #if os(macOS)
+    /// The Mac's details column sits beside the library, so it stays open between launches.
+    @AppStorage("showInspector") private var showInspector = true
+    #else
+    /// The iPad's details open when a title is chosen. Not kept between launches: no title is chosen then, so the
+    /// pane would open empty and, in portrait, cover the library and the sign-in screen (#89).
+    @State private var showInspector = false
+    #endif
     @State private var selection: LibraryTitle.ID?
-    /// An iPhone's details sheet, open while a title is chosen. Not kept between launches like `showInspector`,
-    /// which would open an empty sheet at launch.
+    /// An iPhone's details sheet, open while a title is chosen. Not kept between launches either.
     @State private var showsPhoneDetails = false
 
     /// - Parameter selecting: the title to show in the details at first; used for previews.
@@ -117,10 +123,8 @@ struct LibraryWindow: View {
 
     // On the iPad the middle of the bar holds the title, so the view picker sits with the buttons.
     #if os(macOS)
-    private static let showsInspectorAtFirst = true
     private static let viewPickerPlacement = ToolbarItemPlacement.principal
     #else
-    private static let showsInspectorAtFirst = false
     private static let viewPickerPlacement = ToolbarItemPlacement.topBarLeading
     private static let viewPickerWidth: CGFloat = 168
     #endif
