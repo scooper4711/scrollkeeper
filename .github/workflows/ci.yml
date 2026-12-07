@@ -28,6 +28,10 @@ jobs:
       - name: Show toolchain
         run: swift --version
 
+      # Dependabot updates only the package's Package.resolved; the iPad app builds from the Xcode project's copy.
+      - name: Check that both Package.resolved files agree
+        run: scripts/check-package-resolved.sh
+
       - name: Lint
         run: |
           command -v swiftlint >/dev/null || brew install swiftlint
