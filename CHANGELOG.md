@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-08
+
 ### Changed
 - Requires macOS 15, iPadOS 18 or iOS 18
 - Scrollkeeper tells paizo.com that it is Scrollkeeper, with its version and project page, and no longer names a
@@ -15,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - On the iPad, the details no longer open empty over the library at launch, where they covered Try the Demo
   Library
+
+[2.1.0]: https://github.com/scooper4711/scrollkeeper/releases/tag/v2.1.0
 
 ## [2.0.1] - 2026-11-21
 
