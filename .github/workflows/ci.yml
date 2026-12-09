@@ -58,6 +58,19 @@ jobs:
       - name: Run the iPad UI tests
         run: scripts/run-ipad-uitests.sh
 
+  test-macos-26:
+    name: Unit tests on macOS 26
+    # The store builds and CI's Macs use Xcode 27 on macOS 27, but the app supports older systems and many people
+    # run macOS 26: this keeps the tests running there (tabletop-kit#140).
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test
+        run: swift test --parallel
+
   sonar:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
