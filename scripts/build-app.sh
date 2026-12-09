@@ -51,6 +51,9 @@ if [ "${CHANNEL:-}" = "appstore" ]; then
         fi
     done
 fi
+# swift build on Xcode 27 stamps the executable with an old SDK, and macOS then gives the app the old look
+# (tabletop-kit#109): stamp the SDK it was built with, before signing.
+.build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp Resources/container-migration.plist "$APP/Contents/Resources/"
 cp Resources/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
