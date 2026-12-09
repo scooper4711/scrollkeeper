@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Check the Xcode matches CI's Macs
         run: |
-          # The build on mac-mini and mbp-m1pro (tabletop-kit#140). Change it with the Macs' Xcode, in every app.
+          # The Xcode build CI's own Macs test on (tabletop-kit#140). Change it with their Xcode, in every app.
           expected="27B52"
           actual="$(xcodebuild -version | awk '/Build version/ {print $3}')"
           if [ "$actual" != "$expected" ]; then
