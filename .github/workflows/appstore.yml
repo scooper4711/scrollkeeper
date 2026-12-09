@@ -25,17 +25,27 @@ permissions:
 jobs:
   package:
     name: Build, validate and deliver
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     environment: app-store
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUNDLE_ID: io.github.scooper4711.Scrollkeeper
       PACKAGER: .store-tools/scripts/package-appstore.sh
       REQUIRE_ICLOUD: "0"
     steps:
+      - name: Check the Xcode matches CI's Macs
+        run: |
+          # The build on mac-mini and mbp-m1pro (tabletop-kit#140). Change it with the Macs' Xcode, in every app.
+          expected="27B52"
+          actual="$(xcodebuild -version | awk '/Build version/ {print $3}')"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Xcode build $actual, but CI's Macs test on $expected"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # scripts/version.sh counts every commit for the build number.
@@ -45,7 +55,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: scooper4711/tabletop-kit
-          ref: 950ad9d98d48eda020ca3278e702adb3d5eecb9d # tabletop-kit v1.28.0
+          ref: 640f8c161c5ed1edc9c470050e72027dfe8cea38 # tabletop-kit v1.33.1
           path: .store-tools
           persist-credentials: false
 
