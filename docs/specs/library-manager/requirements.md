@@ -36,8 +36,8 @@ once, online or off.
 1.5 The user can remove the stored credentials. Removing them, after a
     confirmation, also removes the account's library from the device (the
     library list, covers, descriptions and update checks), so that the next
-    sign-in, with any account, starts a full sync. The user's tags and
-    downloaded files are kept, and the confirmation says so.
+    sign-in, with any account, starts a full sync. The user's tags, chosen types
+    and game systems (7.7) and downloaded files are kept, and the confirmation says so.
 
 1.6 Each way signing in or loading the library can fail has its own
     message, and none leaves a spinner running: a wrong password, no internet
@@ -185,8 +185,10 @@ once, online or off.
     Second Edition, Adventure Card Game, or other.
 7.2 Each title is classified by product type: adventure path, adventure,
     society scenario, quest, bounty, one-shot, Paizo Printables, rulebook,
-    setting, player companion, maps, pawns, cards, fiction, community use, or
-    other. Paizo Printables, a separate catalog of adventure packs, are
+    setting, player companion, maps, pawns, cards, game aids, fiction,
+    community use, or other. Game aids (character sheets, screens, trackers)
+    come only from the user's choice (7.7), since the stores give no type the
+    classifier could go by. Paizo Printables, a separate catalog of adventure packs, are
     recognized by their store category or name even though they are
     adventures.
 7.3 Adventure path volumes record the campaign name, the volume number and the
@@ -199,6 +201,12 @@ once, online or off.
     storefront's starting level when it gives one, otherwise from the title or
     summary.
 7.6 The file formats of a title (PDF, ZIP, ePub) are recorded.
+7.7 In a title's details the user can choose its product type and game system
+    in place of the automatic ones. The menus mark the automatic value, and
+    choosing it again goes back to it. The choices are kept on the device,
+    survive a resync and removing the account, and win over the classifier
+    everywhere: sidebar, filters, columns, search and what other apps are
+    told.
 
 ## 8. Tags
 

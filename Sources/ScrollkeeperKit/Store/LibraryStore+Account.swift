@@ -152,7 +152,7 @@ extension LibraryStore {
     }
 
     private func forgetLibrary() {
-        snapshot = CatalogSnapshot(tags: snapshot.tags)
+        snapshot = CatalogSnapshot(tags: snapshot.tags, choices: snapshot.choices)
         updateCheckLog = UpdateCheckLog()
         lastUpdateCheck = nil
         pendingSKUs = []

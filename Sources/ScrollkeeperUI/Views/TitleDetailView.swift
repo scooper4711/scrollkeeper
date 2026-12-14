@@ -68,12 +68,17 @@ struct TitleDetailView: View {
     }
 }
 
-/// The classification and metadata of a title as label–value rows.
+/// The classification and metadata of a title as label–value rows. Type and game can be changed.
 private struct FactsGrid: View {
+    @Environment(LibraryStore.self) private var store
     let item: LibraryTitle
 
     var body: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 4) {
+            choiceRow("Type", selection: productLine, automatic: item.automaticClassification.productLine,
+                      label: \.label)
+            choiceRow("Game", selection: gameSystem, automatic: item.automaticClassification.gameSystem,
+                      label: \.label)
             ForEach(facts, id: \.label) { fact in
                 GridRow {
                     Text(fact.label)
@@ -87,12 +92,38 @@ private struct FactsGrid: View {
         .font(.callout)
     }
 
+    private var productLine: Binding<ProductLine> {
+        Binding(get: { item.classification.productLine }, set: { store.setProductLine($0, for: item.id) })
+    }
+
+    private var gameSystem: Binding<GameSystem> {
+        Binding(get: { item.classification.gameSystem }, set: { store.setGameSystem($0, for: item.id) })
+    }
+
+    /// A menu of every value, the classifier's own marked, so choosing it again undoes the user's choice.
+    private func choiceRow<Value: CaseIterable & Hashable & Identifiable>(
+        _ title: String, selection: Binding<Value>, automatic: Value, label: KeyPath<Value, String>
+    ) -> some View where Value.AllCases: RandomAccessCollection {
+        GridRow {
+            Text(title)
+                .foregroundStyle(.secondary)
+                .gridColumnAlignment(.trailing)
+            Picker(title, selection: selection) {
+                ForEach(Value.allCases) { value in
+                    Text(value == automatic ? "\(value[keyPath: label]) (automatic)" : value[keyPath: label])
+                        .tag(value)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .help("Scrollkeeper picks this from the store's details. Choose another if it is wrong.")
+        }
+    }
+
     private var facts: [(label: String, value: String)] {
         let classification = item.classification
         let added = item.dateAdded == .distantPast ? "" : item.dateAdded.formatted(date: .abbreviated, time: .omitted)
         let all: [(label: String, value: String)] = [
-            ("Type", classification.productLine.label),
-            ("Game", classification.gameSystem.label),
             ("Author", item.author),
             ("Series", [classification.series, classification.part].filter { !$0.isEmpty }.joined(separator: ", ")),
             ("Number", classification.number.map(String.init) ?? ""),

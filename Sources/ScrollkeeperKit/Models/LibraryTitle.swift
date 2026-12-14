@@ -59,7 +59,12 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
     public var title: String
     public var editions: [Edition]
     public var metadata: ProductMetadata
+    /// The classification shown: the automatic one with the user's choice applied.
     public var classification: Classification
+    /// What the classifier found, before the user's choice.
+    public var automaticClassification: Classification
+    /// The type and game system the user chose.
+    public var choice: ClassificationChoice
     public var tags: [String]
     public var dateAdded: Date
     /// Lowercased text the search field matches against.
@@ -74,6 +79,8 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
         self.editions = editions
         metadata = .empty
         classification = Classification()
+        automaticClassification = Classification()
+        choice = ClassificationChoice()
         tags = []
         dateAdded = editions.compactMap(\.entitlement.dateGranted).max() ?? .distantPast
         searchText = ""

@@ -5,15 +5,19 @@ public struct CatalogSnapshot: Sendable, Equatable {
     public var entitlements: [Entitlement]
     public var metadata: [String: ProductMetadata]
     public var tags: [String: [String]]
+    /// The type and game system the user chose, by title ID.
+    public var choices: [String: ClassificationChoice]
 
     public init(
         entitlements: [Entitlement] = [],
         metadata: [String: ProductMetadata] = [:],
-        tags: [String: [String]] = [:]
+        tags: [String: [String]] = [:],
+        choices: [String: ClassificationChoice] = [:]
     ) {
         self.entitlements = entitlements
         self.metadata = metadata
         self.tags = tags
+        self.choices = choices
     }
 }
 
@@ -27,7 +31,7 @@ public struct EntitlementGrouper: Sendable {
         makeItems(from: snapshot, reusing: [])
     }
 
-    /// Builds the titles, reusing those in `previous` whose entitlements, metadata and tags are
+    /// Builds the titles, reusing those in `previous` whose entitlements, metadata, tags and choices are
     /// unchanged. Classifying is the costly part, so this keeps rebuilds during a sync cheap.
     public func makeItems(from snapshot: CatalogSnapshot, reusing previous: [LibraryTitle]) -> [LibraryTitle] {
         var order: [String] = []
@@ -56,6 +60,7 @@ public struct EntitlementGrouper: Sendable {
         let sku: String
         let metadata: ProductMetadata
         let tags: [String]
+        let choice: ClassificationChoice
 
         init(id: String, entitlements: [Entitlement], snapshot: CatalogSnapshot) {
             self.id = id
@@ -63,10 +68,12 @@ public struct EntitlementGrouper: Sendable {
             sku = entitlements.first?.resolvedSKU ?? ""
             metadata = snapshot.metadata[sku] ?? .empty
             tags = snapshot.tags[id] ?? []
+            choice = snapshot.choices[id] ?? ClassificationChoice()
         }
 
         func matches(_ item: LibraryTitle) -> Bool {
-            guard item.metadata == metadata, item.tags == tags, item.editions.count == entitlements.count else {
+            guard item.metadata == metadata, item.tags == tags, item.choice == choice,
+                  item.editions.count == entitlements.count else {
                 return false
             }
             let previous = item.editions.map(\.entitlement).sorted { $0.packageID < $1.packageID }
@@ -82,12 +89,14 @@ public struct EntitlementGrouper: Sendable {
         item.metadata = group.metadata
         item.tags = group.tags
         let extensions = Set(group.entitlements.map(\.fileExtension).filter { !$0.isEmpty })
-        item.classification = classifier.classify(
+        item.automaticClassification = classifier.classify(
             ClassificationInput(
                 title: title, sku: group.sku, metadata: item.metadata,
                 formats: extensions.sorted().map { $0.uppercased() }
             )
         )
+        item.choice = group.choice
+        item.classification = group.choice.applied(to: item.automaticClassification)
         return item.withDerivedText()
     }
 

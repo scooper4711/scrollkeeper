@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your DriveThruRPG library: add an application key in Settings, and the titles you bought there join your Paizo
   library. A book bought from both stores is one title, Paizo's books are sorted as if bought from Paizo, a book
   taken off sale stays sorted, and with both stores you can filter by store.
+- Choose a title's type and game system in its details when Scrollkeeper sorted it wrong; the menus mark the
+  automatic choice, so you can go back to it. A new type, Game Aids, is there for character sheets, screens and
+  the like.
 
 ### Changed
 

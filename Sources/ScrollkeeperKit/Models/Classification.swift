@@ -38,6 +38,9 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
     case maps
     case pawns
     case cards
+    /// Character sheets, GM screens, trackers and the like. Only the user's choice gives it: stores have no
+    /// type for it that the classifier could go by.
+    case gameAids
     case fiction
     case communityUse
     case other
@@ -59,6 +62,7 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
         case .maps: "Maps"
         case .pawns: "Pawns"
         case .cards: "Cards"
+        case .gameAids: "Game Aids"
         case .fiction: "Fiction"
         case .communityUse: "Community Use"
         case .other: "Other"
@@ -80,6 +84,7 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
         case .maps: "map"
         case .pawns: "figure.stand"
         case .cards: "rectangle.on.rectangle"
+        case .gameAids: "doc.on.clipboard"
         case .fiction: "book.pages"
         case .communityUse: "person.2.wave.2"
         case .other: "square.grid.2x2"
@@ -115,5 +120,26 @@ public struct Classification: Sendable, Equatable {
         return levelRange.lowerBound == levelRange.upperBound
             ? "\(levelRange.lowerBound)"
             : "\(levelRange.lowerBound)–\(levelRange.upperBound)"
+    }
+}
+
+/// The type and game system the user chose for a title, each nil while the automatic one stands.
+public struct ClassificationChoice: Codable, Sendable, Equatable {
+    public var gameSystem: GameSystem?
+    public var productLine: ProductLine?
+
+    public init(gameSystem: GameSystem? = nil, productLine: ProductLine? = nil) {
+        self.gameSystem = gameSystem
+        self.productLine = productLine
+    }
+
+    public var isEmpty: Bool { gameSystem == nil && productLine == nil }
+
+    /// The automatic classification with the chosen values in its place.
+    func applied(to automatic: Classification) -> Classification {
+        var classification = automatic
+        classification.gameSystem = gameSystem ?? automatic.gameSystem
+        classification.productLine = productLine ?? automatic.productLine
+        return classification
     }
 }

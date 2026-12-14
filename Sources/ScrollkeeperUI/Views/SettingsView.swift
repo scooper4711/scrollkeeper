@@ -87,7 +87,8 @@ private struct AccountSettings: View {
         } message: {
             Text("""
             Your email address and password and your Paizo titles are removed from this device; the covers and \
-            summaries go too when no other account is left. Your tags, and the files you downloaded, stay.
+            summaries go too when no other account is left. Your tags, the types and games you chose, \
+            and the files you downloaded stay.
             """)
         }
     }
@@ -147,7 +148,8 @@ private struct DriveThruAccountSettings: View {
         } message: {
             Text("""
             Your application key and your DriveThruRPG titles are removed from this device; the covers and \
-            summaries go too when no other account is left. Your tags, and the files you downloaded, stay.
+            summaries go too when no other account is left. Your tags, the types and games you chose, \
+            and the files you downloaded stay.
             """)
         }
     }

@@ -167,7 +167,7 @@ and the iPad each keep their own catalog, tags and downloads.
 
 | What | Where |
 |---|---|
-| Catalog, summaries, tags | `Library/Application Support/Scrollkeeper/` in the app's container: on the Mac `~/Library/Containers/io.github.scooper4711.Scrollkeeper/Data/` |
+| Catalog, summaries, tags, chosen types and games | `Library/Application Support/Scrollkeeper/` in the app's container: on the Mac `~/Library/Containers/io.github.scooper4711.Scrollkeeper/Data/` |
 | Cover artwork | `Covers/` in the shared folder below |
 | Downloaded files | Mac: `~/Library/Group Containers/<team ID>.io.github.scooper4711.tableside/Scrollkeeper/Files/`, shared with the other Tableside Toolkit apps (changeable in Settings). iPad: `Scrollkeeper/Files/` in the App Group `group.io.github.scooper4711.tableside`, shared the same way |
 | Library list for the toolkit apps | `library.json` in the shared folder (`…/Scrollkeeper/`) |

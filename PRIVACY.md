@@ -13,7 +13,7 @@ Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
 Remove Account, in Settings, removes your email address and password from the Keychain, and your Paizo titles from
-your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags stay, and so do the files you downloaded. The demo library needs no
+your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags, and the types and games you chose for titles, stay, and so do the files you downloaded. The demo library needs no
 account and contacts no one.
 
 ## Your DriveThruRPG account
@@ -27,11 +27,12 @@ under its own privacy policy; the developer sees none of it.
 
 Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device, with the
 product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
-up. Your tags, and the files you downloaded, stay.
+up. Your tags, the types and games you chose for titles, and the files you downloaded stay.
 
 ## What stays on your device
 
-- **Your library list, cover pictures, descriptions and tags** are saved on your device, and so are the
+- **Your library list, cover pictures, descriptions, tags and the types and games you chose for titles** are saved
+  on your device, and so are the
   DriveThruRPG product details Scrollkeeper looked up, so a book taken off sale stays sorted.
 - **The files you download** are saved on your device, in the folder you choose. They are never uploaded.
 - **Your settings**, such as the view you last used, are saved on your device.
