@@ -183,7 +183,15 @@ enum GameSystemRules {
         if pathfinderTitle.matches(title) {
             return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
         }
-        return .other
+        return ruleSystem(sku: sku, brand: brand)
+    }
+
+    /// For a DriveThruRPG title none of the rules above place, its first rule system as DriveThruRPG names it
+    /// ("Savage Worlds"); Other without one. A Paizo title's brand is never a game of its own.
+    private static func ruleSystem(sku: String, brand: String) -> GameSystem {
+        guard DriveThruProductInfo.isDriveThruKey(sku) else { return .other }
+        let first = brand.components(separatedBy: DriveThruMapping.ruleSystemSeparator).first ?? ""
+        return GameSystem.named(first)
     }
 
     private static func systemFromSKUPrefix(_ sku: String) -> GameSystem? {

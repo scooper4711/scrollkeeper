@@ -126,7 +126,7 @@ import Testing
 
 @Suite struct ModelLabelTests {
     @Test func everyGameSystemAndProductLineHasLabelAndSymbol() {
-        #expect(GameSystem.allCases.allSatisfy { !$0.label.isEmpty && $0.id == $0.rawValue })
+        #expect(GameSystem.known.allSatisfy { !$0.label.isEmpty && GameSystem.named($0.id) == $0 })
         #expect(ProductLine.allCases.allSatisfy { !$0.label.isEmpty && !$0.symbolName.isEmpty && $0.id == $0.rawValue })
         #expect(Set(EditionKind.allCases.map(\.label)).count == EditionKind.allCases.count)
     }

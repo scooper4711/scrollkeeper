@@ -22,7 +22,7 @@ struct SidebarView: View {
                 }
             }
             Section("Game") {
-                ForEach(GameSystem.allCases.filter { store.facets.count(for: .gameSystem($0)) > 0 }) { system in
+                ForEach(store.facets.sortedGameSystems) { system in
                     row(.gameSystem(system), system.label, symbol: "dice")
                 }
             }

@@ -149,6 +149,9 @@ public struct LibraryFacets: Equatable, Sendable {
         formats = formatSet.sorted()
     }
 
+    /// The games of the library's titles, in the order they are listed.
+    public var sortedGameSystems: [GameSystem] { GameSystem.sorted(gameSystems.keys) }
+
     public var sortedTags: [String] {
         tags.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }

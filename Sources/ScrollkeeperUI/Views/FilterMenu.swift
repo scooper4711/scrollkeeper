@@ -18,7 +18,7 @@ struct FilterMenu: View {
             }
             Picker("Game", selection: $store.query.gameSystem) {
                 Text("Any Game").tag(GameSystem?.none)
-                ForEach(GameSystem.allCases) { Text($0.label).tag(GameSystem?.some($0)) }
+                ForEach(store.allGameSystems) { Text($0.label).tag(GameSystem?.some($0)) }
             }
             Picker("Type", selection: $store.query.productLine) {
                 Text("Any Type").tag(ProductLine?.none)

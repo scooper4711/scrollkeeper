@@ -182,7 +182,9 @@ once, online or off.
 
 7.1 Each title is classified automatically by game system: Pathfinder First
     Edition, Pathfinder Second Edition, Starfinder First Edition, Starfinder
-    Second Edition, Adventure Card Game, or other.
+    Second Edition, Adventure Card Game, or other. A DriveThruRPG title none
+    of these fit takes the first rule system DriveThruRPG names for it, such
+    as Savage Worlds, as its game.
 7.2 Each title is classified by product type: adventure path, adventure,
     society scenario, quest, bounty, one-shot, Paizo Printables, rulebook,
     setting, player companion, maps, pawns, cards, game aids, fiction,
@@ -208,6 +210,11 @@ once, online or off.
     survive a resync and removing the account, and win over the classifier
     everywhere: sidebar, filters, columns, search and what other apps are
     told.
+7.8 Besides the games listed, the user can type a game's name. Names that
+    differ only in case or spacing are one game, and a typed name that
+    matches a game in the library takes that game's spelling. The sidebar,
+    the filter menu and the game menu list the known games first, then the
+    library's other games by name, and Other last.
 
 ## 8. Tags
 

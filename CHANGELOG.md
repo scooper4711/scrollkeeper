@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Choose a title's type and game system in its details when Scrollkeeper sorted it wrong; the menus mark the
   automatic choice, so you can go back to it. A new type, Game Aids, is there for character sheets, screens and
   the like.
+- DriveThruRPG titles from other games are sorted by the game DriveThruRPG names, such as Savage Worlds, instead of
+  all under Other, and you can type a game for a title that has none.
 
 ### Changed
 
