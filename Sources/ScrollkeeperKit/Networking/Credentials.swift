@@ -10,10 +10,20 @@ public struct Credentials: Sendable, Equatable {
         self.password = password
     }
 
+    /// An application key (DriveThruRPG's way of signing in), kept as the password of a fixed account name.
+    public static func applicationKey(_ key: String) -> Credentials {
+        Credentials(email: applicationKeyAccount, password: key)
+    }
+
+    /// True for credentials made by `applicationKey(_:)`.
+    public var isApplicationKey: Bool { email == Self.applicationKeyAccount }
+
     public var isComplete: Bool { !email.isEmpty && !password.isEmpty }
+
+    static let applicationKeyAccount = "application-key"
 }
 
-/// Where the Paizo account is kept between launches.
+/// Where a store's account is kept between launches.
 public protocol CredentialStore: Sendable {
     func load() -> Credentials?
     func save(_ credentials: Credentials) throws
@@ -50,9 +60,19 @@ public struct KeychainError: Error, Equatable, LocalizedError {
 /// Keeps the account as one internet-password item in the user's Keychain.
 public struct KeychainCredentialStore: CredentialStore {
     private let server: String
+    /// What the item holds, for error messages: "the Paizo password".
+    private let secret: String
 
-    public init(server: String = "store.paizo.com") {
+    /// The item of `source`, filed under its Keychain server.
+    public init(source: LibrarySource = .paizo) {
+        server = source.keychainServer
+        secret = "the \(source.label) \(source.secretName)"
+    }
+
+    /// An item filed under any server. Used by tests, which keep away from the real items.
+    public init(server: String) {
         self.server = server
+        secret = "the password"
     }
 
     public func load() -> Credentials? {
@@ -78,14 +98,14 @@ public struct KeychainCredentialStore: CredentialStore {
         attributes[kSecAttrLabel as String] = "Scrollkeeper (\(server))"
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else {
-            throw KeychainError(operation: "Saving the Paizo password to the Keychain", status: status)
+            throw KeychainError(operation: "Saving \(secret) to the Keychain", status: status)
         }
     }
 
     public func delete() throws {
         let status = SecItemDelete(baseQuery as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeychainError(operation: "Removing the Paizo password from the Keychain", status: status)
+            throw KeychainError(operation: "Removing \(secret) from the Keychain", status: status)
         }
     }
 
