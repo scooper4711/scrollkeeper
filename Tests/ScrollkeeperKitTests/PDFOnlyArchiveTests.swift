@@ -31,6 +31,7 @@ import ZIPFoundation
 
     @Test func leavesOutResourceForks() {
         #expect(!PDFArchive.isKeptPDF("__MACOSX/Pack/._Adventure.pdf"))
+        #expect(!PDFArchive.isKeptPDF("../Escaped.pdf"))
         #expect(PDFArchive.isKeptPDF("Pack/Adventure.Pdf"))
     }
 

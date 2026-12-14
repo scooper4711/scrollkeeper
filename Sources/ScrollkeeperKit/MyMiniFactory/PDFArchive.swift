@@ -16,10 +16,12 @@ enum PDFArchive {
         }
     }
 
-    /// True for a PDF worth keeping: not one of the resource forks a Mac adds to its archives.
+    /// True for a PDF worth keeping: not one of the resource forks a Mac adds to its archives, nor one whose path
+    /// leaves its folder (`../`), which the extractor skips.
     static func isKeptPDF(_ path: String) -> Bool {
         let parts = path.split(separator: "/")
-        guard let last = parts.last, !last.hasPrefix("."), !parts.contains("__MACOSX") else { return false }
+        guard let last = parts.last, !last.hasPrefix("."), !parts.contains("__MACOSX"), !parts.contains("..")
+        else { return false }
         return (path as NSString).pathExtension.lowercased() == "pdf"
     }
 

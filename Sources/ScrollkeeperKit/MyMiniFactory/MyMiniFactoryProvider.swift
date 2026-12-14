@@ -23,7 +23,7 @@ public struct MyMiniFactoryProvider: LibraryProvider {
     public func signIn(with credentials: Credentials) async throws {}
 
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
-        let entitlements = await records.all().map(MyMiniFactoryMapping.entitlement)
+        let entitlements = try await records.all().map(MyMiniFactoryMapping.entitlement)
         await onPage(SyncPage(
             entitlements: entitlements, fetchedCount: entitlements.count, totalCount: entitlements.count, pageNumber: 1
         ))
@@ -45,7 +45,8 @@ public struct MyMiniFactoryProvider: LibraryProvider {
     public func productMetadata(forKeys keys: [String]) async -> [ProductMetadata] {
         let wanted = Set(keys.filter(MyMiniFactoryMapping.isMyMiniFactoryKey))
         guard !wanted.isEmpty else { return [] }
-        let described = await records.all().map(MyMiniFactoryMapping.metadata).filter { wanted.contains($0.sku) }
+        let downloads = (try? await records.all()) ?? []
+        let described = downloads.map(MyMiniFactoryMapping.metadata).filter { wanted.contains($0.sku) }
         return Dictionary(described.map { ($0.sku, $0) }, uniquingKeysWith: { first, _ in first }).values
             .sorted { $0.sku < $1.sku }
     }
@@ -62,6 +63,8 @@ public enum MyMiniFactoryError: Error, Equatable, LocalizedError {
     case noPDFs(name: String)
     /// The download's edition couldn't be found in the library after it was added.
     case notListed(name: String)
+    /// `myminifactory.json` is there but can't be read, as when a newer version wrote it.
+    case recordsUnreadable
 
     public var errorDescription: String? {
         switch self {
@@ -71,6 +74,9 @@ public enum MyMiniFactoryError: Error, Equatable, LocalizedError {
             "Keeping \(name) failed: it holds no PDF, and Scrollkeeper keeps only the PDFs of MyMiniFactory downloads."
         case let .notListed(name):
             "Keeping \(name) failed: Scrollkeeper couldn't add it to the library."
+        case .recordsUnreadable:
+            "Reading your MyMiniFactory downloads failed: their list on this device can't be read, as when a newer "
+                + "version of Scrollkeeper wrote it. It is left as it is."
         }
     }
 }

@@ -188,7 +188,9 @@ Scrollkeeper makes no request to MyMiniFactory (requirement 18.1); the web view 
    file name starts with a Paizo SKU, which becomes the title key with its E. Without an address the file name
    makes both (`mmf-file-<words>`). The metadata of an `mmf-` title is its name;
    `LibrarySource.isStoreOnlyKey` keeps such keys away from Paizo's storefront.
-4. **Sync** (`MyMiniFactoryProvider`): a full sync lists the records, so a removed record's edition goes;
+4. **Sync** (`MyMiniFactoryProvider`): a full sync lists the records, so a removed record's edition goes. A
+   records file that is there but doesn't decode throws `recordsUnreadable` (a missing one is empty), so the sync
+   fails without dropping anything and `add` writes nothing; fields added later must decode with a default;
    `downloadURL` throws `downloadsInBrowser`; at most one download at a time.
 
 ## Components

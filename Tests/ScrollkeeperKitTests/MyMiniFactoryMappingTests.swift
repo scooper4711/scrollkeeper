@@ -48,7 +48,8 @@ import Testing
         ("PZO12001E Pathfinder Player Core.zip", "PZO12001E", "Pathfinder Player Core"),
         ("Sample Dragon PDF.pdf", nil, "Sample Dragon"),
         ("Sample Adventure Pack 1.zip", nil, "Sample Adventure Pack 1"),
-        ("PZO12001.zip", "PZO12001E", "PZO12001")
+        ("PZO12001.zip", "PZO12001E", "PZO12001"),
+        ("PZO9500-6E Sample Module.zip", nil, "PZO9500-6E Sample Module")
     ])
     func readsTheSKUAndNameFromTheFileName(_ fileName: String, sku: String?, name: String) {
         #expect(MyMiniFactoryMapping.paizoSKU(in: fileName) == sku)

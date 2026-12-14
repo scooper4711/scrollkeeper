@@ -22,6 +22,16 @@ public struct MyMiniFactoryDownload: Codable, Sendable, Equatable {
         self.dateAdded = dateAdded
     }
 
+    /// Reads a kept download. Fields added later take a default, so a file written by an older version still reads.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        fileName = try container.decode(String.self, forKey: .fileName)
+        objectID = try container.decodeIfPresent(String.self, forKey: .objectID) ?? ""
+        archiveID = try container.decodeIfPresent(String.self, forKey: .archiveID) ?? ""
+        pdfPaths = try container.decodeIfPresent([String].self, forKey: .pdfPaths) ?? []
+        dateAdded = try container.decodeIfPresent(Date.self, forKey: .dateAdded) ?? .distantPast
+    }
+
     /// True when the download is a zip, which is unpacked; false for a PDF downloaded as it is.
     public var isArchive: Bool { (fileName as NSString).pathExtension.lowercased() == "zip" }
 }

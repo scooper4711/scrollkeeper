@@ -125,6 +125,40 @@ import Testing
         #expect(store.item(id: "PZO1E") != nil)
         #expect(FileManager.default.fileExists(atPath: target.localURL.path))
         let records = MyMiniFactoryRecords(directory: harness.environment.dataDirectory)
-        #expect(await records.all().isEmpty)
+        #expect(try await records.all().isEmpty)
+    }
+
+    @Test func anUnreadableListKeepsTheTitlesAndTheFile() async throws {
+        let store = await harness.makeSyncedStore()
+        let file = try downloaded("Sample Adventure Pack 1.zip", files: Self.pack)
+        try await store.fileMyMiniFactoryDownload(
+            file, from: MyMiniFactoryMappingTests.packAddress, named: "Sample Adventure Pack 1.zip"
+        )
+        await store.waitUntilIdle()
+        let list = harness.environment.dataDirectory.appending(path: MyMiniFactoryRecords.fileName)
+        try Data("not json".utf8).write(to: list)
+
+        store.startFullSync(of: .myMiniFactory)
+        await store.waitUntilIdle()
+
+        #expect(store.item(id: "mmf-100001") != nil)
+        #expect(store.syncs[.myMiniFactory]?.failure == MyMiniFactoryError.recordsUnreadable.localizedDescription)
+        let another = try downloaded("Sample Adventure Pack 2.zip", files: Self.pack)
+        await #expect(throws: MyMiniFactoryError.recordsUnreadable) {
+            try await store.fileMyMiniFactoryDownload(another, from: nil, named: "Sample Adventure Pack 2.zip")
+        }
+        #expect(try String(contentsOf: list, encoding: .utf8) == "not json")
+    }
+
+    @Test func aStoreWithoutMyMiniFactoryKeepsNothing() async throws {
+        let environment = harness.environment
+        let store = LibraryStore(environment: environment, providers: [:])
+        let file = try downloaded("Sample Dragon PDF.pdf")
+
+        let refusal = SourceUnavailableError(operation: "Keeping Sample Dragon PDF.pdf", store: "MyMiniFactory")
+        await #expect(throws: refusal) {
+            try await store.fileMyMiniFactoryDownload(file, from: nil, named: "Sample Dragon PDF.pdf")
+        }
+        #expect(store.items.isEmpty)
     }
 }

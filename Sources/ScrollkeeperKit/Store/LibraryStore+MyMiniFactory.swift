@@ -29,7 +29,10 @@ extension LibraryStore {
             link: address.flatMap(MyMiniFactoryLink.init(url:)), fileName: fileName, pdfPaths: pdfPaths,
             dateAdded: environment.now()
         )
-        try await myMiniFactoryRecords?.add(download)
+        guard let records = myMiniFactoryRecords else {
+            throw SourceUnavailableError(operation: "Keeping \(fileName)", store: LibrarySource.myMiniFactory.label)
+        }
+        try await records.add(download)
         await markMyMiniFactoryAdded()
         // A sync that read the downloads before this one was added would drop it when it completes; one that
         // starts from now on lists it.

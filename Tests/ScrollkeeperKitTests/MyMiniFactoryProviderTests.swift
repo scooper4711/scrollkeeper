@@ -27,17 +27,35 @@ import Testing
         try await provider.records.add(download("Sample Adventure Pack 1.zip"))
         try await provider.records.add(download("Sample Adventure Pack 1 v2.zip"))
 
-        #expect(await provider.records.all().map(\.fileName) == ["Sample Adventure Pack 1 v2.zip"])
+        #expect(try await provider.records.all().map(\.fileName) == ["Sample Adventure Pack 1 v2.zip"])
     }
 
-    @Test func anUnreadableFileListsNothing() async throws {
+    @Test func anUnreadableFileIsAFailureNotAnEmptyLibrary() async throws {
         let file = directory.url.appending(path: MyMiniFactoryRecords.fileName)
         try Data("not json".utf8).write(to: file)
-        let pages = PageCollector()
 
-        try await provider.fetchNew(knownIDs: []) { await pages.add($0) }
+        await #expect(throws: MyMiniFactoryError.recordsUnreadable) {
+            try await provider.fetchNew(knownIDs: []) { _ in }
+        }
+        await #expect(throws: MyMiniFactoryError.recordsUnreadable) {
+            try await provider.records.add(download("Sample Adventure Pack 1.zip"))
+        }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "not json")
+        #expect(await provider.productMetadata(forKeys: ["mmf-100001"]).isEmpty)
+    }
 
-        #expect(await pages.all.first?.entitlements.isEmpty == true)
+    @Test func aMissingFileIsAnEmptyLibrary() async throws {
+        #expect(try await provider.records.all().isEmpty)
+    }
+
+    @Test func readsADownloadKeptWithFewerFields() async throws {
+        let file = directory.url.appending(path: MyMiniFactoryRecords.fileName)
+        try Data(#"[{"fileName": "Sample Pack.zip"}]"#.utf8).write(to: file)
+
+        let kept = try await provider.records.all()
+
+        #expect(kept.map(\.fileName) == ["Sample Pack.zip"])
+        #expect(kept.first?.objectID == "" && kept.first?.pdfPaths == [] && kept.first?.dateAdded == .distantPast)
     }
 
     @Test func describesOnlyItsOwnKeys() async throws {
@@ -67,7 +85,7 @@ import Testing
 
         await provider.forgetLibrary()
 
-        #expect(await provider.records.all().isEmpty)
+        #expect(try await provider.records.all().isEmpty)
         #expect(Credentials.browserSignIn.isComplete)
     }
 
@@ -77,6 +95,9 @@ import Testing
         #expect(MyMiniFactoryError.noPDFs(name: "Minis.zip").localizedDescription == expected)
         #expect(MyMiniFactoryError.notListed(name: "Pack.zip").localizedDescription
             == "Keeping Pack.zip failed: Scrollkeeper couldn't add it to the library.")
+        #expect(MyMiniFactoryError.recordsUnreadable.localizedDescription.hasPrefix(
+            "Reading your MyMiniFactory downloads failed: "
+        ))
     }
 }
 

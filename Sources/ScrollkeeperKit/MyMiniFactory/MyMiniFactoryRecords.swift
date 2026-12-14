@@ -11,18 +11,24 @@ public actor MyMiniFactoryRecords {
         file = directory.appending(path: Self.fileName)
     }
 
-    /// Every download kept, oldest first. Empty when the file is missing or unreadable.
-    public func all() -> [MyMiniFactoryDownload] {
-        guard let data = try? Data(contentsOf: file) else { return [] }
+    /// Every download kept, oldest first; empty when none has been. The file is the only list of them (MyMiniFactory
+    /// can't be asked), so one that is there but can't be read throws `recordsUnreadable` instead of counting as
+    /// empty: a sync would otherwise drop every MyMiniFactory title, and the next download write over the rest.
+    public func all() throws -> [MyMiniFactoryDownload] {
+        guard FileManager.default.fileExists(atPath: file.path) else { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([MyMiniFactoryDownload].self, from: data)) ?? []
+        guard let data = try? Data(contentsOf: file),
+              let downloads = try? decoder.decode([MyMiniFactoryDownload].self, from: data)
+        else { throw MyMiniFactoryError.recordsUnreadable }
+        return downloads
     }
 
-    /// Adds the download, replacing an earlier one of the same archive.
+    /// Adds the download, replacing an earlier one of the same archive. Throws, writing nothing, when the kept
+    /// downloads can't be read.
     public func add(_ download: MyMiniFactoryDownload) throws {
         let packageID = MyMiniFactoryMapping.packageID(for: download)
-        var downloads = all().filter { MyMiniFactoryMapping.packageID(for: $0) != packageID }
+        var downloads = try all().filter { MyMiniFactoryMapping.packageID(for: $0) != packageID }
         downloads.append(download)
         try save(downloads)
     }

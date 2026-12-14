@@ -454,9 +454,10 @@ library listing. Field Guide reads two of them for deities' lore.
      zip whose path would leave the edition's folder is skipped.
 18.3 Each download is one MyMiniFactory edition, kept on the device (`myminifactory.json`); these are the
      MyMiniFactory part of the library, and stay at the next launch. A download of the same archive replaces the
-     earlier one.
+     earlier one. The list is the only copy, so one that is there but can't be read (written by a newer version)
+     is a failure the sync reports: no title is dropped and the file is never written over.
 18.4 A download whose file name starts with a Paizo SKU (`PZO14502-E …`, `PZO12001 …`) joins Paizo's title of
-     that PDF (`PZO14502E`, `PZO12001E`). Anything else is a title of its own, named after the file without its
+     that PDF (`PZO14502E`, `PZO12001E`); an older SKU with a part number (`PZO9500-6E`) doesn't. Anything else is a title of its own, named after the file without its
      extension, SKU or trailing "PDF".
 18.5 A MyMiniFactory edition is never downloaded by Scrollkeeper itself: asking for one that isn't on the device
      says to download it in the MyMiniFactory browser.

@@ -75,6 +75,7 @@ public enum MyMiniFactoryMapping {
         return words.joined(separator: "-")
     }
 
-    private static let leadingSKU = TextPattern(#"^\s*PZO(\d{4,5})(?:-?E)?\b\s*"#)
+    /// Not an older SKU with a part number (`PZO9500-6E`), which would be another product's.
+    private static let leadingSKU = TextPattern(#"^\s*PZO(\d{4,5})(?:-?E)?(?![-0-9])\b\s*"#)
     private static let trailingPDF = TextPattern(#"\s+PDF\s*$"#)
 }
