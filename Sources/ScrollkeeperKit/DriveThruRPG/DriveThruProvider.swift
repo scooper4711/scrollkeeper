@@ -61,6 +61,7 @@ public struct DriveThruProvider: LibraryProvider {
     }
 
     public func forgetLibrary() async {
+        await session.forget()
         await products.forget()
     }
 }

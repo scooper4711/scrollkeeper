@@ -46,7 +46,7 @@ public struct Edition: Sendable, Equatable, Identifiable {
     }
 
     private static let assetPackName = TextPattern(
-        #"Community Use|\bJPE?Gs?\b|\bPNGs?\b|\bLogos?\b|\bIcons?\b|Audiobook|Art Pack"#
+        #"Community Use|\bJPE?Gs?\b|\bPNGs?\b|\bLogos?\b|\bIcons?\b|Audiobook"#
     )
     /// DriveThruRPG's product types for art and publishing material.
     private static let assetPackCategory = TextPattern(#"^(Stock Art|Publisher Resources)$"#)

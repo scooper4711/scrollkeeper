@@ -73,7 +73,7 @@ enum DriveThruMapping {
     ) -> ProductMetadata {
         var metadata = ProductMetadata(sku: "")
         metadata.name = productName(nonEmpty(product?.name) ?? item.name)
-        metadata.summary = HTMLText.plain(product?.descriptionHTML ?? "")
+        metadata.summary = HTMLText.plain(nonEmpty(product?.descriptionHTML) ?? item.shortDescription)
         metadata.coverURL = endpoints.imageAddress(nonEmpty(product?.imagePath) ?? item.imagePath)
         metadata.brand = brand(categories: product?.categories ?? [], filters: item.filters)
         metadata.categoryPath = names(in: item.filters, group: DriveThruFilter.productType)

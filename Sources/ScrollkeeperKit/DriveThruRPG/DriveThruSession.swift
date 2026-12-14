@@ -37,6 +37,14 @@ public actor DriveThruSession {
         keep(try await exchange(account.password))
     }
 
+    /// Drops the token, which holds the customer's email, name and addresses, as when the account is removed.
+    public func forget() {
+        pendingRenewal?.cancel()
+        pendingRenewal = nil
+        cachedToken = ""
+        tokenExpiry = .distantPast
+    }
+
     /// A token, reused until shortly before it expires.
     public func token() async throws -> String {
         if !cachedToken.isEmpty, tokenExpiry.timeIntervalSince(timing.now()) > Self.minimumUsableLife {

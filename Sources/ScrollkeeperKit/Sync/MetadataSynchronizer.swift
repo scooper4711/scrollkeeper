@@ -43,7 +43,7 @@ public struct MetadataSynchronizer: Sendable {
         let unknown = Set(requests.map(\.sku)).subtracting(found.map(\.sku))
         found += unknown.isEmpty ? [] : await fallback(unknown.sorted())
         let bySKU = Dictionary(found.map { ($0.sku, $0) }, uniquingKeysWith: { first, _ in first })
-        let metadata = requests.map { request in
+        let metadata = requests.compactMap { request in
             var product = bySKU[request.sku] ?? ProductMetadata(sku: request.sku)
             if product.coverURL.isEmpty {
                 product.coverURL = request.fallbackImageURL
@@ -51,7 +51,8 @@ public struct MetadataSynchronizer: Sendable {
             return product
         }
         await downloadCovers(for: metadata)
-        return metadata
+        // A DriveThruRPG title whose product couldn't be looked up yet gets no record, so it is asked for again.
+        return metadata.filter { bySKU[$0.sku] != nil || !DriveThruProductInfo.isDriveThruKey($0.sku) }
     }
 
     private func downloadCovers(for metadata: [ProductMetadata]) async {

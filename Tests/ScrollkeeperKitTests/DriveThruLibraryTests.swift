@@ -114,6 +114,23 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
         #expect(FileManager.default.fileExists(atPath: kept.path))
     }
 
+    @Test func titleWhoseLookupFailedGetsItsDetailsAfterTheNextSync() async throws {
+        let harness = signedInHarness(items: [thirdParty])
+        harness.paizo.http.on("GET \(FakeDriveThru.api)products/", text: "", status: 500)
+        let store = await harness.makeSyncedStore()
+        #expect(store.item(id: "dtrpg-370048")?.metadata.summary == "")
+        FakeDriveThru(http: harness.paizo.http).installProducts([
+            "370048": FakeDriveThru.product(sku: "", name: "The Sunken Vault", authors: ["A. Writer"])
+        ])
+
+        store.startFullSync(of: .driveThruRPG)
+        await store.waitUntilIdle()
+
+        let item = try #require(store.item(id: "dtrpg-370048"))
+        #expect(item.metadata.author == "A. Writer")
+        #expect(item.metadata.summary == "An adventure for 1st- through 4th-level characters.")
+    }
+
     @Test func everyPageIsReadUntilAShortOne() async throws {
         let items = (1...51).map {
             FakeDriveThru.item(orderProductID: String(9_000 + $0), productID: String(100 + $0), name: "Book \($0)",

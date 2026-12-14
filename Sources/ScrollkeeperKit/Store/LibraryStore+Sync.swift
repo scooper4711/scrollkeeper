@@ -174,9 +174,13 @@ extension LibraryStore {
         while !pendingSKUs.isEmpty, !Task.isCancelled {
             let batch = Array(pendingSKUs.prefix(StorefrontClient.batchSize))
             pendingSKUs.removeFirst(batch.count)
-            for metadata in await metadataSynchronizer.fetch(metadataRequests(for: batch)) {
+            let found = await metadataSynchronizer.fetch(metadataRequests(for: batch))
+            for metadata in found {
                 snapshot.metadata[metadata.sku] = metadata
             }
+            // Not described yet: asked for again by the next page or sync.
+            let answered = Set(found.map(\.sku))
+            requestedSKUs.subtract(batch.filter { DriveThruProductInfo.isDriveThruKey($0) && !answered.contains($0) })
             artwork.done += batch.count
             rebuildItems()
             batchesSinceSave += 1

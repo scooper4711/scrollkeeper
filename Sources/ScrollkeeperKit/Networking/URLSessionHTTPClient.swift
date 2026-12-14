@@ -73,10 +73,10 @@ public final class URLSessionHTTPClient: HTTPClient {
         (response as? HTTPURLResponse)?.statusCode ?? 0
     }
 
-    /// The app's name, version and project page and nothing else, so Paizo can tell its requests apart, measure
-    /// them and block them if it ever has to.
+    /// The app's name and version, the suite it belongs to and the suite's website, and nothing else, so each store
+    /// can tell its requests apart, measure them and block them if it ever has to.
     static func userAgent(version: String) -> String {
-        "Scrollkeeper/\(version) (+https://github.com/scooper4711/scrollkeeper)"
+        "Scrollkeeper/\(version) (Tableside Toolkit; +https://www.tablesidetoolkit.com)"
     }
 
     /// The running app's version; "0" where there is no app bundle, as in the unit tests.

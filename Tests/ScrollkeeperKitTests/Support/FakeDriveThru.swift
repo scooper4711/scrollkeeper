@@ -102,7 +102,7 @@ struct FakeDriveThru {
     /// One listing item, with one PDF unless `files` are given.
     static func item(
         orderProductID: String, productID: String, name: String, publisherID: Int = 5_549,
-        files: [File] = [], filters: [(String, String)] = []
+        files: [File] = [], filters: [(String, String)] = [], shortDescription: String = ""
     ) -> [String: Any] {
         let fileRecords: [[String: Any]] = (files.isEmpty ? [File(index: 0, name: "book.pdf")] : files).map {
             ["index": $0.index, "filename": $0.name, "title": $0.title, "size": 0,
@@ -113,7 +113,8 @@ struct FakeDriveThru {
             "datePurchased": NSNull(), "fileLastModified": "2026-08-12T09:00:00-05:00",
             "order": ["dateCreated": "2026-09-01T12:00:00-05:00", "orderId": 1],
             "publisher": ["publisherId": publisherID, "name": "Publisher"],
-            "product": ["image": "\(publisherID)/\(productID).webp"],
+            "product": ["image": "\(publisherID)/\(productID).webp",
+                        "description": ["name": name, "shortDescription": shortDescription]],
             "files": fileRecords,
             "filters": filters.map { ["parentName": $0.0, "name": $0.1] }
         ]
