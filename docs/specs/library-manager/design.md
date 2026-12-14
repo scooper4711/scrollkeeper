@@ -172,6 +172,25 @@ In the store, `LibrarySource.driveThruRPG` has its own provider, account, creden
 `LibraryScope.source` filter by store, `LibraryTitle.sources` says where a title comes from, and `FileLocator`
 compares a Paizo edition's name only with Paizo's, so a DriveThruRPG copy never renames a Paizo file.
 
+## How the MyMiniFactory library works
+
+Scrollkeeper makes no request to MyMiniFactory (requirement 18.1); the web view does, as the user's browser.
+
+1. **Account**: `LibrarySource.myMiniFactory` (Keychain server `www.myminifactory.com`). Adding it stores
+   `Credentials.browserSignIn`, a marker with no secret; the browser keeps its own sign-in.
+2. **Filing** (`LibraryStore.fileMyMiniFactoryDownload`): `PDFArchive` lists the PDFs of the file (none: removed,
+   `MyMiniFactoryError.noPDFs`). The download is recorded (`MyMiniFactoryRecords`, `myminifactory.json`), its
+   entitlement added, and `ArchiveExtractor.pdfsOnly` unpacks the PDFs into the edition's folder, which
+   `FileLocator` names "<name> (MyMiniFactory)". Filing waits for a MyMiniFactory sync that read the records before
+   the download was added, since that sync's end drops what it didn't list.
+3. **Mapping** (`MyMiniFactoryMapping`): the download address `/download/<object>?archive_id=<archive>`
+   (`MyMiniFactoryLink`) gives the package `mmf-<object>-<archive>` and the title key `mmf-<object>`, unless the
+   file name starts with a Paizo SKU, which becomes the title key with its E. Without an address the file name
+   makes both (`mmf-file-<words>`). The metadata of an `mmf-` title is its name;
+   `LibrarySource.isStoreOnlyKey` keeps such keys away from Paizo's storefront.
+4. **Sync** (`MyMiniFactoryProvider`): a full sync lists the records, so a removed record's edition goes;
+   `downloadURL` throws `downloadsInBrowser`; at most one download at a time.
+
 ## Components
 
 ```

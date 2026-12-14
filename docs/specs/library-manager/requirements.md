@@ -442,3 +442,24 @@ library listing. Field Guide reads two of them for deities' lore.
      counts the downloads listed and the pages read.
 17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy
      of a demo Paizo rulebook, found by name in the demo's Paizo store.
+
+## 18. MyMiniFactory
+
+18.1 MyMiniFactory's API can't list or download purchases, and its website lets only a browser in (Cloudflare
+     answers any other client with a challenge). So Scrollkeeper never asks MyMiniFactory for anything by itself:
+     the user browses their MyMiniFactory library in a browser inside Scrollkeeper, which they see, and clicks its
+     own Download buttons. Scrollkeeper files what that browser downloaded.
+18.2 Only PDFs are kept: of a zip, the PDFs it holds (not a Mac's `__MACOSX` copies), unpacked into the edition's
+     folder; a PDF as it is. A download with no PDF (miniatures) is removed and the user told so. An entry of a
+     zip whose path would leave the edition's folder is skipped.
+18.3 Each download is one MyMiniFactory edition, kept on the device (`myminifactory.json`); these are the
+     MyMiniFactory part of the library, and stay at the next launch. A download of the same archive replaces the
+     earlier one.
+18.4 A download whose file name starts with a Paizo SKU (`PZO14502-E …`, `PZO12001 …`) joins Paizo's title of
+     that PDF (`PZO14502E`, `PZO12001E`). Anything else is a title of its own, named after the file without its
+     extension, SKU or trailing "PDF".
+18.5 A MyMiniFactory edition is never downloaded by Scrollkeeper itself: asking for one that isn't on the device
+     says to download it in the MyMiniFactory browser.
+18.6 The first kept download adds MyMiniFactory as a store, as Add MyMiniFactory in Settings does; no secret is
+     stored for it. Removing it forgets its editions and the records, and keeps the files.
+18.7 The filter menu's Store picker offers only the stores that are set up.
