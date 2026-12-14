@@ -64,7 +64,7 @@ import Testing
         await store.waitForDownloads()
 
         #expect(store.isDownloaded(target))
-        #expect(target.localURL.lastPathComponent == "Sample Player Rulebook.pdf")
+        #expect(target.localURL.lastPathComponent == "Sample Player Rulebook (DriveThruRPG).pdf")
     }
 
     @Test(arguments: ["products/1", "order_products/1/prepare", "nothing", "/elsewhere"])

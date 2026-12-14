@@ -34,7 +34,8 @@ import Testing
     @Test func productOffSaleFromTheStartIsDescribedFromTheListingAndKept() async throws {
         FakeDriveThru(http: http).installProducts(["422222": FakeDriveThru.product(sku: "", name: "New Book")])
 
-        let found = await makeCatalog().info(for: try items([onSale, withdrawn]))
+        // Oldest first: the product off sale is met before any lookup has given details.
+        let found = await makeCatalog().info(for: try items([withdrawn, onSale]))
         let info = try #require(found["411111"])
 
         #expect(info.titleKey == "dtrpg-411111")
@@ -55,6 +56,19 @@ import Testing
         #expect(info.metadata.summary == "A ruined keep for 3rd-level heroes.")
         #expect(http.count(of: "products/411111") == 2)
         #expect(!FileManager.default.fileExists(atPath: keptFile.path))
+    }
+
+    @Test func refusalOnAnEarlierPageIsKeptOnceALaterPageGivesDetails() async throws {
+        FakeDriveThru(http: http).installProducts(["422222": FakeDriveThru.product(sku: "", name: "New Book")])
+        let catalog = makeCatalog()
+
+        _ = await catalog.info(for: try items([withdrawn]))
+        #expect(!FileManager.default.fileExists(atPath: keptFile.path))
+        _ = await catalog.info(for: try items([onSale]))
+        let kept = await makeCatalog().info(for: try items([withdrawn]))
+
+        #expect(kept["411111"]?.metadata.summary == "A ruined keep for 3rd-level heroes.")
+        #expect(http.count(of: "products/411111") == 1)
     }
 
     @Test func detailsLearnedBeforeAProductWasPulledAreKept() async throws {

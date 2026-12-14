@@ -26,6 +26,9 @@ actor DriveThruProductCatalog {
     /// True once a lookup has given details since launch. Until then a refusal isn't kept: DriveThruRPG refusing
     /// every product means a blocked client or a changed API, not that every book left sale.
     private var hasSeenDetails = false
+    /// Products refused before any lookup gave details, described from the listing. They are kept as soon as one
+    /// does, wherever in the listing it comes: the oldest purchases, listed first, are the likeliest off sale.
+    private var refusedBeforeDetails: [String: DriveThruProductInfo] = [:]
 
     init(client: DriveThruCatalogClient, resolver: DriveThruSKUResolver, endpoints: DriveThruEndpoints,
          directory: URL, now: @escaping @Sendable () -> Date = { Date() }) {
@@ -45,15 +48,24 @@ actor DriveThruProductCatalog {
             let found = await lookUp(item, kept: products[item.productID])
             products[item.productID] = found.info
             if found.isFinal {
-                known?[item.productID] = found.info
-                stale.remove(item.productID)
+                keep(found.info)
                 learned = true
             }
+        }
+        if hasSeenDetails, !refusedBeforeDetails.isEmpty {
+            refusedBeforeDetails.values.forEach(keep)
+            refusedBeforeDetails = [:]
+            learned = true
         }
         if learned {
             save()
         }
         return products
+    }
+
+    private func keep(_ info: DriveThruProductInfo) {
+        known?[info.productID] = info
+        stale.remove(info.productID)
     }
 
     /// The metadata of the products whose title key is among `keys`.
@@ -66,6 +78,7 @@ actor DriveThruProductCatalog {
     func forget() {
         known = [:]
         stale = []
+        refusedBeforeDetails = [:]
         try? FileManager.default.removeItem(at: file)
     }
 
@@ -89,7 +102,12 @@ actor DriveThruProductCatalog {
             return FoundInfo(info: kept, isFinal: true)
         }
         hasSeenDetails = hasSeenDetails || product != nil
-        return await described(item, product: product, isFinal: hasSeenDetails)
+        let found = await described(item, product: product)
+        if product == nil, !hasSeenDetails, found.isFinal {
+            refusedBeforeDetails[item.productID] = found.info
+            return FoundInfo(info: found.info, isFinal: false)
+        }
+        return found
     }
 
     /// The product described from its details or, without them, from the listing. Final unless `isFinal` says

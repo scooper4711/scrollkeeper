@@ -416,10 +416,10 @@ library listing. Field Guide reads two of them for deities' lore.
 17.5 A failed lookup is asked again at the next sync; when DriveThruRPG answers busy, lookups pause for ten
      minutes.
 17.6 With more than one store set up, the sidebar has a Store section and the filter menu a Store picker; a title
-     from both stores matches either. Editions of such a title say which store they come from. The filter is
+     from both stores matches either. Every edition then says which store it comes from. The filter is
      cleared when only one store is left.
 17.7 Quick download prefers paizo.com's edition between equally good ones. A DriveThruRPG copy never renames a
-     Paizo file: it gets " (DriveThruRPG)" after its name when Paizo has one of the same name.
+     Paizo file: its file name always ends in " (DriveThruRPG)", so it doesn't change when Paizo lists a namesake.
 17.8 The status bar shows each running sync with its store's name; a DriveThruRPG full sync, which has no total,
      counts the downloads listed and the pages read.
 17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy

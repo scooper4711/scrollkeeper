@@ -51,9 +51,9 @@ struct EditionRow: View {
         .padding(.vertical, 4)
     }
 
-    /// The format, and the store when the title was bought from more than one.
+    /// The format, and the store whenever the library comes from more than one.
     private var caption: String {
-        item.isFromSeveralStores ? "\(edition.entitlement.source.label) · \(formatDescription)" : formatDescription
+        store.showsSourceFilter ? "\(edition.entitlement.source.label) · \(formatDescription)" : formatDescription
     }
 
     private var heading: some View {

@@ -157,21 +157,21 @@ public struct FileLocator: Sendable {
     private static let extraFile = TextPattern(#"\bmaps?\b|poster|handouts?|\bpawns?\b|\btokens?\b"#)
 
     /// Entitlements of one title can share a name; those get part of their identifier appended. A Paizo edition is
-    /// compared with Paizo's only, so a copy bought from another store never moves a file already downloaded; that
-    /// copy carries its store's name instead ("Player Core (DriveThruRPG)"), and its identifier when one store has
-    /// two of the name.
+    /// compared with Paizo's only, so a copy bought from another store never moves a file already downloaded. That
+    /// copy always carries its store's name ("Player Core (DriveThruRPG)"), so its name doesn't change when Paizo
+    /// lists a namesake later, and its identifier too when one store has two of the name.
     private func baseName(for edition: Edition, in item: LibraryTitle) -> String {
         let entitlement = edition.entitlement
         let name = entitlement.displayName
-        let namesakes = item.editions.map(\.entitlement).filter { $0.displayName == name }
-        let sameStore = namesakes.filter { $0.source == entitlement.source }
+        let sameStore = item.editions.map(\.entitlement)
+            .filter { $0.displayName == name && $0.source == entitlement.source }
         let unique: String
         if entitlement.source == .paizo {
             unique = sameStore.count > 1 ? "\(name) (\(entitlement.packageID.prefix(8)))" : name
         } else if sameStore.count > 1 {
             unique = "\(name) (\(entitlement.source.label) \(entitlement.packageID.suffix(8)))"
         } else {
-            unique = namesakes.count > 1 ? "\(name) (\(entitlement.source.label))" : name
+            unique = "\(name) (\(entitlement.source.label))"
         }
         return FileNameSanitizer.sanitize(unique)
     }
