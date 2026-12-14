@@ -53,9 +53,36 @@ import Testing
         #expect(classify("Klingon Armada Unity", metadata: metadata).productLine == .rulebook)
     }
 
+    @Test(arguments: [
+        (["Campaigns, Adventures & Modules", "Enemies & Monsters"], ProductLine.adventure),
+        (["Maps & Miniatures", "Enemies & Monsters"], .maps)
+    ])
+    func monstersBesideAnAdventureOrMapsKeepThatType(categories: [String], expected: ProductLine) {
+        var metadata = ProductMetadata(sku: "dtrpg-1")
+        metadata.categoryPath = categories
+
+        #expect(classify("Lair of the Beast", metadata: metadata).productLine == expected)
+    }
+
     @Test func harnWorldBooksAreTheSettingNotAdventures() {
         #expect(classify("HarnWorld Master Module, 3rd Edition").productLine == .setting)
+        #expect(classify("HârnWorld Master Module").productLine == .setting)
         #expect(classify("Pathfinder Module: Cradle of Night").productLine == .adventure)
+    }
+
+    @Test func starterSetIsARulebookWhateverTheStoreFilesItUnder() {
+        var metadata = ProductMetadata(sku: "dtrpg-521508")
+        metadata.categoryPath = ["Cards, Props, & Visual Aids"]
+
+        #expect(classify("Vaesen Nordic Horror Roleplaying Starter Set", metadata: metadata).productLine == .rulebook)
+        #expect(classify("Star Trek Adventures Quickstart").productLine == .rulebook)
+    }
+
+    @Test func cardPackIsCards() {
+        var metadata = ProductMetadata(sku: "dtrpg-128668")
+        metadata.categoryPath = ["Pets & Vehicles", "Campaigns, Adventures & Modules", "Gear & Equipment"]
+
+        #expect(classify("Federation Commander: Klingon Ship Card Pack #1", metadata: metadata).productLine == .cards)
     }
 
     @Test func adventureEditionIsTheRulebooksNameNotAnAdventure() {

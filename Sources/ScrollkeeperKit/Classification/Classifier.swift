@@ -128,7 +128,7 @@ enum ProductLineRules {
         // Play aids have no type of their own; DriveThruRPG files some character sheets under "Maps & Miniatures".
         Rule(.other, #"\bCharacter Sheets?\b"#),
         Rule(.adventurePath, #"Adventure Path #\d+"#),
-        Rule(.cards, #"Adventure Card|\bCards\b|\bDeck\b"#),
+        Rule(.cards, #"Adventure Card|\bCards\b|\bCard Packs?\b|\bDeck\b"#),
         Rule(.pawns, #"\bPawns?\b"#),
         Rule(.maps, #"Flip-Mat|Flip-Tiles|Map Pack|Poster Map|Map Folio|Interactive Maps|\bMaps?\b"#),
         Rule(
@@ -141,20 +141,26 @@ enum ProductLineRules {
         Rule(.adventurePath, #"Adventure Path"#),
         // HarnWorld's books are its setting; DriveThruRPG gives the Master Module no type, and its "Module" isn't an
         // adventure.
-        Rule(.setting, #"\bHarnWorld\b"#),
+        Rule(.setting, #"\bH[aâ]rnWorld\b"#),
         // "Savage Worlds Adventure Edition" is a rulebook: the edition's name, not an adventure.
         Rule(.adventure, #"\bModule\b|\bAdventure\b(?! Edition)|Beginner Box Bash"#),
         Rule(.fiction, #"Pathfinder Tales|Starfinder Tales|\bePub\b"#),
         Rule(.playerCompanion, #"Player Companion|Pathfinder Companion"#),
         Rule(.setting, #"Campaign Setting|Chronicles|Lost Omens"#),
-        Rule(.rulebook, #"Roleplaying Game|Rulebook|\bCore\b|Bestiary|Alien Archive|Playtest|\bGuide\b"#)
+        // A starter set or quickstart is the game's rules in brief, whatever type the store gives it.
+        Rule(
+            .rulebook,
+            #"Roleplaying Game|Rulebook|\bCore\b|Bestiary|Alien Archive|Playtest|\bGuide\b|Starter Set|Quickstart"#
+        )
     ]
 
     private static let categoryRules = [
-        // DriveThruRPG's types for player options and monsters are what Paizo sells as rulebooks.
-        Rule(.rulebook, #"Rulebooks|Player Characters|Enemies & Monsters"#),
+        Rule(.rulebook, #"Rulebooks"#),
         Rule(.maps, #"Maps"#),
         Rule(.adventure, #"Adventures"#),
+        // DriveThruRPG's types for player options and monsters are what Paizo sells as rulebooks; they beat a setting
+        // but not maps or adventures, which a product can carry beside them.
+        Rule(.rulebook, #"Player Characters|Enemies & Monsters"#),
         Rule(.setting, #"Setting|Lost Omens"#),
         Rule(.fiction, #"Fiction|Novels"#),
         Rule(.pawns, #"Pawns"#),
