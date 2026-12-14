@@ -14,6 +14,10 @@ final class StoreHarness {
     var builtInTitles: [BuiltInTitle] = []
     /// True to run the store as a build in the App Group would, with a toolkit folder.
     var usesToolkitFolder = false
+    /// Sources besides Paizo, for tests of more than one store.
+    var otherProviders: [LibrarySource: any LibraryProvider] = [:]
+    /// The accounts of those sources, set up before the store is made.
+    var otherCredentials: [LibrarySource: MemoryCredentialStore] = [:]
 
     var toolkitFolder: URL { directory.url.appending(path: "toolkit", directoryHint: .isDirectory) }
 
@@ -48,12 +52,17 @@ final class StoreHarness {
         environment.updateCheckPolicy = updateCheckPolicy
         environment.builtInTitles = builtInTitles
         environment.now = { [clock] in clock.now }
+        for (source, store) in otherCredentials {
+            environment.credentialStores[source] = store
+        }
         if usesToolkitFolder { environment.useToolkitFolder(toolkitFolder) }
         return environment
     }
 
     func makeStore() -> LibraryStore {
-        LibraryStore(environment: environment)
+        let environment = environment
+        let providers = LibraryStore.providers(for: environment).merging(otherProviders) { _, other in other }
+        return LibraryStore(environment: environment, providers: providers)
     }
 
     /// A store that has loaded and finished its first sync.

@@ -141,9 +141,10 @@ complexity budget; ten products per request fits.
 ## Components
 
 ```
-Views ──► LibraryStore ──► CatalogSynchronizer ──► LibraryCatalogClient ─┐
-              │                    │                                     ├─► PaizoSession ─► HTTPClient
-              │                    └─────────────► StorefrontClient ─────┘
+Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
+              │              └─ PaizoProvider ──► CatalogSynchronizer ──► LibraryCatalogClient ─┐
+              │                                                                                 ├─► PaizoSession ─► HTTPClient
+              ├──► MetadataSynchronizer ──► StorefrontClient ───────────────────────────────────┘
               ├──► FileLocator, ArchiveExtractor, FinderTagger
               ├──► LibraryRepository (JSON files)
               ├──► CredentialStore (Keychain)
@@ -163,12 +164,23 @@ Views ──► LibraryStore ──► CatalogSynchronizer ──► LibraryCata
   regular expression: a single chunk can be several hundred kilobytes, which
   the regular expression engine gives up on without reporting an error.
 - `LibraryCatalogClient` — pages and download URL signing.
+- `LibraryProvider` — what the store needs from one store's library: sign in,
+  list it all, list what's new, a download URL, how many downloads it allows at
+  once and whether it answers per-file update lookups. `LibrarySource` names the
+  stores (`paizo`, `driveThruRPG`); `PaizoProvider` wraps `PaizoSession`,
+  `CatalogSynchronizer` and `LibraryCatalogClient`. The store keeps each
+  source's account (`accounts`), sync (`syncs`, one task each) and stored
+  credentials (`LibraryEnvironment.credentials(for:)`) apart, and stamps every
+  `Entitlement` and `RemoteFile` with its source. A full sync drops only what
+  its own source no longer lists; downloads go to the edition's provider, within
+  both the overall limit of five and the provider's own.
 - `StorefrontClient` — anonymous token and batched product metadata.
 
 ### Catalog model
 
 - `Entitlement` — decoded leniently from Paizo's JSON; unknown or missing
-  fields never fail the page.
+  fields never fail the page. Its `source` and `checksum` came later: a stored
+  `catalog.json` without them loads as Paizo's, with no checksum.
 - `EntitlementGrouper` — groups entitlements into `LibraryTitle`s by SKU. The
   SKU is `ProvidedByProductSku`, else the embedded product's SKU, else the
   package's first product SKU; the literal `undefined` counts as missing.
@@ -216,11 +228,16 @@ background, so artwork fills in while the catalog is still loading.
 | `updatechecks.json` | when each edition was last checked for an update |
 | `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
 
-`LibraryStore.signOut()` (requirement 1.5) deletes the credentials, cancels
-the sync, the cover fetch, the update checks and the downloads and waits for
-them, so no late page lands afterwards; then it deletes these files except
-`userdata.json`, and the covers, and clears `hasCompletedFullSync`. Tags and
-the download folder are kept, so signing in again loses nothing the user made.
+`LibraryStore.signOut(from:)` (requirement 1.5) deletes the source's
+credentials. When it was the last account, it cancels every sync, the cover
+fetch, the update checks and the downloads and waits for them, so no late page
+lands afterwards; then it deletes these files except `userdata.json`, and the
+covers. When another account remains, it stops only the source's sync and
+downloads and removes only the source's entitlements from `catalog.json`.
+Either way it clears the source's `hasCompletedFullSync(for:)` (Paizo's keeps
+the key `hasCompletedFullSync` it had before there were other sources). Tags
+and the download folder are kept, so signing in again loses nothing the user
+made.
 
 Titles are derived from these at load time, so improving the classifier never
 needs a migration. Classifying a few thousand titles takes a few hundred
@@ -351,8 +368,10 @@ download finishes, and merges tags found on files into the title at load.
 
 ### Credentials
 
-`KeychainCredentialStore` stores one internet-password item for
-`store.paizo.com`. The app is not associated with the paizo.com domain, so it
+`KeychainCredentialStore` stores one internet-password item per source, under
+the source's `keychainServer` (`store.paizo.com` for Paizo). An application
+key (DriveThruRPG) is stored as the password of the fixed account name
+`application-key` (`Credentials.applicationKey(_:)`). The app is not associated with the paizo.com domain, so it
 cannot read the Passwords app's entry for the site directly; instead the
 Settings fields declare username and password content types, which lets the
 user fill them with Password AutoFill.
