@@ -187,8 +187,9 @@ once, online or off.
     society scenario, quest, bounty, one-shot, Paizo Printables, rulebook,
     setting, player companion, maps, pawns, cards, game aids, fiction,
     community use, or other. Game aids (character sheets, screens, trackers)
-    come only from the user's choice (7.7), since the stores give no type the
-    classifier could go by. Paizo Printables, a separate catalog of adventure packs, are
+    are given automatically only to character sheets, by name, since the
+    stores give no type the classifier could go by; the user can choose it
+    for the rest (7.7). Paizo Printables, a separate catalog of adventure packs, are
     recognized by their store category or name even though they are
     adventures.
 7.3 Adventure path volumes record the campaign name, the volume number and the

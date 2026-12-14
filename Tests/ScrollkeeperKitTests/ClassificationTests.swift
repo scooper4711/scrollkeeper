@@ -39,11 +39,11 @@ import Testing
         #expect(classify(title).productLine == expected)
     }
 
-    @Test func characterSheetsAreOtherWhateverTheStoreFilesThemUnder() {
+    @Test func characterSheetsAreGameAidsWhateverTheStoreFilesThemUnder() {
         var metadata = ProductMetadata(sku: "dtrpg-217835")
         metadata.categoryPath = ["Maps & Miniatures"]
 
-        #expect(classify("Star Trek Adventures FREE character sheets", metadata: metadata).productLine == .other)
+        #expect(classify("Star Trek Adventures FREE character sheets", metadata: metadata).productLine == .gameAids)
     }
 
     @Test func playerOptionsAndMonstersMakeARulebookBeforeASetting() {

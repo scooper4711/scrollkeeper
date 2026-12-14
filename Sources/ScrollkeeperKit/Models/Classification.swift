@@ -38,8 +38,8 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
     case maps
     case pawns
     case cards
-    /// Character sheets, GM screens, trackers and the like. Only the user's choice gives it: stores have no
-    /// type for it that the classifier could go by.
+    /// Character sheets, GM screens, trackers and the like. The classifier gives it only to character sheets, by
+    /// name: stores have no type for the rest that it could go by.
     case gameAids
     case fiction
     case communityUse
