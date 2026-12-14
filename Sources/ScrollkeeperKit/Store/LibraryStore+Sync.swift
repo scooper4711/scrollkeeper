@@ -94,14 +94,16 @@ extension LibraryStore {
         persist { try await $0.save(entitlements: entitlements) }
     }
 
-    /// Adds a page fetched from `source`: known entitlements are updated in place, new ones are added.
+    /// Adds a page fetched from `source`: known entitlements are updated in place, new ones are added. Each one is
+    /// stamped with `source` and matched only among that source's, so that no store can replace another's.
     private func merge(_ page: SyncPage, from source: LibrarySource) {
         var positions: [String: Int] = [:]
-        for (index, entitlement) in snapshot.entitlements.enumerated() {
+        for (index, entitlement) in snapshot.entitlements.enumerated() where entitlement.source == source {
             positions[entitlement.packageID] = index
         }
         var added: [Entitlement] = []
-        for entitlement in page.entitlements {
+        for var entitlement in page.entitlements {
+            entitlement.source = source
             if let index = positions[entitlement.packageID] {
                 snapshot.entitlements[index] = entitlement
             } else {
