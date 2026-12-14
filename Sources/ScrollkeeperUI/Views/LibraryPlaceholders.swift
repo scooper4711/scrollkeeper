@@ -35,12 +35,13 @@ struct EmptyLibraryView: View {
     let openSettings: () -> Void
 
     var body: some View {
-        if store.account == .signedOut {
+        if !store.hasAnyAccount {
             ContentUnavailableView {
-                Label("No Paizo Account", systemImage: "person.crop.circle.badge.questionmark")
+                Label("No Account", systemImage: "person.crop.circle.badge.questionmark")
             } description: {
-                Text("Add your Paizo account in Settings to load your library, or try Scrollkeeper with a demo "
-                     + "library of sample titles and files, which the other Tableside Toolkit apps can use too.")
+                Text("Add your Paizo account or your DriveThruRPG application key in Settings to load your library, "
+                     + "or try Scrollkeeper with a demo library of sample titles and files, which the other "
+                     + "Tableside Toolkit apps can use too.")
             } actions: {
                 #if os(macOS)
                 SettingsLink { Text("Open Settings…") }
@@ -49,7 +50,7 @@ struct EmptyLibraryView: View {
                 #endif
                 Button("Try the Demo Library", action: session.startDemo)
             }
-        } else if store.sync.isRunning {
+        } else if store.isSyncing {
             ContentUnavailableView {
                 Label("Loading Your Library", systemImage: "books.vertical")
             } description: {
@@ -59,7 +60,7 @@ struct EmptyLibraryView: View {
             ContentUnavailableView {
                 Label("No Titles", systemImage: "books.vertical")
             } description: {
-                Text(store.sync.failure.isEmpty ? "Your library is empty." : store.sync.failure)
+                Text(store.visibleSyncs.first?.progress.failure ?? "Your library is empty.")
             } actions: {
                 Button("Load Library") { store.startFullSync() }
             }

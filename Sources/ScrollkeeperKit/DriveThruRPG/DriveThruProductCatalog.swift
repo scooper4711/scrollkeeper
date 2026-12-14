@@ -23,6 +23,9 @@ actor DriveThruProductCatalog {
     /// Products kept by an older version, to be looked up again.
     private var stale: Set<String> = []
     private var pausedUntil = Date.distantPast
+    /// True once a lookup has given details since launch. Until then a refusal isn't kept: DriveThruRPG refusing
+    /// every product means a blocked client or a changed API, not that every book left sale.
+    private var hasSeenDetails = false
 
     init(client: DriveThruCatalogClient, resolver: DriveThruSKUResolver, endpoints: DriveThruEndpoints,
          directory: URL, now: @escaping @Sendable () -> Date = { Date() }) {
@@ -85,7 +88,8 @@ actor DriveThruProductCatalog {
             // Taken off sale since it was looked up: what was learned then still holds.
             return FoundInfo(info: kept, isFinal: true)
         }
-        return await described(item, product: product)
+        hasSeenDetails = hasSeenDetails || product != nil
+        return await described(item, product: product, isFinal: hasSeenDetails)
     }
 
     /// The product described from its details or, without them, from the listing. Final unless `isFinal` says

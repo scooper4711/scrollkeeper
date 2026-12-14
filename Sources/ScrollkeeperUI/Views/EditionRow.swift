@@ -51,11 +51,16 @@ struct EditionRow: View {
         .padding(.vertical, 4)
     }
 
+    /// The format, and the store when the title was bought from more than one.
+    private var caption: String {
+        item.isFromSeveralStores ? "\(edition.entitlement.source.label) · \(formatDescription)" : formatDescription
+    }
+
     private var heading: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(edition.label)
                 .fontWeight(.medium)
-            Text(formatDescription)
+            Text(caption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

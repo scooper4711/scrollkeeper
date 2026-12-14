@@ -2,28 +2,6 @@ import Foundation
 import TablesideShared
 import Observation
 
-public struct SyncProgress: Equatable, Sendable {
-    public var isRunning = false
-    public var fetched = 0
-    public var total = 0
-    /// Why the last sync stopped early; empty when it did not.
-    public var failure = ""
-    /// A refresh checks pages until one holds nothing new, so it can't tell how far it has to go.
-    public var isRefresh = false
-    public var pagesChecked = 0
-    public var newDownloads = 0
-
-    public var fraction: Double { total > 0 ? min(1, Double(fetched) / Double(total)) : 0 }
-
-    /// What a running refresh has done so far, for the status bar.
-    public var refreshStatus: String {
-        guard pagesChecked > 0 else { return "Checking Paizo for new titles…" }
-        let pages = pagesChecked == 1 ? "1 page" : "\(pagesChecked) pages"
-        let found = newDownloads == 1 ? "1 new download" : "\(newDownloads) new downloads"
-        return "Checking for new titles: \(pages) checked, \(found) so far…"
-    }
-}
-
 public struct ArtworkProgress: Equatable, Sendable {
     public var done = 0
     public var total = 0
@@ -196,6 +174,23 @@ public final class LibraryStore {
     public func account(for source: LibrarySource) -> AccountState {
         accounts[source] ?? .signedOut
     }
+
+    /// True once any store has an account: signed in, being checked, or failed.
+    public var hasAnyAccount: Bool { !setUpSources.isEmpty }
+
+    /// True when the library can come from more than one store, so it can be filtered by store.
+    public var showsSourceFilter: Bool { setUpSources.count > 1 }
+
+    /// The syncs that are running or ended with a failure, in `LibrarySource` order, for the status bar.
+    public var visibleSyncs: [(source: LibrarySource, progress: SyncProgress)] {
+        LibrarySource.allCases.compactMap { source in
+            guard let progress = syncs[source], progress.isRunning || !progress.failure.isEmpty else { return nil }
+            return (source, progress)
+        }
+    }
+
+    /// True while any store's sync runs.
+    public var isSyncing: Bool { syncs.values.contains(where: \.isRunning) }
 
     /// The sources with an account, in `LibrarySource` order.
     var setUpSources: [LibrarySource] {

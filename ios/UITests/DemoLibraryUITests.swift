@@ -37,4 +37,25 @@ final class DemoLibraryUITests: XCTestCase {
 
         XCTAssertTrue(app.titleRow("Sample Creature Rulebook").exists, "the first tap didn't open the demo")
     }
+
+    /// The demo is signed in to DriveThruRPG too (#61): its titles show, and the Store filter keeps only them.
+    func testTheStoreFilterKeepsTheDriveThruRPGTitles() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-viewMode", "list"]
+        app.launch()
+        let tryDemo = app.buttons["Try the Demo Library"]
+        XCTAssertTrue(tryDemo.waitForExistence(timeout: 30), "the sign-in screen offers no demo")
+        tryDemo.tap()
+        XCTAssertTrue(app.titleRow("Field Guide Sample Monster Core").exists, "the demo library didn't load")
+
+        app.buttons["Filter"].tap()
+        let driveThru = app.buttons["DriveThruRPG"]
+        XCTAssertTrue(driveThru.waitForExistence(timeout: 10), "the filter menu has no Store choice")
+        driveThru.tap()
+
+        XCTAssertTrue(app.titleRow("Sample Third-Party Adventure: The Sunken Vault").exists,
+                      "the DriveThruRPG title is missing")
+        XCTAssertTrue(app.staticTexts["Sample Player Rulebook"].exists, "the title from both stores is missing")
+        XCTAssertFalse(app.staticTexts["Field Guide Sample Monster Core"].exists, "the Store filter kept a Paizo title")
+    }
 }

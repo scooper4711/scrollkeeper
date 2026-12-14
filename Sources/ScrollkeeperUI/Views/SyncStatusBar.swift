@@ -1,23 +1,24 @@
 import ScrollkeeperKit
 import SwiftUI
 
-/// Progress of the catalog sync and the artwork fetch, shown along the bottom of the window.
+/// Progress of each store's sync and of the artwork fetch, shown along the bottom of the window.
 struct SyncStatusBar: View {
     @Environment(LibraryStore.self) private var store
 
     var body: some View {
-        if store.sync.isRunning || store.artwork.isRunning || !store.sync.failure.isEmpty {
+        if !store.visibleSyncs.isEmpty || store.artwork.isRunning {
             VStack(alignment: .leading, spacing: 6) {
-                if store.sync.isRunning {
-                    catalogProgress
+                ForEach(store.visibleSyncs, id: \.source) { sync in
+                    if sync.progress.isRunning {
+                        catalogProgress(sync.progress)
+                    } else {
+                        Label(sync.progress.failure, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.red)
+                            .font(.callout)
+                    }
                 }
                 if store.artwork.isRunning {
                     artworkProgress
-                }
-                if !store.sync.failure.isEmpty, !store.sync.isRunning {
-                    Label(store.sync.failure, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.red)
-                        .font(.callout)
                 }
             }
             .padding(.horizontal, 14)
@@ -28,20 +29,20 @@ struct SyncStatusBar: View {
         }
     }
 
-    private var catalogProgress: some View {
+    private func catalogProgress(_ sync: SyncProgress) -> some View {
         HStack(spacing: 10) {
-            if store.sync.isRefresh {
+            if sync.isRefresh {
                 ProgressView()
                     .controlSize(.small)
-                Text(store.sync.refreshStatus)
-            } else if store.sync.total > 0 {
-                ProgressView(value: store.sync.fraction)
+                Text(sync.refreshStatus)
+            } else if sync.total > 0 {
+                ProgressView(value: sync.fraction)
                     .frame(maxWidth: 260)
-                Text("Loading library: \(store.sync.fetched) of \(store.sync.total) downloads listed")
+                Text("Loading your \(sync.source.label) library: \(sync.fetched) of \(sync.total) downloads listed")
             } else {
                 ProgressView()
                     .controlSize(.small)
-                Text("Signing in and asking Paizo for your library…")
+                Text(sync.listingStatus)
             }
             Spacer()
             Button("Stop") { store.cancelSync() }

@@ -144,6 +144,8 @@ extension LibraryEnvironment {
             settings: SettingsStore(suiteName: "ScrollkeeperDemo-" + run)
         )
         environment.isDemo = true
+        // Signed in to the demo's DriveThruRPG part too, so the demo shows a title bought from both stores.
+        environment.credentialStores[.driveThruRPG] = InMemoryCredentialStore(.applicationKey(DemoDriveThru.key))
         // The free titles every library has, downloaded from Paizo as in a real one (13.6).
         environment.builtInTitles = BuiltInTitles.all
         // Not on an iPad, where the UI tests need each demo launch to start with nothing downloaded.

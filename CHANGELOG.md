@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Your DriveThruRPG library: add an application key in Settings, and the titles you bought there join your Paizo
+  library. A book bought from both stores is one title, Paizo's books are sorted as if bought from Paizo, a book
+  taken off sale stays sorted, and with both stores you can filter by store.
+
 ## [2.1.0] - 2026-12-08
 
 ### Changed

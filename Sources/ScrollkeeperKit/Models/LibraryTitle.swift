@@ -97,6 +97,15 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
     public var formatsLabel: String { classification.formats.joined(separator: ", ") }
     public var tagsLabel: String { tags.joined(separator: ", ") }
 
+    /// The stores the title's editions come from, in `LibrarySource` order.
+    public var sources: [LibrarySource] {
+        let found = Set(editions.map(\.entitlement.source))
+        return LibrarySource.allCases.filter(found.contains)
+    }
+
+    /// True for a title bought from more than one store; its editions then say which store each comes from.
+    public var isFromSeveralStores: Bool { sources.count > 1 }
+
     /// Fallback artwork from the entitlement itself when the storefront has no cover.
     public var fallbackImageURL: String {
         editions.lazy.compactMap(\.entitlement.productImageURLs.first).first ?? ""

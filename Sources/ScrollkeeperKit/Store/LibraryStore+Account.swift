@@ -14,6 +14,16 @@ extension LibraryStore {
         await signIn(to: .paizo, with: credentials)
     }
 
+    /// Verifies the DriveThruRPG application key and, when accepted, stores it and starts the first sync.
+    public func signIn(applicationKey: String) async {
+        let key = applicationKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else {
+            accounts[.driveThruRPG] = .failed(message: "Enter the application key from your DriveThruRPG account.")
+            return
+        }
+        await signIn(to: .driveThruRPG, with: .applicationKey(key))
+    }
+
     /// Verifies the account with the source and, when accepted, stores it and starts the source's first sync.
     public func signIn(to source: LibrarySource, with credentials: Credentials) async {
         guard let provider = providers[source] else {
@@ -66,6 +76,9 @@ extension LibraryStore {
         }
         // Only now: a sync that ran to its end while being stopped has marked itself complete.
         environment.settings.forgetFullSync(for: source)
+        if !showsSourceFilter {
+            query.clearSource()
+        }
     }
 
     /// The email of the stored Paizo account, or an empty string.

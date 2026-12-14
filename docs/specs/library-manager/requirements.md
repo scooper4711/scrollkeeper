@@ -216,9 +216,11 @@ once, online or off.
 9.2 No account data, tokens or credentials are written to logs or committed to
     the repository.
 9.3 The app does not change anything on the Paizo account.
-9.4 Every request's user agent names the app, its version and its project page
-    and no browser, so Paizo can tell the app's traffic apart, measure it and
-    block it if it ever has to.
+9.4 Every request's user agent names the app, its version, its suite and the
+    suite's website (`Scrollkeeper/<version> (Tableside Toolkit;
+    +https://www.tablesidetoolkit.com)`) and no browser, so Paizo and
+    DriveThruRPG can tell the app's traffic apart, measure it and block it if
+    they ever have to.
 
 ## 10. iPad
 
@@ -394,3 +396,31 @@ library listing. Field Guide reads two of them for deities' lore.
 16.5 The App Store build's entitlements leave out the Downloads folder, which only the updater used; the sandbox,
      network client, chosen download folder, its bookmark and the App Group remain, each with a use to name in review.
 16.6 `PRIVACY.md` is the privacy policy, linked from the Help menu on the Mac and from About on both platforms.
+
+## 17. DriveThruRPG
+
+17.1 Settings has a DriveThruRPG section beside the Paizo one: the user pastes an application key made in their
+     DriveThruRPG account settings, linked from the section. The key is checked with DriveThruRPG before it is
+     kept, stored in the Keychain (server `api.drivethrurpg.com`) and sent only to `api.drivethrurpg.com`. An empty
+     key is refused without a request. Remove Account deletes the key and the DriveThruRPG titles; covers and
+     summaries go too only when no other account is left.
+17.2 Either account alone loads a library; with both, the two are synced side by side and shown as one. A title
+     bought from both stores is one title with the editions of each, named as Paizo names it.
+17.3 A DriveThruRPG product is tied to Paizo's SKU when DriveThruRPG gives one. A Paizo-published product
+     without one is looked up by name in Paizo's store and tied to a SKU whose name matches. Anything else is a
+     title of its own (`dtrpg-<product id>`), classified from DriveThruRPG's rule system and product type filters.
+17.4 A book the user owns stays classified when DriveThruRPG takes it off sale: details learned while it was on
+     sale are kept on the device (`dtrpgproducts.json`), and a product refused from the start is described from
+     the library listing (cover, short description, filters). A refusal is kept only once some lookup has
+     succeeded since launch, so a blocked client doesn't freeze every book as listing-only.
+17.5 A failed lookup is asked again at the next sync; when DriveThruRPG answers busy, lookups pause for ten
+     minutes.
+17.6 With more than one store set up, the sidebar has a Store section and the filter menu a Store picker; a title
+     from both stores matches either. Editions of such a title say which store they come from. The filter is
+     cleared when only one store is left.
+17.7 Quick download prefers paizo.com's edition between equally good ones. A DriveThruRPG copy never renames a
+     Paizo file: it gets " (DriveThruRPG)" after its name when Paizo has one of the same name.
+17.8 The status bar shows each running sync with its store's name; a DriveThruRPG full sync, which has no total,
+     counts the downloads listed and the pages read.
+17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy
+     of a demo Paizo rulebook, found by name in the demo's Paizo store.

@@ -26,6 +26,13 @@ struct SidebarView: View {
                     row(.gameSystem(system), system.label, symbol: "dice")
                 }
             }
+            if store.showsSourceFilter {
+                Section("Store") {
+                    ForEach(LibrarySource.allCases.filter { store.facets.count(for: .source($0)) > 0 }, id: \.self) {
+                        row(.source($0), $0.label, symbol: "storefront")
+                    }
+                }
+            }
             if !store.facets.sortedTags.isEmpty {
                 Section("Tags") {
                     ForEach(store.facets.sortedTags, id: \.self) { tag in

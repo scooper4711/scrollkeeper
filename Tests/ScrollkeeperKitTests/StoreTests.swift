@@ -77,12 +77,22 @@ import Testing
 
     @Test(arguments: [
         (0, 0, "Checking Paizo for new titles…"),
-        (1, 1, "Checking for new titles: 1 page checked, 1 new download so far…"),
-        (4, 9, "Checking for new titles: 4 pages checked, 9 new downloads so far…")
+        (1, 1, "Checking Paizo for new titles: 1 page checked, 1 new download so far…"),
+        (4, 9, "Checking Paizo for new titles: 4 pages checked, 9 new downloads so far…")
     ])
     func refreshStatusSaysHowFarARefreshHasGot(pages: Int, found: Int, expected: String) {
         let progress = SyncProgress(isRunning: true, isRefresh: true, pagesChecked: pages, newDownloads: found)
         #expect(progress.refreshStatus == expected)
+    }
+
+    @Test(arguments: [
+        (0, 0, "Signing in and asking DriveThruRPG for your library…"),
+        (1, 1, "Loading your DriveThruRPG library: 1 download listed, 1 page read…"),
+        (3, 120, "Loading your DriveThruRPG library: 120 downloads listed, 3 pages read…")
+    ])
+    func listingStatusCountsPagesWhenThereIsNoTotal(pages: Int, fetched: Int, expected: String) {
+        let progress = SyncProgress(source: .driveThruRPG, isRunning: true, fetched: fetched, pagesChecked: pages)
+        #expect(progress.listingStatus == expected)
     }
 
     @Test func fullSyncDropsEntitlementsPaizoNoLongerLists() async {
