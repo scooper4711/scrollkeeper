@@ -11,14 +11,19 @@ struct MyMiniFactorySettings: View {
 
     var body: some View {
         Section {
-            HStack {
-                status
-                Spacer()
-                if account != .signedOut {
-                    Button("Remove", role: .destructive) { isConfirmingRemoval = true }
-                        .buttonStyle(.borderless)
+            if store.isDemo {
+                Text("Leave the demo library to add MyMiniFactory.")
+                    .foregroundStyle(.secondary)
+            } else {
+                HStack {
+                    status
+                    Spacer()
+                    if account != .signedOut {
+                        Button("Remove", role: .destructive) { isConfirmingRemoval = true }
+                            .buttonStyle(.borderless)
+                    }
+                    openButton
                 }
-                openButton
             }
         } header: {
             Text("MyMiniFactory")
@@ -43,12 +48,19 @@ struct MyMiniFactorySettings: View {
 
     @ViewBuilder
     private var status: some View {
-        if account == .signedOut {
+        switch account {
+        case .signedOut:
             Label("Not added", systemImage: "person.crop.circle.badge.xmark")
                 .foregroundStyle(.secondary)
-        } else {
+        case .verifying:
+            ProgressView().controlSize(.small)
+        case .signedIn:
             Label("Added", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
+        case let .failed(message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

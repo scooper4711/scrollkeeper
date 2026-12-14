@@ -48,6 +48,8 @@ public struct ScrollkeeperApp: App {
                 .frame(minWidth: 700, minHeight: 500)
         }
         .defaultSize(width: 1100, height: 800)
+        // Reopened at launch it would load MyMiniFactory's page unasked.
+        .restorationBehavior(.disabled)
         #else
         AboutWindow()
         #endif

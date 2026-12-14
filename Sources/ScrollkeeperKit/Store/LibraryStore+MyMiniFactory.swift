@@ -23,6 +23,8 @@ extension LibraryStore {
         _ file: URL, from address: URL?, named fileName: String
     ) async throws -> MyMiniFactoryFiling {
         defer { try? FileManager.default.removeItem(at: file) }
+        // The demo's data is thrown away when it ends, and the demo talks to no real store.
+        guard !isDemo else { throw MyMiniFactoryError.notInDemo }
         let pdfPaths = try await Task.detached { try PDFArchive.pdfPaths(in: file, named: fileName) }.value
         guard !pdfPaths.isEmpty else { throw MyMiniFactoryError.noPDFs(name: fileName) }
         let download = MyMiniFactoryDownload(

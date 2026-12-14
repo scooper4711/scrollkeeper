@@ -162,3 +162,21 @@ import Testing
         #expect(store.items.isEmpty)
     }
 }
+
+@MainActor
+@Suite struct MyMiniFactoryDemoTests {
+    @Test func theDemoLibraryKeepsNoMyMiniFactoryDownload() async throws {
+        let store = LibraryStore(environment: .demo(outside: StubHTTPClient()))
+        let folder = TemporaryDirectory()
+        let file = folder.url.appending(path: "Sample Dragon PDF.pdf")
+        try Data("%PDF".utf8).write(to: file)
+
+        await #expect(throws: MyMiniFactoryError.notInDemo) {
+            try await store.fileMyMiniFactoryDownload(file, from: nil, named: "Sample Dragon PDF.pdf")
+        }
+
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        #expect(store.account(for: .myMiniFactory) == .signedOut)
+        store.endDemo()
+    }
+}

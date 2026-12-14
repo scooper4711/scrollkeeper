@@ -56,6 +56,9 @@ final class MyMiniFactoryBrowserModel: NSObject {
     @ObservationIgnored private var active: [ObjectIdentifier: ActiveDownload] = [:]
     @ObservationIgnored private(set) lazy var webView: WKWebView = makeWebView()
     @ObservationIgnored private var hasWebView = false
+    /// The last MyMiniFactory download address navigated to: a download redirected to a CDN has that address as its
+    /// own, so this one, which names the item and archive, is what it is filed by.
+    @ObservationIgnored private var lastDownloadLink: URL?
 
     init(store: @escaping @MainActor () -> LibraryStore) {
         self.store = store
@@ -75,8 +78,11 @@ final class MyMiniFactoryBrowserModel: NSObject {
     }
 
     /// Signs the browser out: removes its cookies and everything else it kept, as when MyMiniFactory is removed.
-    /// A browser that was never opened is not made for this: that would load MyMiniFactory's page unasked.
+    /// A browser that was never opened is not made for this: that would load MyMiniFactory's page unasked. Downloads
+    /// on their way are canceled, so none files itself, and adds the store again, afterwards.
     func forgetWebsiteData() async {
+        active.values.forEach { $0.download.cancel() }
+        active = [:]
         let dataStore = hasWebView ? webView.configuration.websiteDataStore : Self.dataStore
         await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         downloads = []
@@ -112,13 +118,17 @@ final class MyMiniFactoryBrowserModel: NSObject {
 
     fileprivate func begin(_ download: WKDownload) {
         download.delegate = self
+        let address = [download.originalRequest?.url, lastDownloadLink].compactMap { $0 }
+            .first { MyMiniFactoryLink(url: $0) != nil }
         let entry = BrowserDownload(name: "Download", state: .downloading(0))
         downloads.append(entry)
         let progress = download.progress.observe(\.fractionCompleted) { [weak self] progress, _ in
             let fraction = progress.fractionCompleted
             Task { @MainActor in self?.setState(.downloading(fraction), of: entry.id, onlyWhileDownloading: true) }
         }
-        active[ObjectIdentifier(download)] = ActiveDownload(entryID: entry.id, progress: progress)
+        active[ObjectIdentifier(download)] = ActiveDownload(
+            download: download, entryID: entry.id, progress: progress, address: address
+        )
     }
 
     fileprivate func destination(for download: WKDownload, suggestedName: String) -> URL? {
@@ -126,7 +136,9 @@ final class MyMiniFactoryBrowserModel: NSObject {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "MyMiniFactory-" + UUID().uuidString, directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let name = suggestedName.isEmpty ? "download" : suggestedName
+        // Only a name: the folder holding it is deleted once it is filed.
+        let lastPart = (suggestedName as NSString).lastPathComponent
+        let name = lastPart.isEmpty || lastPart == ".." || lastPart == "/" ? "download" : lastPart
         entry.file = folder.appending(path: name)
         entry.name = name
         active[ObjectIdentifier(download)] = entry
@@ -137,10 +149,9 @@ final class MyMiniFactoryBrowserModel: NSObject {
     fileprivate func finish(_ download: WKDownload) {
         guard let entry = active.removeValue(forKey: ObjectIdentifier(download)), let file = entry.file else { return }
         setState(.filing, of: entry.entryID)
-        let address = download.originalRequest?.url
         Task {
             do {
-                let filing = try await store().fileMyMiniFactoryDownload(file, from: address, named: entry.name)
+                let filing = try await store().fileMyMiniFactoryDownload(file, from: entry.address, named: entry.name)
                 setState(.kept(title: filing.title, pdfCount: filing.pdfCount), of: entry.entryID)
             } catch {
                 setState(.failed(Self.failureText(for: error)), of: entry.entryID)
@@ -192,8 +203,11 @@ final class MyMiniFactoryBrowserModel: NSObject {
 
     /// A download on its way: its row in the list, and where it is saved once WebKit has asked.
     private struct ActiveDownload {
+        let download: WKDownload
         let entryID: UUID
         let progress: NSKeyValueObservation
+        /// The myminifactory.com address it was asked for, when known.
+        let address: URL?
         var file: URL?
         var name = "download"
     }
@@ -204,6 +218,9 @@ extension MyMiniFactoryBrowserModel: WKNavigationDelegate {
     /// Redirects, such as a sign-in's or a download's, stay here.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async
         -> WKNavigationActionPolicy {
+        if let url = action.request.url, MyMiniFactoryLink(url: url) != nil {
+            lastDownloadLink = url
+        }
         if action.shouldPerformDownload { return .download }
         if action.navigationType == .linkActivated, let url = action.request.url, !Self.isMyMiniFactory(url) {
             Self.openOutside(url)
@@ -212,12 +229,19 @@ extension MyMiniFactoryBrowserModel: WKNavigationDelegate {
         return .allow
     }
 
-    /// What the page can't show, or sends as an attachment (a zip, a PDF to save), is downloaded.
+    /// What the page can't show, or sends as an attachment (a zip, a PDF to save), is downloaded, from any host. A
+    /// page of another website, reached by a redirect or a script, isn't shown here but in the user's own browser
+    /// (library-manager 18.10).
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async
         -> WKNavigationResponsePolicy {
         let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")
         let isAttachment = disposition?.lowercased().hasPrefix("attachment") == true
-        return isAttachment || !response.canShowMIMEType ? .download : .allow
+        if isAttachment || !response.canShowMIMEType { return .download }
+        if response.isForMainFrame, let url = response.response.url, !Self.isMyMiniFactory(url) {
+            Self.openOutside(url)
+            return .cancel
+        }
+        return .allow
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {

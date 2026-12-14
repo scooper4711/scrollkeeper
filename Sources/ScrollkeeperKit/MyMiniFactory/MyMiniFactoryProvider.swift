@@ -65,6 +65,8 @@ public enum MyMiniFactoryError: Error, Equatable, LocalizedError {
     case notListed(name: String)
     /// `myminifactory.json` is there but can't be read, as when a newer version wrote it.
     case recordsUnreadable
+    /// The demo library keeps nothing of a real store.
+    case notInDemo
 
     public var errorDescription: String? {
         switch self {
@@ -74,6 +76,9 @@ public enum MyMiniFactoryError: Error, Equatable, LocalizedError {
             "Keeping \(name) failed: it holds no PDF, and Scrollkeeper keeps only the PDFs of MyMiniFactory downloads."
         case let .notListed(name):
             "Keeping \(name) failed: Scrollkeeper couldn't add it to the library."
+        case .notInDemo:
+            "Keeping a MyMiniFactory download failed: the demo library keeps nothing from a real store. Leave the "
+                + "demo library to add MyMiniFactory."
         case .recordsUnreadable:
             "Reading your MyMiniFactory downloads failed: their list on this device can't be read, as when a newer "
                 + "version of Scrollkeeper wrote it. It is left as it is: update Scrollkeeper to read it."

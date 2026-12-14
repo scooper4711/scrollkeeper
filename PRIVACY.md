@@ -36,8 +36,8 @@ in a browser inside the app, where you sign in and click Download yourself. You 
 Scrollkeeper never sees your password. Like any browser, it keeps MyMiniFactory's cookies, and so your sign-in, on
 your device, apart from everything else, and it adds Scrollkeeper's name and version to the browser's name it sends.
 Scrollkeeper itself sends MyMiniFactory nothing. Of each file you download there, it keeps the PDFs in your library
-and deletes the rest, and it keeps a list of those downloads on your device. A link to another website opens in
-your own browser. MyMiniFactory learns what any visit tells it, under its own privacy policy; the developer sees none
+and deletes the rest, and it keeps a list of those downloads on your device. Another website's page, whether you
+click a link to it or are sent there, opens in your own browser. The demo library doesn't offer the browser. MyMiniFactory learns what any visit tells it, under its own privacy policy; the developer sees none
 of it.
 
 Remove, in the MyMiniFactory section of Settings, signs the browser out, deletes what it kept, and removes your

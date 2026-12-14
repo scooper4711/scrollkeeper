@@ -471,7 +471,12 @@ library listing. Field Guide reads two of them for deities' lore.
      `Scrollkeeper/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)` to WebKit's agent. It has back,
      forward, reload and My Library, and lists its downloads with what was kept (the number of PDFs and the title)
      or why nothing was; a failure other than "no PDF" says the file was removed and can be downloaded again.
-18.10 A link the user clicks to a site other than myminifactory.com (or a page asking for a new window there) opens
-     in the default browser; redirects, such as a sign-in's or a download's, stay in the browser.
+18.10 A page of a site other than myminifactory.com opens in the default browser, not in this one: a link the user
+     clicks or a new window is sent there at once, and a page reached by a redirect or a script when it arrives. A
+     download stays a download from any host (MyMiniFactory's files come from a CDN), and is filed by the
+     myminifactory.com address it was asked for.
+18.12 The demo library doesn't offer the browser (Settings says to leave the demo to add MyMiniFactory), and keeps
+     no MyMiniFactory download. On the Mac the browser window isn't reopened at launch. Remove cancels the downloads
+     on their way.
 18.11 A MyMiniFactory edition not on the device offers Download in MyMiniFactory, which opens the browser (a sheet
      over the library on the iPad), and has no Download Again.
