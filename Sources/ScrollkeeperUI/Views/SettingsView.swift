@@ -14,6 +14,7 @@ struct SettingsView: View {
             Form {
                 AccountSettings()
                 DriveThruAccountSettings()
+                MyMiniFactorySettings()
             }
                 .formStyle(.grouped)
                 .tabItem { Label("Accounts", systemImage: "person.crop.circle") }
@@ -32,6 +33,7 @@ struct SettingsView: View {
         Form {
             AccountSettings()
             DriveThruAccountSettings()
+            MyMiniFactorySettings()
             DownloadSettings()
             AboutView()
             AcknowledgmentsView()

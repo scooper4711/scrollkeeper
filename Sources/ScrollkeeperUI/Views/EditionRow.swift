@@ -51,6 +51,8 @@ struct EditionRow: View {
         .padding(.vertical, 4)
     }
 
+    private var isFromMyMiniFactory: Bool { edition.entitlement.source == .myMiniFactory }
+
     /// The format, and the store whenever the library comes from more than one.
     private var caption: String {
         store.showsSourceFilter ? "\(edition.entitlement.source.label) · \(formatDescription)" : formatDescription
@@ -76,6 +78,10 @@ struct EditionRow: View {
             pendingActions(target: target, state: state)
         } else if edition.isSavedElsewhere {
             savedElsewhereActions(target: target, isSaved: !files.isEmpty)
+        } else if files.isEmpty, isFromMyMiniFactory {
+            // Scrollkeeper doesn't download from MyMiniFactory itself (library-manager 18.5).
+            OpenMyMiniFactoryButton(title: "Download in MyMiniFactory")
+                .controlSize(.small)
         } else if files.isEmpty {
             Button("Download") { store.download(target) }
                 .controlSize(.small)
@@ -135,7 +141,9 @@ struct EditionRow: View {
             // On an iPad the downloads are in the App Group, which the Files app doesn't show.
             Button("Show in Finder") { FileOpener.reveal(target.localURL) }
             #endif
-            Button("Download Again") { store.download(target) }
+            if !isFromMyMiniFactory {
+                Button("Download Again") { store.download(target) }
+            }
             Divider()
             Button("Delete Download", role: .destructive) { store.deleteDownload(target) }
         } label: {

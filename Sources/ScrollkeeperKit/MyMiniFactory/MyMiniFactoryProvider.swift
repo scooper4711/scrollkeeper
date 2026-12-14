@@ -76,7 +76,7 @@ public enum MyMiniFactoryError: Error, Equatable, LocalizedError {
             "Keeping \(name) failed: Scrollkeeper couldn't add it to the library."
         case .recordsUnreadable:
             "Reading your MyMiniFactory downloads failed: their list on this device can't be read, as when a newer "
-                + "version of Scrollkeeper wrote it. It is left as it is."
+                + "version of Scrollkeeper wrote it. It is left as it is: update Scrollkeeper to read it."
         }
     }
 }

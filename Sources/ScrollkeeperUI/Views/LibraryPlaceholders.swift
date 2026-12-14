@@ -39,9 +39,9 @@ struct EmptyLibraryView: View {
             ContentUnavailableView {
                 Label("No Account", systemImage: "person.crop.circle.badge.questionmark")
             } description: {
-                Text("Add your Paizo account or your DriveThruRPG application key in Settings to load your library, "
-                     + "or try Scrollkeeper with a demo library of sample titles and files, which the other "
-                     + "Tableside Toolkit apps can use too.")
+                Text("Add your Paizo account, your DriveThruRPG application key or MyMiniFactory in "
+                     + "Settings to load your library, or try Scrollkeeper with a demo library of sample titles "
+                     + "and files, which the other Tableside Toolkit apps can use too.")
             } actions: {
                 #if os(macOS)
                 SettingsLink { Text("Open Settings…") }
