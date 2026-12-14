@@ -94,8 +94,12 @@ enum DriveThruMapping {
         if let paizoBrand = categories.first(where: paizoBrand.matches) {
             return paizoBrand
         }
-        return names(in: filters, group: DriveThruFilter.ruleSystem).map(withShortEdition).joined(separator: " / ")
+        return names(in: filters, group: DriveThruFilter.ruleSystem).map(withShortEdition)
+            .joined(separator: ruleSystemSeparator)
     }
+
+    /// Between the rule systems of a product that has several.
+    static let ruleSystemSeparator = " / "
 
     /// Paizo's Pathfinder Infinite products (art packs, creator resources) name no edition on DriveThruRPG: their
     /// rule system is "Pathfinder / Starfinder" or missing. Pathfinder Infinite opened in 2021, under Second Edition,

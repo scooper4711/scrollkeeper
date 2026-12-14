@@ -174,17 +174,55 @@ enum GameSystemRules {
         if title.localizedCaseInsensitiveContains("Adventure Card") {
             return .cardGame
         }
-        if let system = systemFromBrand(brand) ?? systemFromSKUPrefix(sku) {
+        if DriveThruProductInfo.isDriveThruKey(sku) {
+            return driveThruGame(title: title, sku: sku, ruleSystems: ruleSystems(in: brand))
+        }
+        return systemFromBrand(brand) ?? systemFromSKUPrefix(sku) ?? systemFromTitle(title, sku: sku) ?? .other
+    }
+
+    /// A DriveThruRPG title's game, whatever order DriveThruRPG lists its rule systems in: a Pathfinder or Starfinder
+    /// rule system with an edition, else the first rule system of another game ("Savage Worlds"), else Paizo's rules
+    /// for the title. A plain "Pathfinder" or "Starfinder" rule system with nothing else to go by takes its edition
+    /// from the title, as a title naming the game does.
+    private static func driveThruGame(title: String, sku: String, ruleSystems: [String]) -> GameSystem {
+        let paizoSystems = ruleSystems.filter(paizoGame.matches)
+        if let system = paizoSystems.lazy.compactMap(systemFromBrand).first {
             return system
         }
+        if let other = ruleSystems.first(where: { !paizoGame.matches($0) }) {
+            return GameSystem.named(other)
+        }
+        if let system = systemFromSKUPrefix(sku) ?? systemFromTitle(title, sku: sku) {
+            return system
+        }
+        if paizoSystems.contains(where: { $0.localizedCaseInsensitiveContains("Starfinder") }) {
+            return isSecondEditionStarfinder(title: title, sku: sku) ? .starfinder2 : .starfinder1
+        }
+        if paizoSystems.isEmpty {
+            return .other
+        }
+        return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
+    }
+
+    private static func systemFromTitle(_ title: String, sku: String) -> GameSystem? {
         if title.localizedCaseInsensitiveContains("Starfinder") {
             return isSecondEditionStarfinder(title: title, sku: sku) ? .starfinder2 : .starfinder1
         }
         if pathfinderTitle.matches(title) {
             return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
         }
-        return .other
+        return nil
     }
+
+    /// The rule systems DriveThruRPG names for a title, such as "Savage Worlds" or "Pathfinder 2E Core". A Paizo
+    /// title's brand is never a game of its own.
+    private static func ruleSystems(in brand: String) -> [String] {
+        brand.components(separatedBy: DriveThruMapping.ruleSystemSeparator)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static let paizoGame = TextPattern(#"Pathfinder|Starfinder"#)
 
     private static func systemFromSKUPrefix(_ sku: String) -> GameSystem? {
         skuPrefixes.first(where: { sku.hasPrefix($0.prefix) })?.system
