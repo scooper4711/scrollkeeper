@@ -139,6 +139,9 @@ enum ProductLineRules {
         Rule(.bounty, #"\bBounty\b"#),
         Rule(.oneShot, #"One-Shot"#),
         Rule(.adventurePath, #"Adventure Path"#),
+        // HarnWorld's books are its setting; DriveThruRPG gives the Master Module no type, and its "Module" isn't an
+        // adventure.
+        Rule(.setting, #"\bHarnWorld\b"#),
         // "Savage Worlds Adventure Edition" is a rulebook: the edition's name, not an adventure.
         Rule(.adventure, #"\bModule\b|\bAdventure\b(?! Edition)|Beginner Box Bash"#),
         Rule(.fiction, #"Pathfinder Tales|Starfinder Tales|\bePub\b"#),

@@ -53,6 +53,11 @@ import Testing
         #expect(classify("Klingon Armada Unity", metadata: metadata).productLine == .rulebook)
     }
 
+    @Test func harnWorldBooksAreTheSettingNotAdventures() {
+        #expect(classify("HarnWorld Master Module, 3rd Edition").productLine == .setting)
+        #expect(classify("Pathfinder Module: Cradle of Night").productLine == .adventure)
+    }
+
     @Test func adventureEditionIsTheRulebooksNameNotAnAdventure() {
         var metadata = ProductMetadata(sku: "dtrpg-261539")
         metadata.categoryPath = ["All-in-One Rulebooks"]
