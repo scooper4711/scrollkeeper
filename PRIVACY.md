@@ -13,7 +13,7 @@ Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
 Remove Account, in Settings, removes your email address and password from the Keychain, and your Paizo titles from
-your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags, and the types and games you chose for titles, stay, and so do the files you downloaded. The demo library needs no
+your device; their cover pictures and descriptions go too unless another store is still set up. Your tags, and the types and games you chose for titles, stay, and so do the files you downloaded. The demo library needs no
 account and contacts no one.
 
 ## Your DriveThruRPG account
@@ -26,14 +26,30 @@ search sends Paizo the book's name, not your account. DriveThruRPG learns what a
 under its own privacy policy; the developer sees none of it.
 
 Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device, with the
-product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
+product details it looked up; their cover pictures and descriptions go too unless another store is still set
 up. Your tags, the types and games you chose for titles, and the files you downloaded stay.
+
+## Your MyMiniFactory purchases
+
+MyMiniFactory doesn't let apps list or download what you bought, so Scrollkeeper shows MyMiniFactory's own website
+in a browser inside the app, where you sign in and click Download yourself. You sign in on MyMiniFactory's page:
+Scrollkeeper never sees your password. Like any browser, it keeps MyMiniFactory's cookies, and so your sign-in, on
+your device, apart from everything else, and it adds Scrollkeeper's name and version to the browser's name it sends.
+Scrollkeeper itself sends MyMiniFactory nothing. Of each file you download there, it keeps the PDFs in your library
+and deletes the rest, and it keeps a list of those downloads on your device. A link to another website opens in
+your own browser. MyMiniFactory learns what any visit tells it, under its own privacy policy; the developer sees none
+of it.
+
+Remove, in the MyMiniFactory section of Settings, signs the browser out, deletes what it kept, and removes your
+MyMiniFactory titles and the list of downloads from your device; their cover pictures and descriptions go too unless
+another store is still set up. The PDFs you downloaded stay.
 
 ## What stays on your device
 
 - **Your library list, cover pictures, descriptions, tags and the types and games you chose for titles** are saved
   on your device, and so are the
-  DriveThruRPG product details Scrollkeeper looked up, so a book taken off sale stays sorted.
+  DriveThruRPG product details Scrollkeeper looked up, so a book taken off sale stays sorted, and the list of your
+  MyMiniFactory downloads.
 - **The files you download** are saved on your device, in the folder you choose. They are never uploaded.
 - **Your settings**, such as the view you last used, are saved on your device.
 
@@ -45,7 +61,8 @@ stay in the folder they were saved to.
 ## Network
 
 Scrollkeeper contacts Paizo's servers, and DriveThruRPG's if you add a key (and the servers either store sends it
-to for files and cover pictures), to sign in, read your library and download titles. It contacts no one else. Links you click, such as Paizo's Community
+to for files and cover pictures), to sign in, read your library and download titles. Its MyMiniFactory browser
+visits MyMiniFactory's website, and what that website loads, only as you browse it. It contacts no one else. Links you click, such as Paizo's Community
 Use Policy, open in your browser, under the browser's and that website's own privacy policies.
 
 ## Other apps on your Mac

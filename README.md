@@ -30,6 +30,10 @@ It is free and open source, and it only accesses files that your own account is 
   DriveThruRPG account settings. A book bought from both stores is one title
   with both editions, Paizo's books are sorted as if bought from Paizo, and a
   book DriveThruRPG takes off sale stays sorted. With both, filter by store.
+- Keeps the PDFs you download from your MyMiniFactory library, in MyMiniFactory's
+  own website inside Scrollkeeper (MyMiniFactory doesn't let apps list
+  purchases). A zip's PDFs are kept and the rest left out; a Paizo PDF joins
+  its Paizo title.
 - Downloads your full list of titles with a progress bar, and fetches cover
   artwork and summaries from the public storefront at the same time.
 - Groups the different editions of a product (single file, file per chapter,
@@ -174,6 +178,7 @@ and the iPad each keep their own catalog, tags and downloads.
 | Password | macOS Keychain, service `store.paizo.com` |
 | DriveThruRPG application key | Keychain, service `api.drivethrurpg.com` |
 | DriveThruRPG product details | `dtrpgproducts.json` beside the catalog |
+| MyMiniFactory downloads | `myminifactory.json` beside the catalog; the browser's sign-in in its own WebKit data store |
 
 ## Documentation
 

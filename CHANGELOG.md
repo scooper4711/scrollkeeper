@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the like.
 - DriveThruRPG titles from other games are sorted by the game DriveThruRPG names, such as Savage Worlds, instead of
   all under Other, and you can type a game for a title that has none.
+- Your MyMiniFactory PDFs: open MyMiniFactory in Settings and download from your library there; Scrollkeeper keeps
+  the PDFs of each download in your library and leaves the miniatures out.
 
 ### Changed
 
