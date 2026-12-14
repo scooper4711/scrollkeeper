@@ -215,6 +215,9 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
 - `EntitlementGrouper` — groups entitlements into `LibraryTitle`s by SKU. The
   SKU is `ProvidedByProductSku`, else the embedded product's SKU, else the
   package's first product SKU; the literal `undefined` counts as missing.
+  It keeps the classifier's result as `automaticClassification` and applies
+  the user's `ClassificationChoice` over it as `classification`, which is what
+  everything else reads (requirement 7.7).
 - `EditionKind` — parsed from the entitlement name, tolerant of the spelling
   variants found in the data ("File Per Chapter", "File per Chatper",
   "Singel File", "(Single-File)").
@@ -256,13 +259,14 @@ background, so artwork fills in while the catalog is still loading.
 | `catalog.json` | entitlements |
 | `metadata.json` | storefront metadata by SKU |
 | `userdata.json` | tags by title id |
+| `choices.json` | the type and game system the user chose, by title id (`ClassificationChoice`, nil fields are automatic) |
 | `updatechecks.json` | when each edition was last checked for an update |
 | `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
 
 `LibraryStore.signOut(from:)` (requirement 1.5) deletes the source's
 credentials. When it was the last account, it cancels every sync, the cover
 fetch, the update checks and the downloads and waits for them, so no late page
-lands afterwards; then it deletes these files except `userdata.json`, and the
+lands afterwards; then it deletes these files except `userdata.json` and `choices.json`, and the
 covers. When another account remains, it stops only the source's sync and
 downloads and removes only the source's entitlements from `catalog.json`.
 Either way it clears the source's `hasCompletedFullSync(for:)` (Paizo's keeps
