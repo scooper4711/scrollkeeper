@@ -67,6 +67,14 @@ import Testing
         #expect(target.localURL.lastPathComponent == "Sample Player Rulebook.pdf")
     }
 
+    @Test(arguments: ["products/1", "order_products/1/prepare", "nothing", "/elsewhere"])
+    func demoDriveThruRefusesWhatItDoesNotKnow(path: String) throws {
+        let base = path.hasPrefix("/") ? "https://api.drivethrurpg.com" : "https://api.drivethrurpg.com/api/vBeta/"
+        let request = URLRequest(url: try #require(URL(string: base + path)))
+
+        #expect(DemoDriveThru.response(to: request).statusCode == 404)
+    }
+
     @Test func demoDownloadCanBeCanceled() async throws {
         let store = LibraryStore(environment: .demo(downloadDuration: 30, outside: StubHTTPClient()))
         await store.start()
