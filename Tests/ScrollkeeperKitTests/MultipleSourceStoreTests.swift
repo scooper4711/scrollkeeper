@@ -117,8 +117,11 @@ import Testing
 
     @Test func storeThisVersionCantReachRefusesSignInAndDownloads() async throws {
         _ = await harness.makeSyncedStore()
-        harness.otherProviders = [:]
-        let store = await harness.makeSyncedStore()
+        let environment = harness.environment
+        let paizoOnly = LibraryStore.providers(for: environment).filter { $0.key == .paizo }
+        let store = LibraryStore(environment: environment, providers: paizoOnly)
+        await store.start()
+        await store.waitUntilIdle()
 
         await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
         let item = try #require(store.item(id: "DT1"))

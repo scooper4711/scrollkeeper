@@ -25,6 +25,19 @@ public protocol LibraryProvider: FileStatusLookup {
 
     /// An address the file can be downloaded from without further authentication.
     func downloadURL(for file: RemoteFile) async throws -> URL
+
+    /// What the source itself knows about the titles with these keys, for those the Paizo store doesn't know.
+    func productMetadata(forKeys keys: [String]) async -> [ProductMetadata]
+
+    /// Deletes what the source keeps of the library beside the catalog, as when its account is removed.
+    func forgetLibrary() async
+}
+
+extension LibraryProvider {
+    /// Paizo's titles are described by its store alone.
+    public func productMetadata(forKeys keys: [String]) async -> [ProductMetadata] { [] }
+
+    public func forgetLibrary() async {}
 }
 
 /// A store was asked for something but this version can't talk to it, or doesn't know where an edition came from.

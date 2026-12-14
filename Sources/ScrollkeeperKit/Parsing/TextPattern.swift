@@ -29,7 +29,13 @@ struct TextPattern: Sendable {
     }
 
     func removingMatches(in text: String) -> String {
-        regex.stringByReplacingMatches(in: text, range: fullRange(of: text), withTemplate: "")
+        replacingMatches(in: text, with: "")
+    }
+
+    /// Replaces every match with `replacement`, taken literally.
+    func replacingMatches(in text: String, with replacement: String) -> String {
+        let template = NSRegularExpression.escapedTemplate(for: replacement)
+        return regex.stringByReplacingMatches(in: text, range: fullRange(of: text), withTemplate: template)
     }
 
     private func fullRange(of text: String) -> NSRange {

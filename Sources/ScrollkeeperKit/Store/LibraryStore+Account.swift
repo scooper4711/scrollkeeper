@@ -47,11 +47,21 @@ extension LibraryStore {
             return
         }
         accounts[source] = .signedOut
-        if setUpSources.isEmpty {
+        let isLastAccount = !LibrarySource.allCases.contains { $0 != source && hasAccount($0) }
+        if isLastAccount {
             await stopAccountWork()
-            forgetLibrary()
         } else {
             await stopWork(of: source)
+        }
+        if case .signedIn = account(for: source) {
+            // Signed in again while the old work stopped: a full sync replaces what the old account listed.
+            startFullSync(of: source)
+            return
+        }
+        await providers[source]?.forgetLibrary()
+        if isLastAccount {
+            forgetLibrary()
+        } else {
             forgetEntitlements(of: source)
         }
         // Only now: a sync that ran to its end while being stopped has marked itself complete.
@@ -81,16 +91,31 @@ extension LibraryStore {
         await waitUntilIdle()
     }
 
-    /// Stops the source's sync, its downloads and, for a source that answers them, the update checks.
+    /// True when the source has an account: signed in, or stored while a sign-in to it is checked or has failed
+    /// (after a password change, say). Such an account's library stays when another source's is removed.
+    private func hasAccount(_ source: LibrarySource) -> Bool {
+        if case .signedIn = account(for: source) {
+            return true
+        }
+        return environment.credentials(for: source).load()?.isComplete == true
+    }
+
+    /// Stops the source's sync, its downloads and, for a source that answers them, the update checks. Waits only
+    /// for that work: another source's sync goes on.
     private func stopWork(of source: LibrarySource) async {
-        syncTasks[source]?.cancel()
+        let sync = syncTasks[source]
+        sync?.cancel()
+        var updateCheck: Task<Void, Never>?
         if providers[source]?.supportsFileStatusLookups == true {
-            updateCheckTask?.cancel()
+            updateCheck = updateCheckTask
+            updateCheck?.cancel()
         }
         for job in downloadJobs where job.state.isPending && job.target.remote.source == source {
             cancelDownload(job.target)
         }
-        await waitUntilIdle()
+        await sync?.value
+        await updateCheck?.value
+        await persistTask?.value
     }
 
     private func forgetEntitlements(of source: LibrarySource) {

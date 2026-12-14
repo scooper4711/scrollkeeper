@@ -4,11 +4,16 @@ public struct HTTPResponse: Sendable {
     public let data: Data
     public let statusCode: Int
     public let finalURL: URL?
+    /// The response's header fields, names lowercased.
+    public let headers: [String: String]
 
-    public init(data: Data, statusCode: Int = 200, finalURL: URL? = nil) {
+    public init(data: Data, statusCode: Int = 200, finalURL: URL? = nil, headers: [String: String] = [:]) {
         self.data = data
         self.statusCode = statusCode
         self.finalURL = finalURL
+        self.headers = Dictionary(
+            headers.map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { first, _ in first }
+        )
     }
 
     public var text: String { String(bytes: data, encoding: .utf8) ?? "" }

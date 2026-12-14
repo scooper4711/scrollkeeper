@@ -16,6 +16,7 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
     private let lock = NSLock()
     private var listed: [Entitlement]
     private var lookups: [String] = []
+    private var gate: Gate?
 
     init(source: LibrarySource = .driveThruRPG, library: [Entitlement], maximumConcurrentDownloads: Int = 2) {
         self.source = source
@@ -29,6 +30,12 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
         set { lock.withLock { listed = newValue } }
     }
 
+    /// When set, listings wait until it opens, and a listing canceled meanwhile then ends.
+    var listingGate: Gate? {
+        get { lock.withLock { gate } }
+        set { lock.withLock { gate = newValue } }
+    }
+
     /// The package identifiers the store was asked about, which it should never be.
     var fileStatusLookups: [String] { lock.withLock { lookups } }
 
@@ -37,6 +44,8 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
     }
 
     func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
+        await listingGate?.wait()
+        try Task.checkCancellation()
         let all = library
         await onPage(SyncPage(entitlements: all, fetchedCount: all.count, totalCount: all.count, pageNumber: 1))
     }
@@ -62,5 +71,22 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
         entitlement.source = .driveThruRPG
         entitlement.checksum = "0123456789abcdef"
         return entitlement
+    }
+}
+
+/// Holds back whoever waits on it until it is opened.
+actor Gate {
+    private var isOpen = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        guard !isOpen else { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    func open() {
+        isOpen = true
+        waiters.forEach { $0.resume() }
+        waiters = []
     }
 }

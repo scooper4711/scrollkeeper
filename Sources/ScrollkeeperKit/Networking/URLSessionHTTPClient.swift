@@ -24,7 +24,12 @@ public final class URLSessionHTTPClient: HTTPClient {
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
         let (data, response) = try await session.data(for: request)
-        return HTTPResponse(data: data, statusCode: statusCode(of: response), finalURL: response.url)
+        let fields = (response as? HTTPURLResponse)?.allHeaderFields ?? [:]
+        let headers = Dictionary(
+            fields.compactMap { key, value in (key as? String).map { ($0, "\(value)") } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return HTTPResponse(data: data, statusCode: statusCode(of: response), finalURL: response.url, headers: headers)
     }
 
     public func download(_ request: URLRequest, to destination: URL, progress: @escaping ProgressHandler) async throws {

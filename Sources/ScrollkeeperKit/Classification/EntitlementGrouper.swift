@@ -91,8 +91,11 @@ public struct EntitlementGrouper: Sendable {
         return item.withDerivedText()
     }
 
-    /// The product name when Paizo gives one, otherwise the shortest normalized entitlement name.
-    private func makeTitle(_ entitlements: [Entitlement]) -> String {
+    /// The product name when Paizo gives one, otherwise the shortest normalized entitlement name. Only Paizo's own
+    /// entitlements name a title owned from more than one store, so it is classified as when bought from Paizo.
+    private func makeTitle(_ all: [Entitlement]) -> String {
+        let paizos = all.filter { $0.source == .paizo }
+        let entitlements = paizos.isEmpty ? all : paizos
         let displayTitles = entitlements.map(\.displayName).map(TitleNormalizer.baseTitle).filter { !$0.isEmpty }
         let productName = entitlements.map(\.productName).first(where: { !$0.isEmpty }) ?? ""
         let productTitle = TitleNormalizer.baseTitle(productName)
