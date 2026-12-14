@@ -106,3 +106,22 @@ import Testing
         #expect(LibrarySource.myMiniFactory.secretName == "sign-in")
     }
 }
+
+@Suite struct MyMiniFactoryFilingAddressTests {
+    private let own = URL(string: "https://www.myminifactory.com/download/100001?archive_id=200001")
+    private let remembered = URL(string: "https://www.myminifactory.com/download/100002?archive_id=200002")
+    private let cdn = URL(string: "https://cdn.example.com/files/pack.zip")
+
+    @Test func aDownloadsOwnAddressComesFirst() {
+        #expect(MyMiniFactoryLink.filingAddress(own: own, remembered: remembered) == own)
+    }
+
+    @Test func aRedirectedDownloadIsFiledByTheAddressItWasAskedFor() {
+        #expect(MyMiniFactoryLink.filingAddress(own: cdn, remembered: remembered) == remembered)
+    }
+
+    @Test func withoutEitherItIsKnownByItsName() {
+        #expect(MyMiniFactoryLink.filingAddress(own: cdn, remembered: nil) == nil)
+        #expect(MyMiniFactoryLink.filingAddress(own: nil, remembered: cdn) == nil)
+    }
+}

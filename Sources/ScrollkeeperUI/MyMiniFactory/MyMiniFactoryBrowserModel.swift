@@ -64,6 +64,9 @@ final class MyMiniFactoryBrowserModel: NSObject {
         self.store = store
     }
 
+    /// The library downloads are filed into.
+    var library: LibraryStore { store() }
+
     func goBack() { webView.goBack() }
 
     func goForward() { webView.goForward() }
@@ -81,8 +84,12 @@ final class MyMiniFactoryBrowserModel: NSObject {
     /// A browser that was never opened is not made for this: that would load MyMiniFactory's page unasked. Downloads
     /// on their way are canceled, so none files itself, and adds the store again, afterwards.
     func forgetWebsiteData() async {
-        active.values.forEach { $0.download.cancel() }
+        for entry in active.values {
+            entry.download.cancel { _ in }
+            if let file = entry.file { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        }
         active = [:]
+        lastDownloadLink = nil
         let dataStore = hasWebView ? webView.configuration.websiteDataStore : Self.dataStore
         await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         downloads = []
@@ -118,8 +125,8 @@ final class MyMiniFactoryBrowserModel: NSObject {
 
     fileprivate func begin(_ download: WKDownload) {
         download.delegate = self
-        let address = [download.originalRequest?.url, lastDownloadLink].compactMap { $0 }
-            .first { MyMiniFactoryLink(url: $0) != nil }
+        let address = MyMiniFactoryLink.filingAddress(own: download.originalRequest?.url, remembered: lastDownloadLink)
+        lastDownloadLink = nil
         let entry = BrowserDownload(name: "Download", state: .downloading(0))
         downloads.append(entry)
         let progress = download.progress.observe(\.fractionCompleted) { [weak self] progress, _ in
@@ -240,6 +247,10 @@ extension MyMiniFactoryBrowserModel: WKNavigationDelegate {
         if response.isForMainFrame, let url = response.response.url, !Self.isMyMiniFactory(url) {
             Self.openOutside(url)
             return .cancel
+        }
+        if response.isForMainFrame {
+            // The remembered address led to a page, not a download.
+            lastDownloadLink = nil
         }
         return .allow
     }

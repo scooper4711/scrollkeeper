@@ -9,9 +9,31 @@ struct MyMiniFactoryBrowser: View {
 
     @Environment(MyMiniFactoryBrowserModel.self) private var model
 
+    /// The rules hold whichever way the browser is opened (Settings, an edition, the Mac's Window menu): not in the
+    /// demo library, and opening it adds the store, so Remove is there to sign it out (library-manager 18.12).
     var body: some View {
+        if model.library.isDemo {
+            ContentUnavailableView(
+                "Not in the Demo Library", systemImage: "books.vertical",
+                description: Text("Leave the demo library to add MyMiniFactory.")
+            )
+            .navigationTitle("MyMiniFactory")
+        } else {
+            browser
+                .task { await addStore() }
+        }
+    }
+
+    private func addStore() async {
+        if model.library.account(for: .myMiniFactory) == .signedOut {
+            await model.library.addMyMiniFactory()
+        }
+    }
+
+    private var browser: some View {
         VStack(spacing: 0) {
-            Text("Download from your MyMiniFactory library here. Scrollkeeper keeps the PDFs and leaves the rest.")
+            Text(Self.explanation)
+                .multilineTextAlignment(.center)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -26,6 +48,9 @@ struct MyMiniFactoryBrowser: View {
         .navigationTitle(model.pageTitle.isEmpty ? "MyMiniFactory" : model.pageTitle)
         .toolbar { navigationControls }
     }
+
+    private static let explanation = "Scrollkeeper doesn't read your MyMiniFactory library by itself: click "
+        + "Download on an item here, and its PDFs join your library. The rest of the download is left out."
 
     @ToolbarContentBuilder
     private var navigationControls: some ToolbarContent {

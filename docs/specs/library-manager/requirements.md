@@ -474,9 +474,11 @@ library listing. Field Guide reads two of them for deities' lore.
 18.10 A page of a site other than myminifactory.com opens in the default browser, not in this one: a link the user
      clicks or a new window is sent there at once, and a page reached by a redirect or a script when it arrives. A
      download stays a download from any host (MyMiniFactory's files come from a CDN), and is filed by the
-     myminifactory.com address it was asked for.
-18.12 The demo library doesn't offer the browser (Settings says to leave the demo to add MyMiniFactory), and keeps
-     no MyMiniFactory download. On the Mac the browser window isn't reopened at launch. Remove cancels the downloads
+     myminifactory.com address it was asked for: its own, else the download address navigated to just before it,
+     used once and forgotten when that address shows a page; else by its file name.
+18.12 The demo library doesn't offer the browser (Settings, and the browser itself however it is opened, say to
+     leave the demo to add MyMiniFactory), and keeps no MyMiniFactory download. Opening the browser by any way adds
+     the store, so Remove is there to sign it out. On the Mac the browser window isn't reopened at launch. Remove cancels the downloads
      on their way.
 18.11 A MyMiniFactory edition not on the device offers Download in MyMiniFactory, which opens the browser (a sheet
      over the library on the iPad), and has no Download Again.

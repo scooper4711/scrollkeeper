@@ -63,6 +63,13 @@ public struct MyMiniFactoryLink: Sendable, Equatable {
         return archiveID.isEmpty ? base : base + "?archive_id=\(archiveID)"
     }
 
+    /// The address a browser download is filed by: its own request's when that is a MyMiniFactory download address,
+    /// else the one remembered from the navigation that led to it (a download redirected to a CDN), else none, so
+    /// it is known by its file name. The remembered one is used once: the browser forgets it after this.
+    public static func filingAddress(own: URL?, remembered: URL?) -> URL? {
+        [own, remembered].compactMap { $0 }.first { MyMiniFactoryLink(url: $0) != nil }
+    }
+
     private static let hosts: Set<String> = ["www.myminifactory.com", "myminifactory.com"]
 
     private static func isNumber(_ text: String) -> Bool {
