@@ -467,7 +467,9 @@ library listing. Field Guide reads two of them for deities' lore.
 18.7 The filter menu's Store picker offers only the stores that are set up.
 18.8 Settings has a MyMiniFactory section: Open MyMiniFactory adds the store and opens the browser (a window on the
      Mac, inside Settings on the iPad), and Remove, after a confirmation, removes the store and signs the browser
-     out, deleting everything it kept. A browser never opened isn't made just to be signed out.
+     out, deleting everything it kept. Remove ends the visit with no request: the Mac's browser window closes, the
+     iPad's sheet goes, and the page is left blank; the next opening loads the library. A browser never opened
+     isn't made just to be signed out. A PDF the server would show in the page is downloaded and kept instead.
 18.9 The browser keeps its sign-in in a website data store of its own, which lasts between launches, and adds
      `Scrollkeeper/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)` to WebKit's agent. It has back,
      forward, reload and My Library, and lists its downloads with what was kept (the number of PDFs and the title)

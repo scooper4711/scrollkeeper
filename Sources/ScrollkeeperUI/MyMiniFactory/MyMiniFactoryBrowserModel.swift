@@ -58,7 +58,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
     @ObservationIgnored private var hasWebView = false
     /// The last MyMiniFactory download address navigated to: a download redirected to a CDN has that address as its
     /// own, so this one, which names the item and archive, is what it is filed by.
-    @ObservationIgnored private var lastDownloadLink: URL?
+    @ObservationIgnored var lastDownloadLink: URL?
 
     init(store: @escaping @MainActor () -> LibraryStore) {
         self.store = store
@@ -93,7 +93,20 @@ final class MyMiniFactoryBrowserModel: NSObject {
         let dataStore = hasWebView ? webView.configuration.websiteDataStore : Self.dataStore
         await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         downloads = []
-        if hasWebView { showLibrary() }
+        if hasWebView { endVisit() }
+    }
+
+    /// Stops the page and leaves the browser blank, without a request: the next opening loads the library.
+    private func endVisit() {
+        webView.stopLoading()
+        webView.loadHTMLString("", baseURL: nil)
+        isPresented = false
+    }
+
+    /// True when no MyMiniFactory page is open: never loaded, or blank after Remove.
+    var isBlank: Bool {
+        guard let url = webView.url else { return true }
+        return url.scheme == "about" || url.host() == nil
     }
 
     private static var dataStore: WKWebsiteDataStore { WKWebsiteDataStore(forIdentifier: dataStoreID) }
@@ -114,7 +127,6 @@ final class MyMiniFactoryBrowserModel: NSObject {
             view.observe(\.isLoading) { [weak self] view, _ in self?.update { $0.isLoading = view.isLoading } },
             view.observe(\.title) { [weak self] view, _ in self?.update { $0.pageTitle = view.title ?? "" } }
         ]
-        view.load(URLRequest(url: Self.libraryURL))
         return view
     }
 
@@ -123,7 +135,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
         MainActor.assumeIsolated { change(self) }
     }
 
-    fileprivate func begin(_ download: WKDownload) {
+    func begin(_ download: WKDownload) {
         download.delegate = self
         let address = MyMiniFactoryLink.filingAddress(own: download.originalRequest?.url, remembered: lastDownloadLink)
         lastDownloadLink = nil
@@ -138,7 +150,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
         )
     }
 
-    fileprivate func destination(for download: WKDownload, suggestedName: String) -> URL? {
+    func destination(for download: WKDownload, suggestedName: String) -> URL? {
         guard var entry = active[ObjectIdentifier(download)] else { return nil }
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "MyMiniFactory-" + UUID().uuidString, directoryHint: .isDirectory)
@@ -153,7 +165,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
         return entry.file
     }
 
-    fileprivate func finish(_ download: WKDownload) {
+    func finish(_ download: WKDownload) {
         guard let entry = active.removeValue(forKey: ObjectIdentifier(download)), let file = entry.file else { return }
         setState(.filing, of: entry.entryID)
         Task {
@@ -167,7 +179,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
         }
     }
 
-    fileprivate func fail(_ download: WKDownload, error: Error) {
+    func fail(_ download: WKDownload, error: Error) {
         guard let entry = active.removeValue(forKey: ObjectIdentifier(download)) else { return }
         setState(.failed("Downloading \(entry.name) failed: \(error.localizedDescription)"), of: entry.entryID)
         if let file = entry.file {
@@ -188,7 +200,7 @@ final class MyMiniFactoryBrowserModel: NSObject {
         return host == "myminifactory.com" || host.hasSuffix(".myminifactory.com")
     }
 
-    private static func openOutside(_ url: URL) {
+    static func openOutside(_ url: URL) {
         guard url.scheme == "https" || url.scheme == "http" || url.scheme == "mailto" else { return }
         #if os(macOS)
         NSWorkspace.shared.open(url)
@@ -217,77 +229,5 @@ final class MyMiniFactoryBrowserModel: NSObject {
         let address: URL?
         var file: URL?
         var name = "download"
-    }
-}
-
-extension MyMiniFactoryBrowserModel: WKNavigationDelegate {
-    /// A link the user clicks to another website opens in their own browser: this one is for MyMiniFactory.
-    /// Redirects, such as a sign-in's or a download's, stay here.
-    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async
-        -> WKNavigationActionPolicy {
-        if let url = action.request.url, MyMiniFactoryLink(url: url) != nil {
-            lastDownloadLink = url
-        }
-        if action.shouldPerformDownload { return .download }
-        if action.navigationType == .linkActivated, let url = action.request.url, !Self.isMyMiniFactory(url) {
-            Self.openOutside(url)
-            return .cancel
-        }
-        return .allow
-    }
-
-    /// What the page can't show, or sends as an attachment (a zip, a PDF to save), is downloaded, from any host. A
-    /// page of another website, reached by a redirect or a script, isn't shown here but in the user's own browser
-    /// (library-manager 18.10).
-    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async
-        -> WKNavigationResponsePolicy {
-        let disposition = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")
-        let isAttachment = disposition?.lowercased().hasPrefix("attachment") == true
-        if isAttachment || !response.canShowMIMEType { return .download }
-        if response.isForMainFrame, let url = response.response.url, !Self.isMyMiniFactory(url) {
-            Self.openOutside(url)
-            return .cancel
-        }
-        if response.isForMainFrame {
-            // The remembered address led to a page, not a download.
-            lastDownloadLink = nil
-        }
-        return .allow
-    }
-
-    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
-        begin(download)
-    }
-
-    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
-        begin(download)
-    }
-}
-
-extension MyMiniFactoryBrowserModel: WKUIDelegate {
-    /// A link that opens a new window opens in this one: the browser has a single page.
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url, !Self.isMyMiniFactory(url) {
-            Self.openOutside(url)
-        } else {
-            webView.load(action.request)
-        }
-        return nil
-    }
-}
-
-extension MyMiniFactoryBrowserModel: WKDownloadDelegate {
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
-                  suggestedFilename: String) async -> URL? {
-        destination(for: download, suggestedName: suggestedFilename)
-    }
-
-    func downloadDidFinish(_ download: WKDownload) {
-        finish(download)
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        fail(download, error: error)
     }
 }

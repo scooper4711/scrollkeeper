@@ -6,6 +6,9 @@ struct MyMiniFactorySettings: View {
     @Environment(LibraryStore.self) private var store
     @Environment(MyMiniFactoryBrowserModel.self) private var browser
     @State private var isConfirmingRemoval = false
+    #if os(macOS)
+    @Environment(\.dismissWindow) private var dismissWindow
+    #endif
 
     private var account: AccountState { store.account(for: .myMiniFactory) }
 
@@ -82,7 +85,11 @@ struct MyMiniFactorySettings: View {
         Task { await store.addMyMiniFactory() }
     }
 
+    /// Removing ends the visit: the Mac's browser window closes, and the browser is left blank.
     private func remove() {
+        #if os(macOS)
+        dismissWindow(id: MyMiniFactoryBrowser.windowID)
+        #endif
         Task {
             await store.signOut(from: .myMiniFactory)
             await browser.forgetWebsiteData()

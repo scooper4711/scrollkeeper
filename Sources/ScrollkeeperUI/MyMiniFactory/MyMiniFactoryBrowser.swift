@@ -24,7 +24,12 @@ struct MyMiniFactoryBrowser: View {
         }
     }
 
+    /// Each opening adds the store and, when no page is open (the first time, or after Remove), loads the library:
+    /// the user opened the browser.
     private func addStore() async {
+        if model.isBlank {
+            model.showLibrary()
+        }
         if model.library.account(for: .myMiniFactory) == .signedOut {
             await model.library.addMyMiniFactory()
         }

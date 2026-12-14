@@ -14,13 +14,16 @@ enum PDFCover {
         guard let document = CGPDFDocument(pdf as CFURL), let page = document.page(at: 1) else { return nil }
         let box = page.getBoxRect(.cropBox)
         guard box.width > 0, box.height > 0 else { return nil }
-        let scale = longestSide / max(box.width, box.height)
-        let size = CGSize(width: (box.width * scale).rounded(), height: (box.height * scale).rounded())
-        guard let image = draw(page, box: box, size: size) else { return nil }
+        // A page stored turned (its Rotate entry) is drawn upright.
+        let isTurned = abs(page.rotationAngle) % 180 == 90
+        let upright = isTurned ? CGSize(width: box.height, height: box.width) : box.size
+        let scale = longestSide / max(upright.width, upright.height)
+        let size = CGSize(width: (upright.width * scale).rounded(), height: (upright.height * scale).rounded())
+        guard let image = draw(page, upright: upright, size: size) else { return nil }
         return encode(image)
     }
 
-    private static func draw(_ page: CGPDFPage, box: CGRect, size: CGSize) -> CGImage? {
+    private static func draw(_ page: CGPDFPage, upright: CGSize, size: CGSize) -> CGImage? {
         guard let context = CGContext(
             data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
@@ -29,8 +32,10 @@ enum PDFCover {
         context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         context.fill(CGRect(origin: .zero, size: size))
         context.interpolationQuality = .high
-        context.scaleBy(x: size.width / box.width, y: size.height / box.height)
-        context.translateBy(x: -box.minX, y: -box.minY)
+        // The transform turns the page upright into a rect of its own size; it never scales up, so scale first.
+        context.scaleBy(x: size.width / upright.width, y: size.height / upright.height)
+        let rect = CGRect(origin: .zero, size: upright)
+        context.concatenate(page.getDrawingTransform(.cropBox, rect: rect, rotate: 0, preserveAspectRatio: true))
         context.drawPDFPage(page)
         return context.makeImage()
     }
