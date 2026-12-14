@@ -116,7 +116,6 @@ private struct FactsGrid: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
-            .fixedSize()
             .help("Scrollkeeper picks this from the store's details. Choose another if it is wrong.")
         }
     }
