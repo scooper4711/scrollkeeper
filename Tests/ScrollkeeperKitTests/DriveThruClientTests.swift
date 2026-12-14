@@ -114,6 +114,23 @@ final class SleepRecorder: @unchecked Sendable {
         #expect(page.items[1].orderProductID == "9002" && page.items[1].files.isEmpty)
     }
 
+    @Test func itemWithoutItsIdentifiersIsUnreadable() async throws {
+        fake.installSignIn()
+        let twoFilesOneIndex = FakeDriveThru.item(orderProductID: "9001", productID: "2", name: "A", files: [
+            .init(index: 0, name: "a.pdf"), .init(index: 0, name: "b.pdf")
+        ])
+        var noOrder = FakeDriveThru.item(orderProductID: "9002", productID: "3", name: "B")
+        noOrder["orderProductId"] = NSNull()
+        fake.installLibrary([twoFilesOneIndex, noOrder, FakeDriveThru.item(orderProductID: "9003", productID: "4",
+                                                                            name: "C")])
+        let (_, client) = makeClient()
+
+        let page = try await client.fetchPage(1)
+
+        #expect(page.items.map(\.orderProductID) == ["9003"])
+        #expect(page.unreadable == 2)
+    }
+
     @Test func answerInAnotherFormIsASiteChange() async {
         fake.installSignIn()
         http.on("GET \(FakeDriveThru.api)order_products?", json: ["data": [], "meta": ["currentPage": 1]])

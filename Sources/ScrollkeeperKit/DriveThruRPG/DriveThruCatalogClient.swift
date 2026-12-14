@@ -43,8 +43,9 @@ public struct DriveThruCatalogClient: Sendable {
         guard let items = try? DriveThruJSON.decode([Lossy<DriveThruOrderProduct>].self, from: response.data) else {
             throw DriveThruError.unexpectedResponse(operation: operation)
         }
-        return DriveThruPage(number: number, items: items.compactMap(\.wrapped),
-                             unreadable: items.filter { $0.wrapped == nil }.count)
+        // An item without its identifiers would give package identifiers that collide.
+        let readable = items.compactMap(\.wrapped).filter(\.isIdentified)
+        return DriveThruPage(number: number, items: readable, unreadable: items.count - readable.count)
     }
 
     /// A product's details, or nil when DriveThruRPG has none to show (a product taken off sale answers 403 or 404).

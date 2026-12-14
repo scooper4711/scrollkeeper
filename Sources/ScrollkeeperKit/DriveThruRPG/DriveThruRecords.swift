@@ -48,14 +48,28 @@ struct DriveThruOrderProduct: Decodable, Sendable, Equatable {
     var filters: [DriveThruFilter]
     var imagePath: String
 
+    /// True when the item and every file have the identifiers that make each file's package identifier unique.
+    var isIdentified: Bool {
+        !orderProductID.isEmpty && !productID.isEmpty && files.allSatisfy { !$0.index.isEmpty }
+            && Set(files.map(\.index)).count == files.count
+    }
+
     private enum CodingKeys: String, CodingKey {
         case orderProductId, productId, name, publisher, fileLastModified, files, filters, product, order
     }
+
+    /// The listing's own short description of the product; it stays when the product is taken off sale.
+    var shortDescription: String
 
     private struct Nested: Decodable {
         let publisherId: FlexibleString?
         let image: String?
         let dateCreated: String?
+        let description: ListedDescription?
+    }
+
+    private struct ListedDescription: Decodable {
+        let shortDescription: String?
     }
 
     init(from decoder: Decoder) throws {
@@ -68,7 +82,9 @@ struct DriveThruOrderProduct: Decodable, Sendable, Equatable {
         fileLastModified = DriveThruJSON.date(container.lenient(String.self, .fileLastModified))
         files = container.elements(DriveThruFile.self, .files)
         filters = container.elements(DriveThruFilter.self, .filters)
-        imagePath = container.lenient(Nested.self, .product)?.image ?? ""
+        let product = container.lenient(Nested.self, .product)
+        imagePath = product?.image ?? ""
+        shortDescription = product?.description?.shortDescription ?? ""
     }
 }
 

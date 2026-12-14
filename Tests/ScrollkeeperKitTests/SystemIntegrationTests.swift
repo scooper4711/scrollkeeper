@@ -79,9 +79,9 @@ final class StubURLProtocol: URLProtocol {
         #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
     }
 
-    @Test func userAgentNamesOnlyTheAppItsVersionAndItsProject() {
+    @Test func userAgentNamesOnlyTheAppItsVersionAndItsSuite() {
         let agent = URLSessionHTTPClient.userAgent(version: "1.4.2")
-        #expect(agent == "Scrollkeeper/1.4.2 (+https://github.com/scooper4711/scrollkeeper)")
+        #expect(agent == "Scrollkeeper/1.4.2 (Tableside Toolkit; +https://www.tablesidetoolkit.com)")
     }
 }
 
