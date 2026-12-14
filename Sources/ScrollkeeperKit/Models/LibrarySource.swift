@@ -4,12 +4,14 @@ import Foundation
 public enum LibrarySource: String, Codable, CaseIterable, Sendable {
     case paizo
     case driveThruRPG
+    case myMiniFactory
 
     /// The store's name as the user knows it.
     public var label: String {
         switch self {
         case .paizo: "Paizo"
         case .driveThruRPG: "DriveThruRPG"
+        case .myMiniFactory: "MyMiniFactory"
         }
     }
 
@@ -18,6 +20,7 @@ public enum LibrarySource: String, Codable, CaseIterable, Sendable {
         switch self {
         case .paizo: "store.paizo.com"
         case .driveThruRPG: "api.drivethrurpg.com"
+        case .myMiniFactory: "www.myminifactory.com"
         }
     }
 
@@ -26,6 +29,7 @@ public enum LibrarySource: String, Codable, CaseIterable, Sendable {
         switch self {
         case .paizo: "password"
         case .driveThruRPG: "application key"
+        case .myMiniFactory: "sign-in"
         }
     }
 
@@ -33,5 +37,13 @@ public enum LibrarySource: String, Codable, CaseIterable, Sendable {
     public init(from decoder: Decoder) throws {
         let value = try decoder.singleValueContainer().decode(String.self)
         self = LibrarySource(rawValue: value) ?? .paizo
+    }
+}
+
+extension LibrarySource {
+    /// True for a title key only a store other than Paizo knows (`dtrpg-…`, `mmf-…`): the Paizo store isn't asked
+    /// about it, and only its own store describes it.
+    public static func isStoreOnlyKey(_ key: String) -> Bool {
+        DriveThruProductInfo.isDriveThruKey(key) || MyMiniFactoryMapping.isMyMiniFactoryKey(key)
     }
 }

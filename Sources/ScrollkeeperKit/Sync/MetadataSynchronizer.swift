@@ -32,9 +32,9 @@ public struct MetadataSynchronizer: Sendable {
 
     /// Metadata for every requested SKU: the storefront's, else the fallback's. A SKU that neither knows gets a
     /// record with only the fallback image, so it is not asked for again. Returns nothing when the storefront
-    /// cannot be reached, so that the batch is tried again later. Keys only DriveThruRPG knows skip the storefront.
+    /// cannot be reached, so that the batch is tried again later. Keys only another store knows skip the storefront.
     public func fetch(_ requests: [MetadataRequest]) async -> [ProductMetadata] {
-        let storeSKUs = requests.map(\.sku).filter { !DriveThruProductInfo.isDriveThruKey($0) }
+        let storeSKUs = requests.map(\.sku).filter { !LibrarySource.isStoreOnlyKey($0) }
         var found: [ProductMetadata] = []
         if !storeSKUs.isEmpty {
             guard let fetched = try? await storefront.fetchMetadata(skus: storeSKUs) else { return [] }
@@ -51,8 +51,8 @@ public struct MetadataSynchronizer: Sendable {
             return product
         }
         await downloadCovers(for: metadata)
-        // A DriveThruRPG title whose product couldn't be looked up yet gets no record, so it is asked for again.
-        return metadata.filter { bySKU[$0.sku] != nil || !DriveThruProductInfo.isDriveThruKey($0.sku) }
+        // A title only another store knows, which it couldn't describe yet, gets no record, so it is asked for again.
+        return metadata.filter { bySKU[$0.sku] != nil || !LibrarySource.isStoreOnlyKey($0.sku) }
     }
 
     private func downloadCovers(for metadata: [ProductMetadata]) async {

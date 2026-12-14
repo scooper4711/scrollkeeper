@@ -209,7 +209,8 @@ extension LibraryStore {
 
     private static let smallestProgressStep = 0.01
 
-    private func finishDownload(_ target: DownloadTarget) {
+    /// Tags the new files and shows the title as downloaded.
+    func finishDownload(_ target: DownloadTarget) {
         if let item = item(id: target.itemID), !item.tags.isEmpty {
             for file in locator.files(in: target) {
                 try? tagger.setTags(item.tags, on: file)

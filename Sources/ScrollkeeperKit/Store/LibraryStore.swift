@@ -167,7 +167,8 @@ public final class LibraryStore {
             .driveThruRPG: DriveThruProvider(
                 http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
                 directory: environment.dataDirectory
-            )
+            ),
+            .myMiniFactory: MyMiniFactoryProvider(directory: environment.dataDirectory)
         ]
     }
 
@@ -193,7 +194,7 @@ public final class LibraryStore {
     public var isSyncing: Bool { syncs.values.contains(where: \.isRunning) }
 
     /// The sources with an account, in `LibrarySource` order.
-    var setUpSources: [LibrarySource] {
+    public var setUpSources: [LibrarySource] {
         LibrarySource.allCases.filter { providers[$0] != nil && account(for: $0) != .signedOut }
     }
 

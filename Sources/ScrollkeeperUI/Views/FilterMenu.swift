@@ -13,7 +13,7 @@ struct FilterMenu: View {
             if store.showsSourceFilter {
                 Picker("Store", selection: $store.query.source) {
                     Text("Any Store").tag(LibrarySource?.none)
-                    ForEach(LibrarySource.allCases, id: \.self) { Text($0.label).tag(LibrarySource?.some($0)) }
+                    ForEach(store.setUpSources, id: \.self) { Text($0.label).tag(LibrarySource?.some($0)) }
                 }
             }
             Picker("Game", selection: $store.query.gameSystem) {
