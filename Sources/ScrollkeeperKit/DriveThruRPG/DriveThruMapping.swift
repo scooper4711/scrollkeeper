@@ -76,6 +76,9 @@ enum DriveThruMapping {
         metadata.summary = HTMLText.plain(nonEmpty(product?.descriptionHTML) ?? item.shortDescription)
         metadata.coverURL = endpoints.imageAddress(nonEmpty(product?.imagePath) ?? item.imagePath)
         metadata.brand = brand(categories: product?.categories ?? [], filters: item.filters)
+        if isPaizoInfinitePathfinder(item: item, name: metadata.name), !editionMark.matches(metadata.brand) {
+            metadata.brand = "Pathfinder 2E"
+        }
         metadata.categoryPath = names(in: item.filters, group: DriveThruFilter.productType)
         metadata.author = product?.authors.joined(separator: ", ") ?? ""
         metadata.pageCount = product?.pageCount ?? 0
@@ -92,6 +95,13 @@ enum DriveThruMapping {
             return paizoBrand
         }
         return names(in: filters, group: DriveThruFilter.ruleSystem).map(withShortEdition).joined(separator: " / ")
+    }
+
+    /// Paizo's Pathfinder Infinite products (art packs, creator resources) name no edition on DriveThruRPG: their
+    /// rule system is "Pathfinder / Starfinder" or missing. Pathfinder Infinite opened in 2021, under Second Edition,
+    /// so they are taken as 2E rather than left to the title rules, which read a plain "Pathfinder" as First Edition.
+    static func isPaizoInfinitePathfinder(item: DriveThruOrderProduct, name: String) -> Bool {
+        item.publisherID == DriveThruSKUResolver.paizoPublisherID && pathfinderInfinite.matches(name)
     }
 
     private static func withShortEdition(_ name: String) -> String {
@@ -117,5 +127,10 @@ enum DriveThruMapping {
     private static let formatSuffix = TextPattern(#"\s*\|\s*(PDF|ePub|Digital|Print)\s*$"#)
     private static let paizoBrand = TextPattern(#"\b(Pathfinder|Starfinder)\b.*\b[12]E\b"#)
     private static let secondEdition = TextPattern(#"\bSecond Edition\b"#)
+    private static let editionMark = TextPattern(#"\b[12]E\b"#)
+    /// "Pathfinder Infinite" and "Pathfinder Society Infinite", also as two of Paizo's art packs misspell it.
+    private static let pathfinderInfinite = TextPattern(#"\bPathfinder (Society )?In(i)?finite\b"#)
+    /// Infinite in either spelling.
+    static let infinite = TextPattern(#"\bIn(i)?finite\b"#)
     private static let firstEdition = TextPattern(#"\bFirst Edition\b"#)
 }

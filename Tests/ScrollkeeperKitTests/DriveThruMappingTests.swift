@@ -102,6 +102,31 @@ import Testing
         #expect(DriveThruMapping.brand(categories: ["Paizo"], filters: filters) == brand)
     }
 
+    @Test(arguments: [
+        ("Ooze Art Pack (Pathfinder Infinite)", [("Product Type", "Stock Art")], "Pathfinder 2E"),
+        ("Aberrations Art Pack (Pathfinder Inifinite)", [], "Pathfinder 2E"),
+        ("Animal Art Pack (Pathfinder Infinite)", [("Rule System", "Pathfinder / Starfinder")], "Pathfinder 2E"),
+        ("Pathfinder Society Infinite Asset Pack", [], "Pathfinder 2E"),
+        ("Gods Art Pack (Starfinder Infinite)", [], ""),
+        ("Old Book (Pathfinder Infinite)", [("Rule System", "Pathfinder First Edition")], "Pathfinder 1E")
+    ])
+    func paizoPathfinderInfiniteWithoutAnEditionIsSecondEdition(
+        name: String, filters: [(String, String)], brand: String
+    ) throws {
+        let item = try decoded(FakeDriveThru.item(orderProductID: "1", productID: "2", name: name, filters: filters))
+        let metadata = DriveThruMapping.metadata(item: item, product: nil, endpoints: .standard)
+
+        #expect(metadata.brand == brand)
+    }
+
+    @Test func thirdPartyPathfinderInfiniteKeepsTheTitleRules() throws {
+        let record = FakeDriveThru.item(orderProductID: "1", productID: "2", name: "Goblin Tales (Pathfinder Infinite)",
+                                        publisherID: 9_999)
+        let metadata = DriveThruMapping.metadata(item: try decoded(record), product: nil, endpoints: .standard)
+
+        #expect(metadata.brand.isEmpty)
+    }
+
     @Test func productWithoutDetailsIsDescribedFromTheListing() throws {
         let item = try decoded(FakeDriveThru.item(orderProductID: "1", productID: "2", name: "Withdrawn | PDF"))
         let metadata = DriveThruMapping.metadata(item: item, product: nil, endpoints: .standard)
