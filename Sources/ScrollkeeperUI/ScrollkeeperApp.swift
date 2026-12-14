@@ -40,7 +40,14 @@ public struct ScrollkeeperApp: App {
         Settings {
             SettingsView()
                 .environment(store)
+                .environment(session.myMiniFactory)
         }
+        Window("MyMiniFactory", id: MyMiniFactoryBrowser.windowID) {
+            MyMiniFactoryBrowser()
+                .environment(session.myMiniFactory)
+                .frame(minWidth: 700, minHeight: 500)
+        }
+        .defaultSize(width: 1100, height: 800)
         #else
         AboutWindow()
         #endif
@@ -50,6 +57,7 @@ public struct ScrollkeeperApp: App {
         LibraryWindow()
             .environment(store)
             .environment(session)
+            .environment(session.myMiniFactory)
         #if os(macOS)
             .environment(appDelegate.handoff)
             .frame(minWidth: 900, minHeight: 520)

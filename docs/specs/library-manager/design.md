@@ -192,6 +192,12 @@ Scrollkeeper makes no request to MyMiniFactory (requirement 18.1); the web view 
    records file that is there but doesn't decode throws `recordsUnreadable` (a missing one is empty), so the sync
    fails without dropping anything and `add` writes nothing; fields added later must decode with a default;
    `downloadURL` throws `downloadsInBrowser`; at most one download at a time.
+5. **Browser** (`ScrollkeeperUI/MyMiniFactory`): `MyMiniFactoryBrowserModel`, owned by `LibrarySession`, holds one
+   `WKWebView` made on first use, with `WKWebsiteDataStore(forIdentifier:)` (a fixed UUID) and
+   `applicationNameForUserAgent = URLSessionHTTPClient.appUserAgent`. A navigation WebKit can't show, or sent as an
+   attachment, becomes a `WKDownload` saved in a temporary folder and handed to `fileMyMiniFactoryDownload` with
+   its original request's address. The Mac shows it in a `Window` scene, the iPad in a sheet from `LibraryWindow`
+   or a navigation link inside Settings.
 
 ## Components
 

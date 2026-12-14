@@ -18,7 +18,7 @@ public final class URLSessionHTTPClient: HTTPClient {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 180
-        configuration.httpAdditionalHeaders = ["User-Agent": userAgent(version: appVersion)]
+        configuration.httpAdditionalHeaders = ["User-Agent": appUserAgent]
         return configuration
     }
 
@@ -78,6 +78,9 @@ public final class URLSessionHTTPClient: HTTPClient {
     static func userAgent(version: String) -> String {
         "Scrollkeeper/\(version) (Tableside Toolkit; +https://www.tablesidetoolkit.com)"
     }
+
+    /// The running app's agent, as every request to a store names it. The MyMiniFactory browser adds it to WebKit's.
+    public static var appUserAgent: String { userAgent(version: appVersion) }
 
     /// The running app's version; "0" where there is no app bundle, as in the unit tests.
     private static var appVersion: String {

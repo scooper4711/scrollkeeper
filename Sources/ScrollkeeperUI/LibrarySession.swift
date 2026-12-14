@@ -8,6 +8,8 @@ import ScrollkeeperKit
 @Observable
 public final class LibrarySession {
     public private(set) var store: LibraryStore
+    /// The browser the user downloads MyMiniFactory files in; it files them into whichever library is shown.
+    @ObservationIgnored private(set) lazy var myMiniFactory = MyMiniFactoryBrowserModel { [unowned self] in self.store }
 
     public init(environment: LibraryEnvironment = .forLaunch()) {
         store = LibraryStore(environment: environment)

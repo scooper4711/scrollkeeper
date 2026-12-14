@@ -464,3 +464,14 @@ library listing. Field Guide reads two of them for deities' lore.
 18.6 The first kept download adds MyMiniFactory as a store, as Add MyMiniFactory in Settings does; no secret is
      stored for it. Removing it forgets its editions and the records, and keeps the files.
 18.7 The filter menu's Store picker offers only the stores that are set up.
+18.8 Settings has a MyMiniFactory section: Open MyMiniFactory adds the store and opens the browser (a window on the
+     Mac, inside Settings on the iPad), and Remove, after a confirmation, removes the store and signs the browser
+     out, deleting everything it kept. A browser never opened isn't made just to be signed out.
+18.9 The browser keeps its sign-in in a website data store of its own, which lasts between launches, and adds
+     `Scrollkeeper/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)` to WebKit's agent. It has back,
+     forward, reload and My Library, and lists its downloads with what was kept (the number of PDFs and the title)
+     or why nothing was; a failure other than "no PDF" says the file was removed and can be downloaded again.
+18.10 A link the user clicks to a site other than myminifactory.com (or a page asking for a new window there) opens
+     in the default browser; redirects, such as a sign-in's or a download's, stay in the browser.
+18.11 A MyMiniFactory edition not on the device offers Download in MyMiniFactory, which opens the browser (a sheet
+     over the library on the iPad), and has no Download Again.

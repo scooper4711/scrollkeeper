@@ -28,6 +28,7 @@ enum ViewMode: String, CaseIterable, Identifiable {
 /// The main window: sidebar of scopes, the catalog in the chosen view, and a detail inspector.
 struct LibraryWindow: View {
     @Environment(LibraryStore.self) private var store
+    @Environment(MyMiniFactoryBrowserModel.self) private var myMiniFactory
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -86,7 +87,9 @@ struct LibraryWindow: View {
                     .toolbar { Button("Done") { showSettings = false } }
             }
             .environment(store)
+            .environment(myMiniFactory)
         }
+        .modifier(MyMiniFactoryBrowserSheet())
         #endif
         #if os(macOS)
         .modifier(HandoffHandler(selection: $selection))
