@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Character sheet packs are sorted under Other instead of their product type, starter sets and quickstarts under
+- Character sheet packs are sorted under Game Aids instead of their product type, starter sets and quickstarts under
   Rulebooks, and card packs under Cards.
 
 ## [2.1.0] - 2026-12-08

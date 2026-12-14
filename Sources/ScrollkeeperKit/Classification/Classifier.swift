@@ -125,8 +125,8 @@ enum ProductLineRules {
 
     private static let titleRules = [
         Rule(.communityUse, #"Community Use"#),
-        // Play aids have no type of their own; DriveThruRPG files some character sheets under "Maps & Miniatures".
-        Rule(.other, #"\bCharacter Sheets?\b"#),
+        // DriveThruRPG files some character sheets under "Maps & Miniatures".
+        Rule(.gameAids, #"\bCharacter Sheets?\b"#),
         Rule(.adventurePath, #"Adventure Path #\d+"#),
         Rule(.cards, #"Adventure Card|\bCards\b|\bCard Packs?\b|\bDeck\b"#),
         Rule(.pawns, #"\bPawns?\b"#),
