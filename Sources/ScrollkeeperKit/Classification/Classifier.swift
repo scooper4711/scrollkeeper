@@ -174,7 +174,12 @@ enum GameSystemRules {
         if title.localizedCaseInsensitiveContains("Adventure Card") {
             return .cardGame
         }
-        if let system = systemFromBrand(brand) ?? systemFromSKUPrefix(sku) {
+        let isDriveThru = DriveThruProductInfo.isDriveThruKey(sku)
+        let ruleSystem = isDriveThru ? firstRuleSystem(brand) : ""
+        if !ruleSystem.isEmpty, !paizoGame.matches(ruleSystem) {
+            return GameSystem.named(ruleSystem)
+        }
+        if let system = systemFromBrand(isDriveThru ? ruleSystem : brand) ?? systemFromSKUPrefix(sku) {
             return system
         }
         if title.localizedCaseInsensitiveContains("Starfinder") {
@@ -183,16 +188,25 @@ enum GameSystemRules {
         if pathfinderTitle.matches(title) {
             return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
         }
-        return ruleSystem(sku: sku, brand: brand)
+        // A plain "Pathfinder" or "Starfinder" rule system: the title decides the edition, as for a title naming it.
+        if ruleSystem.localizedCaseInsensitiveContains("Starfinder") {
+            return isSecondEditionStarfinder(title: title, sku: sku) ? .starfinder2 : .starfinder1
+        }
+        if ruleSystem.isEmpty {
+            return .other
+        }
+        return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
     }
 
-    /// For a DriveThruRPG title none of the rules above place, its first rule system as DriveThruRPG names it
-    /// ("Savage Worlds"); Other without one. A Paizo title's brand is never a game of its own.
-    private static func ruleSystem(sku: String, brand: String) -> GameSystem {
-        guard DriveThruProductInfo.isDriveThruKey(sku) else { return .other }
-        let first = brand.components(separatedBy: DriveThruMapping.ruleSystemSeparator).first ?? ""
-        return GameSystem.named(first)
+    /// The first rule system DriveThruRPG names for a title, such as "Savage Worlds" or "Pathfinder 2E Core". It is
+    /// the game unless it is one of Paizo's, which the rules below place by edition. A Paizo title's brand is never
+    /// a game of its own.
+    private static func firstRuleSystem(_ brand: String) -> String {
+        (brand.components(separatedBy: DriveThruMapping.ruleSystemSeparator).first ?? "")
+            .trimmingCharacters(in: .whitespaces)
     }
+
+    private static let paizoGame = TextPattern(#"Pathfinder|Starfinder"#)
 
     private static func systemFromSKUPrefix(_ sku: String) -> GameSystem? {
         skuPrefixes.first(where: { sku.hasPrefix($0.prefix) })?.system

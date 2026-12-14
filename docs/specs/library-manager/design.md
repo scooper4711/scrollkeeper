@@ -158,8 +158,9 @@ answers are JSON:API documents) and the suite's user agent.
    search (`searchProducts`), accepted only for an E SKU whose comparable name matches.
 5. **Mapping** (`DriveThruMapping`): the title key is the SKU or `dtrpg-<product id>`; the brand comes from a
    Paizo category or the rule system filter; the product type filter feeds the classifier's category rules.
-   When the game rules find none of their games for a `dtrpg-` title, `GameSystemRules` names the game after the
-   brand's first rule system (`GameSystem.named`); a Paizo title's brand never becomes a game.
+   For a `dtrpg-` title, `GameSystemRules` names the game after the brand's first rule system (`GameSystem.named`)
+   unless that rule system is Pathfinder or Starfinder, which only then counts for the edition; a plain one with
+   no other clue is First Edition. A Paizo title's brand never becomes a game.
    `EntitlementGrouper` names a merged title from its Paizo editions only.
 6. **Download**: `POST order_products/<id>/prepare?index=<n>`, then `GET .../check` every two seconds until the
    watermarked file is ready, then a plain download of the URL it gives. Retries honor `Retry-After` up to two

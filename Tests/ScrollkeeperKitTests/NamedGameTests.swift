@@ -52,9 +52,18 @@ import Testing
         #expect(game(sku: "dtrpg-1", brand: "").isKnown)
     }
 
-    @Test func theClassifiersOwnGamesComeFirst() {
+    @Test func anotherGamesEditionIsNotPathfinders() {
+        #expect(game(sku: "dtrpg-1", brand: "RuneQuest 2E").label == "RuneQuest 2E")
         #expect(game(sku: "dtrpg-1", brand: "Pathfinder 2E Core") == .pathfinder2)
-        #expect(game(sku: "dtrpg-1", brand: "Savage Worlds", title: "Pathfinder for Savage Worlds") == .pathfinder1)
+        #expect(game(sku: "dtrpg-1", brand: "Starfinder 1E / Traveller 2E") == .starfinder1)
+    }
+
+    @Test func theRuleSystemBeatsTheTitleUnlessItIsPaizos() {
+        #expect(game(sku: "dtrpg-1", brand: "Savage Worlds", title: "Pathfinder for Savage Worlds").label
+            == "Savage Worlds")
+        #expect(game(sku: "dtrpg-1", brand: "Pathfinder", title: "Second Edition Monsters") == .pathfinder2)
+        #expect(game(sku: "dtrpg-1", brand: "Pathfinder", title: "Some Monsters") == .pathfinder1)
+        #expect(game(sku: "dtrpg-1", brand: "Starfinder", title: "Some Ships") == .starfinder1)
     }
 
     @Test func aPaizoTitlesBrandIsNeverAGame() {
