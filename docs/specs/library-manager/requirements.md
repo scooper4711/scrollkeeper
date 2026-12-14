@@ -458,7 +458,8 @@ library listing. Field Guide reads two of them for deities' lore.
      is a failure the sync reports: no title is dropped and the file is never written over.
 18.4 A download whose file name starts with a Paizo SKU (`PZO14502-E …`, `PZO12001 …`) joins Paizo's title of
      that PDF (`PZO14502E`, `PZO12001E`); an older SKU with a part number (`PZO9500-6E`) doesn't. Anything else is a title of its own, named after the file without its
-     extension, SKU or trailing "PDF".
+     extension, SKU or trailing "PDF". Its cover is the first page of its PDF, drawn on the device when the file is
+     kept and at launch for a title without one; a Paizo SKU's title has Paizo's cover.
 18.5 A MyMiniFactory edition is never downloaded by Scrollkeeper itself: asking for one that isn't on the device
      says to download it in the MyMiniFactory browser.
 18.6 The first kept download adds MyMiniFactory as a store, as Add MyMiniFactory in Settings does; no secret is

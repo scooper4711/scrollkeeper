@@ -158,6 +158,7 @@ public final class LibraryStore {
         if unsynced.isEmpty {
             checkForFileUpdates()
         }
+        await drawMissingMyMiniFactoryCovers()
     }
 
     /// The sources this version can talk to, each with its provider.

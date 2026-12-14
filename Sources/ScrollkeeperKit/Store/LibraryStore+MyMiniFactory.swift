@@ -47,7 +47,25 @@ extension LibraryStore {
         let target = locator.target(for: edition, in: item)
         try await place(file, at: target, isArchive: download.isArchive)
         finishDownload(target)
+        await drawMissingMyMiniFactoryCovers()
         return MyMiniFactoryFiling(title: item.title, pdfCount: pdfPaths.count)
+    }
+
+    /// Gives each MyMiniFactory title without a cover the first page of its PDF, drawn on the device: Scrollkeeper
+    /// asks MyMiniFactory for nothing, so there is no other cover. A title the Paizo store describes has its own.
+    func drawMissingMyMiniFactoryCovers() async {
+        let missing = items.filter { MyMiniFactoryMapping.isMyMiniFactoryKey($0.sku) && !covers.hasCover(sku: $0.sku) }
+        var drawn = false
+        for item in missing {
+            let pdf = item.editions.lazy.flatMap { self.files(in: self.locator.target(for: $0, in: item)) }
+                .first { $0.pathExtension.lowercased() == "pdf" }
+            guard let pdf else { continue }
+            let jpeg = await Task.detached { PDFCover.jpeg(of: pdf) }.value
+            guard let jpeg else { continue }
+            covers.store(jpeg, sku: item.sku)
+            drawn = true
+        }
+        if drawn { rebuildItems() }
     }
 
     private var myMiniFactoryRecords: MyMiniFactoryRecords? {

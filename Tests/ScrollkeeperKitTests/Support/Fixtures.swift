@@ -72,6 +72,11 @@ enum Fixtures {
 
     /// The bytes of a zip archive holding the given files, made with the system's `ditto`.
     static func zipArchive(files: [String: String]) throws -> Data {
+        try zipArchive(binaryFiles: files.mapValues { Data($0.utf8) })
+    }
+
+    /// The bytes of a zip archive holding files of any content.
+    static func zipArchive(binaryFiles files: [String: Data]) throws -> Data {
         let workspace = TemporaryDirectory()
         let source = workspace.url.appending(path: "source", directoryHint: .isDirectory)
         for (name, contents) in files {
@@ -79,7 +84,7 @@ enum Fixtures {
             try FileManager.default.createDirectory(
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true
             )
-            try Data(contents.utf8).write(to: file)
+            try contents.write(to: file)
         }
         let archive = workspace.url.appending(path: "archive.zip")
         let process = Process()

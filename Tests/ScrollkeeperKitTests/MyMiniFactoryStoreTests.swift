@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
@@ -178,5 +179,64 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: file.path))
         #expect(store.account(for: .myMiniFactory) == .signedOut)
         store.endDemo()
+    }
+}
+
+@MainActor
+@Suite struct MyMiniFactoryCoverTests {
+    private let harness = StoreHarness(records: StoreHarness.records + [
+        Fixtures.record(id: "core", name: "Pathfinder Player Core", sku: "PZO12001E")
+    ])
+    private let downloads = TemporaryDirectory()
+
+    /// A one-page PDF drawn with Core Graphics, in a zip as MyMiniFactory sends it.
+    private func zippedPDF(_ name: String) throws -> URL {
+        let data = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 300, height: 400)
+        let consumer = try #require(CGDataConsumer(data: data))
+        let context = try #require(CGContext(consumer: consumer, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        context.setFillColor(CGColor(red: 0.8, green: 0.1, blue: 0.1, alpha: 1))
+        context.fill(CGRect(x: 20, y: 20, width: 260, height: 360))
+        context.endPDFPage()
+        context.closePDF()
+        let url = downloads.url.appending(path: name)
+        try Fixtures.zipArchive(binaryFiles: ["Pack/Adventure.pdf": data as Data]).write(to: url)
+        return url
+    }
+
+    @Test func aTitleOnlyMyMiniFactorySellsGetsItsFirstPageAsCover() async throws {
+        let store = await harness.makeSyncedStore()
+
+        try await store.fileMyMiniFactoryDownload(
+            try zippedPDF("Sample Adventure Pack 1.zip"), from: MyMiniFactoryMappingTests.packAddress,
+            named: "Sample Adventure Pack 1.zip"
+        )
+
+        let item = try #require(store.item(id: "mmf-100001"))
+        let cover = try #require(store.coverURL(for: item))
+        #expect(try Data(contentsOf: cover).starts(with: [0xFF, 0xD8]))
+    }
+
+    @Test func aPaizoTitleKeepsThePaizoCover() async throws {
+        let store = await harness.makeSyncedStore()
+
+        try await store.fileMyMiniFactoryDownload(
+            try zippedPDF("PZO12001 Pathfinder Player Core.zip"), from: MyMiniFactoryMappingTests.packAddress,
+            named: "PZO12001 Pathfinder Player Core.zip"
+        )
+
+        #expect(!store.covers.hasCover(sku: "PZO12001E"))
+    }
+
+    @Test func aFileThatIsNoRealPDFGetsNoCover() async throws {
+        let store = await harness.makeSyncedStore()
+        let url = downloads.url.appending(path: "Sample Dragon PDF.pdf")
+        try Data("%PDF-fake".utf8).write(to: url)
+
+        try await store.fileMyMiniFactoryDownload(url, from: nil, named: "Sample Dragon PDF.pdf")
+
+        #expect(!store.covers.hasCover(sku: "mmf-file-sample-dragon-pdf"))
+        #expect(PDFCover.jpeg(of: url) == nil)
     }
 }
