@@ -37,9 +37,34 @@ public actor StorefrontClient {
         let site: [String: Lossy<ProductNode>]
     }
 
+    /// The products a storefront search for `term` finds, best match first: each one's SKU and name.
+    public func searchProducts(term: String) async throws -> [StorefrontProduct] {
+        let body: [String: Any] = ["query": Self.searchQuery, "variables": ["term": term]]
+        var response = try await post(body)
+        if response.statusCode == 401 {
+            token = ""
+            response = try await post(body)
+        }
+        let operation = "Searching the Paizo store"
+        let valid = try response.validated(operation: operation)
+        guard let answer = try? JSONDecoder().decode(SearchResponse.self, from: valid.data),
+              let products = answer.data?.site.search.searchProducts.products
+        else { throw PaizoError.unexpectedResponse(operation: operation) }
+        return products.nodes.compactMap { node in
+            guard let sku = node.sku, let name = node.name else { return nil }
+            return StorefrontProduct(sku: sku, name: name)
+        }
+    }
+
+    private static let searchQuery = "query Search($term: String!) { site { search { "
+        + "searchProducts(filters: {searchTerm: $term}) { products(first: 10) { edges { node { sku name } } } } } } }"
+
     private func sendQuery(skus: [String]) async throws -> HTTPResponse {
         let variables = Dictionary(uniqueKeysWithValues: skus.enumerated().map { ("s\($0.offset)", $0.element) })
-        let body: [String: Any] = ["query": Self.makeQuery(count: skus.count), "variables": variables]
+        return try await post(["query": Self.makeQuery(count: skus.count), "variables": variables])
+    }
+
+    private func post(_ body: [String: Any]) async throws -> HTTPResponse {
         var request = URLRequest(url: endpoints.storeURL("/graphql"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -86,6 +111,39 @@ public actor StorefrontClient {
     categories { edges { node { breadcrumbs(depth: 5) { edges { node { name } } } } } } \
     customFields(first: 30) { edges { node { name value } } } }
     """
+}
+
+/// The storefront's answer to a search: `data.site.search.searchProducts.products`.
+private struct SearchResponse: Decodable {
+    struct Container: Decodable { let site: SearchSite }
+
+    let data: Container?
+}
+
+private struct SearchSite: Decodable {
+    struct Search: Decodable { let searchProducts: SearchResults }
+
+    let search: Search
+}
+
+private struct SearchResults: Decodable {
+    struct Named: Decodable {
+        let sku: String?
+        let name: String?
+    }
+
+    let products: GraphEdges<Named>
+}
+
+/// A product a storefront search found.
+public struct StorefrontProduct: Sendable, Equatable {
+    public var sku: String
+    public var name: String
+
+    public init(sku: String, name: String) {
+        self.sku = sku
+        self.name = name
+    }
 }
 
 /// A GraphQL connection: `{ edges: [{ node }] }`.

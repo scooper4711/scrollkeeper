@@ -149,8 +149,14 @@ public final class LibraryStore {
         self.providers = providers
         repository = LibraryRepository(directory: environment.dataDirectory)
         covers = CoverStore(directory: environment.coversDirectory)
+        let sources = Array(providers.values)
         metadataSynchronizer = MetadataSynchronizer(
-            storefront: StorefrontClient(http: environment.http), http: environment.http, covers: covers
+            storefront: StorefrontClient(http: environment.http), http: environment.http, covers: covers,
+            fallback: { keys in
+                var found: [ProductMetadata] = []
+                for provider in sources { found += await provider.productMetadata(forKeys: keys) }
+                return found
+            }
         )
         let chosenFolder = ChosenDownloadFolder(settings: environment.settings).open()
         locator = FileLocator(root: chosenFolder ?? environment.defaultDownloadDirectory)
@@ -178,7 +184,13 @@ public final class LibraryStore {
 
     /// The sources this version can talk to, each with its provider.
     nonisolated static func providers(for environment: LibraryEnvironment) -> [LibrarySource: any LibraryProvider] {
-        [.paizo: PaizoProvider(http: environment.http, credentials: environment.credentials(for: .paizo))]
+        [
+            .paizo: PaizoProvider(http: environment.http, credentials: environment.credentials(for: .paizo)),
+            .driveThruRPG: DriveThruProvider(
+                http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
+                directory: environment.dataDirectory
+            )
+        ]
     }
 
     public func account(for source: LibrarySource) -> AccountState {

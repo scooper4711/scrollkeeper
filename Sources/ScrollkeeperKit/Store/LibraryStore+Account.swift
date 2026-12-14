@@ -58,6 +58,7 @@ extension LibraryStore {
             startFullSync(of: source)
             return
         }
+        await providers[source]?.forgetLibrary()
         if isLastAccount {
             forgetLibrary()
         } else {

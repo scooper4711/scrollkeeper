@@ -41,12 +41,15 @@ public struct Edition: Sendable, Equatable, Identifiable {
     /// A zip of material that is not for reading in the app, such as a community use package or a
     /// set of images: saved where the user chooses and not kept by the app.
     public var isSavedElsewhere: Bool {
-        entitlement.isArchive && Self.assetPackName.matches(entitlement.displayName)
+        entitlement.isArchive && (Self.assetPackName.matches(entitlement.displayName)
+            || entitlement.categoryPath.contains(where: Self.assetPackCategory.matches))
     }
 
     private static let assetPackName = TextPattern(
-        #"Community Use|\bJPE?Gs?\b|\bPNGs?\b|\bLogos?\b|\bIcons?\b|Audiobook"#
+        #"Community Use|\bJPE?Gs?\b|\bPNGs?\b|\bLogos?\b|\bIcons?\b|Audiobook|Art Pack"#
     )
+    /// DriveThruRPG's product types for art and publishing material.
+    private static let assetPackCategory = TextPattern(#"^(Stock Art|Publisher Resources)$"#)
 }
 
 /// One product: all entitlements that come from the same SKU.
