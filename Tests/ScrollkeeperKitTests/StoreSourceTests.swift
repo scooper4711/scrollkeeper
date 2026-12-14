@@ -44,6 +44,20 @@ import Testing
         #expect(store.query.source == nil && store.query.scope == .all)
     }
 
+    @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async {
+        let store = await harness.makeSyncedStore()
+        store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
+        #expect(store.snapshot.metadata["PZO1E"] != nil)
+
+        await store.signOut(from: .driveThruRPG)
+
+        #expect(store.snapshot.metadata["DT1"] == nil)
+        #expect(store.snapshot.metadata["PZO1E"] != nil, "a title bought from Paizo too keeps its description")
+        await store.waitUntilIdle()
+        let saved = await LibraryRepository(directory: harness.directory.url.appending(path: "data")).load()
+        #expect(saved.metadata["DT1"] == nil && saved.metadata["PZO1E"] != nil)
+    }
+
     @Test func copyFromAnotherStoreNeverRenamesAPaizoFile() async throws {
         let store = await harness.makeSyncedStore()
         let merged = try #require(store.item(id: "PZO1E"))

@@ -131,11 +131,20 @@ extension LibraryStore {
         await persistTask?.value
     }
 
+    /// Drops the source's entitlements, and the descriptions of the titles only they named: a title bought from
+    /// another store too keeps its description. Adding the account again then describes its titles afresh.
     private func forgetEntitlements(of source: LibrarySource) {
         syncs[source] = nil
+        let removed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
         snapshot.entitlements.removeAll { $0.source == source }
+        let remaining = Set(snapshot.entitlements.map(\.resolvedSKU))
+        removed.subtracting(remaining).forEach { snapshot.metadata[$0] = nil }
         let entitlements = snapshot.entitlements
-        persist { try await $0.save(entitlements: entitlements) }
+        let metadata = snapshot.metadata
+        persist {
+            try await $0.save(entitlements: entitlements)
+            try await $0.save(metadata: metadata)
+        }
         rebuildItems()
     }
 
