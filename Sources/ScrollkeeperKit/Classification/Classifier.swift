@@ -125,6 +125,8 @@ enum ProductLineRules {
 
     private static let titleRules = [
         Rule(.communityUse, #"Community Use"#),
+        // Play aids have no type of their own; DriveThruRPG files some character sheets under "Maps & Miniatures".
+        Rule(.other, #"\bCharacter Sheets?\b"#),
         Rule(.adventurePath, #"Adventure Path #\d+"#),
         Rule(.cards, #"Adventure Card|\bCards\b|\bDeck\b"#),
         Rule(.pawns, #"\bPawns?\b"#),
@@ -146,7 +148,8 @@ enum ProductLineRules {
     ]
 
     private static let categoryRules = [
-        Rule(.rulebook, #"Rulebooks"#),
+        // DriveThruRPG's types for player options and monsters are what Paizo sells as rulebooks.
+        Rule(.rulebook, #"Rulebooks|Player Characters|Enemies & Monsters"#),
         Rule(.maps, #"Maps"#),
         Rule(.adventure, #"Adventures"#),
         Rule(.setting, #"Setting|Lost Omens"#),

@@ -60,15 +60,18 @@ import Testing
     }
 
     @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async {
+        harness.paizo.installStorefront(products: [
+            "PZO1E": FakePaizo.productNode(sku: "PZO1E", name: "Pathfinder Adventure PDF"),
+            "DT1": FakePaizo.productNode(sku: "DT1", name: "Third Party Book")
+        ])
         let store = await harness.makeSyncedStore()
-        store.requestedSKUs.insert("DT1")
-        store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
+        #expect(store.snapshot.metadata["DT1"] != nil)
 
         await store.signOut(from: .driveThruRPG)
         await store.signIn(applicationKey: FakeProvider.acceptedKey)
         await store.waitUntilIdle()
 
-        #expect(store.requestedSKUs.contains("DT1"), "the title's description was not asked for again")
+        #expect(store.snapshot.metadata["DT1"] != nil, "the title's description was not asked for again")
     }
 
     @Test func copyFromAnotherStoreNeverRenamesAPaizoFile() async throws {

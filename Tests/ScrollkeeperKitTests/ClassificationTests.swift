@@ -39,6 +39,20 @@ import Testing
         #expect(classify(title).productLine == expected)
     }
 
+    @Test func characterSheetsAreOtherWhateverTheStoreFilesThemUnder() {
+        var metadata = ProductMetadata(sku: "dtrpg-217835")
+        metadata.categoryPath = ["Maps & Miniatures"]
+
+        #expect(classify("Star Trek Adventures FREE character sheets", metadata: metadata).productLine == .other)
+    }
+
+    @Test func playerOptionsAndMonstersMakeARulebookBeforeASetting() {
+        var metadata = ProductMetadata(sku: "dtrpg-218524")
+        metadata.categoryPath = ["Setting Guides", "Player Characters", "Enemies & Monsters"]
+
+        #expect(classify("Klingon Armada Unity", metadata: metadata).productLine == .rulebook)
+    }
+
     @Test func adventureEditionIsTheRulebooksNameNotAnAdventure() {
         var metadata = ProductMetadata(sku: "dtrpg-261539")
         metadata.categoryPath = ["All-in-One Rulebooks"]
