@@ -79,13 +79,14 @@ final class SleepRecorder: @unchecked Sendable {
 
     @Test func expiringTokenIsReplacedBeforeUse() async throws {
         let expiring = FakePaizo.makeToken(expiresAt: Date().addingTimeInterval(60), label: "old")
-        fake.installSignIn(tokens: [expiring, FakeDriveThru.validToken()])
+        let fresh = FakeDriveThru.validToken(label: "fresh")
+        fake.installSignIn(tokens: [expiring, fresh])
         let (session, _) = makeClient()
 
         _ = try await session.token()
         let second = try await session.token()
 
-        #expect(second == FakeDriveThru.validToken())
+        #expect(second == fresh)
     }
 
     // MARK: Listing

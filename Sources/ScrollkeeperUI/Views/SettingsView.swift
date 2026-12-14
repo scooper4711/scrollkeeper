@@ -11,9 +11,12 @@ struct SettingsView: View {
     var body: some View {
         #if os(macOS)
         TabView {
-            Form { AccountSettings() }
+            Form {
+                AccountSettings()
+                DriveThruAccountSettings()
+            }
                 .formStyle(.grouped)
-                .tabItem { Label("Account", systemImage: "person.crop.circle") }
+                .tabItem { Label("Accounts", systemImage: "person.crop.circle") }
             Form { DownloadSettings() }
                 .formStyle(.grouped)
                 .tabItem { Label("Downloads", systemImage: "arrow.down.circle") }
@@ -28,6 +31,7 @@ struct SettingsView: View {
         #else
         Form {
             AccountSettings()
+            DriveThruAccountSettings()
             DownloadSettings()
             AboutView()
             AcknowledgmentsView()
@@ -82,30 +86,14 @@ private struct AccountSettings: View {
             Button("Remove Account", role: .destructive, action: removeAccount)
         } message: {
             Text("""
-            Your email address and password, your library list and covers are removed from this device. \
-            Your tags, and the files you downloaded, stay.
+            Your email address and password and your Paizo titles are removed from this device; the covers and \
+            summaries go too when no other account is left. Your tags, and the files you downloaded, stay.
             """)
         }
     }
 
-    @ViewBuilder private var status: some View {
-        switch store.account {
-        case .signedOut:
-            Label("Not signed in", systemImage: "person.crop.circle.badge.xmark")
-                .foregroundStyle(.secondary)
-        case .verifying:
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text("Signing in…")
-            }
-        case let .signedIn(email):
-            Label("Signed in as \(email)", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-        case let .failed(message):
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private var status: some View {
+        AccountStatus(state: store.account, signedIn: { "Signed in as \($0)" })
     }
 
     private func signIn() {
@@ -115,6 +103,93 @@ private struct AccountSettings: View {
     private func removeAccount() {
         password = ""
         Task { await store.signOut() }
+    }
+}
+
+/// The DriveThruRPG account: an application key the user makes on DriveThruRPG, which needs no password.
+private struct DriveThruAccountSettings: View {
+    @Environment(LibraryStore.self) private var store
+    @State private var key = ""
+    @State private var isConfirmingRemoval = false
+
+    private var account: AccountState { store.account(for: .driveThruRPG) }
+
+    var body: some View {
+        Section {
+            SecureField("Application Key", text: $key)
+                .onSubmit(signIn)
+            Link("Make a Key on DriveThruRPG", destination: Self.keysURL)
+        } header: {
+            Text("DriveThruRPG Account")
+        } footer: {
+            Text("""
+            Make an application key in your DriveThruRPG account settings, and paste it here. The \
+            key is stored in your Keychain and is only sent to api.drivethrurpg.com. Scrollkeeper looks up the \
+            names of Paizo's books in the Paizo store, so they are sorted as when bought from Paizo.
+            """)
+            .foregroundStyle(.secondary)
+        }
+        Section {
+            HStack {
+                AccountStatus(state: account, signedIn: { _ in "Signed in with an application key" })
+                Spacer()
+                if account != .signedOut {
+                    Button("Remove Account", role: .destructive) { isConfirmingRemoval = true }
+                        .buttonStyle(.borderless)
+                }
+                Button("Sign In", action: signIn)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(key.isEmpty || account == .verifying)
+            }
+        }
+        .confirmationDialog("Remove your DriveThruRPG account?", isPresented: $isConfirmingRemoval) {
+            Button("Remove Account", role: .destructive, action: removeAccount)
+        } message: {
+            Text("""
+            Your application key and your DriveThruRPG titles are removed from this device; the covers and \
+            summaries go too when no other account is left. Your tags, and the files you downloaded, stay.
+            """)
+        }
+    }
+
+    /// The account settings page, where application keys are made.
+    private static let keysURL = URL(string: "https://www.drivethrurpg.com/en/account/settings") ?? URL(filePath: "/")
+
+    private func signIn() {
+        let entered = key
+        key = ""
+        Task { await store.signIn(applicationKey: entered) }
+    }
+
+    private func removeAccount() {
+        Task { await store.signOut(from: .driveThruRPG) }
+    }
+}
+
+/// How an account stands, as a label: signed in, being checked, failed, or not set up.
+private struct AccountStatus: View {
+    let state: AccountState
+    /// The text for a signed-in account, given its account name.
+    let signedIn: (String) -> String
+
+    var body: some View {
+        switch state {
+        case .signedOut:
+            Label("Not signed in", systemImage: "person.crop.circle.badge.xmark")
+                .foregroundStyle(.secondary)
+        case .verifying:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("Signing in…")
+            }
+        case let .signedIn(name):
+            Label(signedIn(name), systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        case let .failed(message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -158,7 +233,8 @@ private struct DownloadSettings: View {
         } footer: {
             Text("""
             Scrollkeeper asks Paizo whether a downloaded file has been updated when you open its title, \
-            and for a few others each day. An updated file is marked so you can download it again.
+            and for a few others each day; DriveThruRPG says so with every sync. An updated file is marked so you \
+            can download it again.
             """)
             .foregroundStyle(.secondary)
         }

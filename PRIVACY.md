@@ -1,6 +1,6 @@
 # Scrollkeeper Privacy Policy
 
-Effective November 10, 2026. This policy covers Scrollkeeper for Mac and iPad.
+Effective December 14, 2026. This policy covers Scrollkeeper for Mac and iPad.
 
 **Scrollkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer.
@@ -12,25 +12,39 @@ own and download them. Your email address and password are kept in the Keychain 
 Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what any sign-in and
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
-Remove Account, in Settings, removes your email address and password from the Keychain, and your library list,
-cover pictures and descriptions from your device. Your tags stay, and so do the files you downloaded. The demo library needs no
+Remove Account, in Settings, removes your email address and password from the Keychain, and your Paizo titles from
+your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags stay, and so do the files you downloaded. The demo library needs no
 account and contacts no one.
+
+## Your DriveThruRPG account
+
+If you add a DriveThruRPG application key in Settings, Scrollkeeper uses it to list the titles you bought on
+DriveThruRPG and download them. The key is kept in the Keychain on your device and goes only to
+api.drivethrurpg.com. Scrollkeeper also asks api.drivethrurpg.com for each product's public details. For Paizo's
+books it searches Paizo's public store by the product's name, so they are sorted as if bought from Paizo; that
+search sends Paizo the book's name, not your account. DriveThruRPG learns what any sign-in and download tells it,
+under its own privacy policy; the developer sees none of it.
+
+Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device, with the
+product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
+up. Your tags, and the files you downloaded, stay.
 
 ## What stays on your device
 
-- **Your library list, cover pictures, descriptions and tags** are saved on your device.
+- **Your library list, cover pictures, descriptions and tags** are saved on your device, and so are the
+  DriveThruRPG product details Scrollkeeper looked up, so a book taken off sale stays sorted.
 - **The files you download** are saved on your device, in the folder you choose. They are never uploaded.
 - **Your settings**, such as the view you last used, are saved on your device.
 
-Use Remove Account before you delete the app: deleting it can leave your email address and password in the
-Keychain. Deleting the app from an iPad deletes the rest. On a Mac, macOS keeps the app's saved data in the
+Use Remove Account before you delete the app: deleting it can leave your email address and password, or your
+application key, in the Keychain. Deleting the app from an iPad deletes the rest. On a Mac, macOS keeps the app's saved data in the
 Containers folder of your Library folder until you delete the folder named Scrollkeeper there, and your downloads
 stay in the folder they were saved to.
 
 ## Network
 
-Scrollkeeper contacts Paizo's servers (and the servers Paizo's store sends it to for files and cover pictures) to
-sign in, read your library and download titles. It contacts no one else. Links you click, such as Paizo's Community
+Scrollkeeper contacts Paizo's servers, and DriveThruRPG's if you add a key (and the servers either store sends it
+to for files and cover pictures), to sign in, read your library and download titles. It contacts no one else. Links you click, such as Paizo's Community
 Use Policy, open in your browser, under the browser's and that website's own privacy policies.
 
 ## Other apps on your Mac

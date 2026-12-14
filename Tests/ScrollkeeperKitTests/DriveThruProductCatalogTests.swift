@@ -28,10 +28,15 @@ import Testing
 
     private var keptFile: URL { directory.url.appending(path: DriveThruProductCatalog.fileName) }
 
-    @Test func productOffSaleFromTheStartIsDescribedFromTheListingAndKept() async throws {
-        FakeDriveThru(http: http).installProducts([:])
+    private let onSale = FakeDriveThru.item(orderProductID: "9201", productID: "422222", name: "New Book",
+                                            publisherID: 77)
 
-        let info = try #require(await makeCatalog().info(for: try items([withdrawn]))["411111"])
+    @Test func productOffSaleFromTheStartIsDescribedFromTheListingAndKept() async throws {
+        FakeDriveThru(http: http).installProducts(["422222": FakeDriveThru.product(sku: "", name: "New Book")])
+
+        // Oldest first: the product off sale is met before any lookup has given details.
+        let found = await makeCatalog().info(for: try items([withdrawn, onSale]))
+        let info = try #require(found["411111"])
 
         #expect(info.titleKey == "dtrpg-411111")
         #expect(info.metadata.summary == "A ruined keep for 3rd-level heroes.")
@@ -39,6 +44,30 @@ import Testing
         #expect(info.metadata.categoryPath == ["Setting Guides"])
         #expect(info.metadata.coverURL == "https://api.drivethrurpg.com/images/77/411111.webp")
         _ = await makeCatalog().info(for: try items([withdrawn]))
+        #expect(http.count(of: "products/411111") == 1)
+    }
+
+    @Test func refusalsBeforeAnyLookupSucceededAreNotKept() async throws {
+        FakeDriveThru(http: http).installProducts([:])
+
+        let info = try #require(await makeCatalog().info(for: try items([withdrawn]))["411111"])
+        _ = await makeCatalog().info(for: try items([withdrawn]))
+
+        #expect(info.metadata.summary == "A ruined keep for 3rd-level heroes.")
+        #expect(http.count(of: "products/411111") == 2)
+        #expect(!FileManager.default.fileExists(atPath: keptFile.path))
+    }
+
+    @Test func refusalOnAnEarlierPageIsKeptOnceALaterPageGivesDetails() async throws {
+        FakeDriveThru(http: http).installProducts(["422222": FakeDriveThru.product(sku: "", name: "New Book")])
+        let catalog = makeCatalog()
+
+        _ = await catalog.info(for: try items([withdrawn]))
+        #expect(!FileManager.default.fileExists(atPath: keptFile.path))
+        _ = await catalog.info(for: try items([onSale]))
+        let kept = await makeCatalog().info(for: try items([withdrawn]))
+
+        #expect(kept["411111"]?.metadata.summary == "A ruined keep for 3rd-level heroes.")
         #expect(http.count(of: "products/411111") == 1)
     }
 

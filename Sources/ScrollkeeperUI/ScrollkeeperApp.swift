@@ -137,11 +137,11 @@ struct LibraryCommands: Commands {
             Divider()
             Button("Stop Loading") { store.cancelSync() }
                 .keyboardShortcut(".")
-                .disabled(!store.sync.isRunning)
+                .disabled(!store.isSyncing)
         }
     }
 
     private var canSync: Bool {
-        store.account != .signedOut && !store.sync.isRunning
+        store.hasAnyAccount && !store.isSyncing
     }
 }

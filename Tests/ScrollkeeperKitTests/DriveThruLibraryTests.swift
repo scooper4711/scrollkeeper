@@ -172,7 +172,8 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
     }
 
     @Test func signingOutForgetsTheKeptProductDetails() async throws {
-        let harness = signedInHarness(items: [thirdParty])
+        let product = FakeDriveThru.product(sku: "", name: "V")
+        let harness = signedInHarness(items: [thirdParty], products: ["370048": product])
         let store = await harness.makeSyncedStore()
         let kept = harness.directory.url.appending(path: "data/\(DriveThruProductCatalog.fileName)")
         #expect(FileManager.default.fileExists(atPath: kept.path))

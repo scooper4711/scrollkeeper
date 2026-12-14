@@ -26,6 +26,10 @@ It is free and open source, and it only accesses files that your own account is 
 
 - Signs in with your Paizo account; credentials are kept in the macOS Keychain
   and the sign-in fields support Password AutoFill from the Passwords app.
+- Also reads your DriveThruRPG library with an application key from your
+  DriveThruRPG account settings. A book bought from both stores is one title
+  with both editions, Paizo's books are sorted as if bought from Paizo, and a
+  book DriveThruRPG takes off sale stays sorted. With both, filter by store.
 - Downloads your full list of titles with a progress bar, and fetches cover
   artwork and summaries from the public storefront at the same time.
 - Groups the different editions of a product (single file, file per chapter,
@@ -168,6 +172,8 @@ and the iPad each keep their own catalog, tags and downloads.
 | Downloaded files | Mac: `~/Library/Group Containers/<team ID>.io.github.scooper4711.tableside/Scrollkeeper/Files/`, shared with the other Tableside Toolkit apps (changeable in Settings). iPad: `Scrollkeeper/Files/` in the App Group `group.io.github.scooper4711.tableside`, shared the same way |
 | Library list for the toolkit apps | `library.json` in the shared folder (`…/Scrollkeeper/`) |
 | Password | macOS Keychain, service `store.paizo.com` |
+| DriveThruRPG application key | Keychain, service `api.drivethrurpg.com` |
+| DriveThruRPG product details | `dtrpgproducts.json` beside the catalog |
 
 ## Documentation
 

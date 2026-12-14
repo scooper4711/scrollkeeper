@@ -224,8 +224,8 @@ struct LibraryWindow: View {
         } label: {
             Label("Check for New Titles", systemImage: "arrow.clockwise")
         }
-        .disabled(store.account == .signedOut || store.sync.isRunning)
-        .help("Check Paizo for titles added since the last sync")
+        .disabled(!store.hasAnyAccount || store.isSyncing)
+        .help("Check your stores for titles added since the last sync")
     }
 
     private var settingsButton: some View {
@@ -243,6 +243,7 @@ struct LibraryWindow: View {
         case let .productLine(line): line.label
         case let .gameSystem(system): system.label
         case let .tag(tag): tag
+        case let .source(source): "From \(source.label)"
         }
     }
 

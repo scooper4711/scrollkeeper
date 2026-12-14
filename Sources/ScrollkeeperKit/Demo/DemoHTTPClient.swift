@@ -27,6 +27,13 @@ public struct DemoHTTPClient: HTTPClient {
 
     /// What the demo's invented store and library say to a request.
     private func answer(_ request: URLRequest) -> HTTPResponse {
+        if request.url?.host == "api.drivethrurpg.com" {
+            return DemoDriveThru.response(to: request)
+        }
+        return answerAsPaizo(request)
+    }
+
+    private func answerAsPaizo(_ request: URLRequest) -> HTTPResponse {
         let path = request.url?.path ?? ""
         switch (request.url?.host ?? "", path) {
         case (DemoFiles.coversHost, _):
@@ -92,7 +99,7 @@ public struct DemoHTTPClient: HTTPClient {
     }
 
     /// A token in the shape of Paizo's, valid for fifteen minutes from now.
-    private static func makeToken() -> String {
+    static func makeToken() -> String {
         let claims = #"{"exp":\#(Int(Date().timeIntervalSince1970) + 900)}"#
         let payload = Data(claims.utf8).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
@@ -118,6 +125,9 @@ public struct DemoHTTPClient: HTTPClient {
     private static func products(for request: URLRequest) -> String {
         let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
         let variables = body?["variables"] as? [String: String] ?? [:]
+        if let term = variables["term"] {
+            return json(DemoDriveThru.search(term: term))
+        }
         var site: [String: Any] = [:]
         for (name, sku) in variables {
             site["p" + name.dropFirst()] = DemoCatalog.product(sku: sku) ?? NSNull()
@@ -130,7 +140,7 @@ public struct DemoHTTPClient: HTTPClient {
         return String(bytes: data, encoding: .utf8) ?? ""
     }
 
-    private static func queryValue(_ name: String, in request: URLRequest) -> String? {
+    static func queryValue(_ name: String, in request: URLRequest) -> String? {
         let components = request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
         return components?.queryItems?.first(where: { $0.name == name })?.value
     }

@@ -66,7 +66,9 @@ extension LibraryStore {
     ) {
         let previous = syncs[source] ?? SyncProgress()
         guard !previous.isRunning else { return }
-        syncs[source] = progress ?? SyncProgress(isRunning: true, fetched: 0, total: previous.total)
+        var started = progress ?? SyncProgress(isRunning: true, fetched: 0, total: previous.total)
+        started.source = source
+        syncs[source] = started
         syncTasks[source] = Task { [weak self] in
             guard let self else { return }
             var failure = ""
@@ -112,8 +114,9 @@ extension LibraryStore {
         }
         snapshot.entitlements.append(contentsOf: added)
         var progress = syncs[source] ?? SyncProgress()
+        // Pages in order give their number; a store without a total shows the pages read instead.
+        progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
         if progress.isRefresh {
-            progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
             progress.newDownloads += added.count
         }
         progress.fetched = page.fetchedCount

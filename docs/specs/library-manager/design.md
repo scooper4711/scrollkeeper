@@ -138,6 +138,36 @@ The storefront home page embeds an anonymous GraphQL token. With it,
 image, brand, category breadcrumbs and custom fields. Queries are limited by a
 complexity budget; ten products per request fits.
 
+## How the DriveThruRPG library works
+
+All requests go to `https://api.drivethrurpg.com/api/vBeta/` with `Accept: application/json` (without it the
+answers are JSON:API documents) and the suite's user agent.
+
+1. **Sign-in** (`DriveThruSession`): `POST auth_key?applicationKey=<key>` returns a JWT good for six hours. It is
+   reused until two minutes before it expires; a 401 renews it once. 496 means the key was refused.
+2. **Listing** (`DriveThruCatalogClient.fetchPage`): `GET order_products?page=<n>&pageSize=50`, oldest first, with
+   no total; a short page is the last. Each item has its files (one entitlement per pdf, epub or zip), a cover, a
+   short description and the store's filters. An item without its identifiers counts as unreadable.
+3. **Products** (`DriveThruProductCatalog`): `GET products/<id>` (public) gives the SKU, authors and page count. It
+   is asked once per product and kept in `dtrpgproducts.json` (versioned: an older file marks its products for a
+   new lookup). 403, 404 and 410 mean off sale: a kept entry stays, and a product never seen is described from the
+   listing, kept only once a lookup has succeeded since launch. A failure isn't kept and is asked again at the
+   next sync; a busy answer pauses lookups for ten minutes. Before the first raise of the file's version, keep
+   the version per product and have the store ask again for refreshed keys (Maud, #136).
+4. **SKU** (`DriveThruSKUResolver`): Paizo's SKU when given; for Paizo's publisher without one, a storefront name
+   search (`searchProducts`), accepted only for an E SKU whose comparable name matches.
+5. **Mapping** (`DriveThruMapping`): the title key is the SKU or `dtrpg-<product id>`; the brand comes from a
+   Paizo category or the rule system filter; the product type filter feeds the classifier's category rules.
+   `EntitlementGrouper` names a merged title from its Paizo editions only.
+6. **Download**: `POST order_products/<id>/prepare?index=<n>`, then `GET .../check` every two seconds until the
+   watermarked file is ready, then a plain download of the URL it gives. Retries honor `Retry-After` up to two
+   minutes.
+
+In the store, `LibrarySource.driveThruRPG` has its own provider, account, credentials and sync; the views read
+`hasAnyAccount`, `showsSourceFilter`, `visibleSyncs` and `isSyncing`. `LibraryQuery.source` and
+`LibraryScope.source` filter by store, `LibraryTitle.sources` says where a title comes from, and `FileLocator`
+compares a Paizo edition's name only with Paizo's, so a DriveThruRPG copy never renames a Paizo file.
+
 ## Components
 
 ```
@@ -156,7 +186,8 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
 - `HTTPClient` — protocol with `send(_:)` and `download(_:to:progress:)`.
   `URLSessionHTTPClient` is the production implementation; tests use a stub.
   Its user agent is only `Scrollkeeper/<CFBundleShortVersionString>
-  (+https://github.com/scooper4711/scrollkeeper)` (requirement 9.4).
+  (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, the suite's form, on
+  every request to Paizo and DriveThruRPG alike (requirement 9.4).
 - `PaizoSession` — actor. Signs in and hands out customer tokens, reusing one
   until shortly before the expiry it carries.
 - `FlightPayloadParser` — extracts the `LibraryPage` from library page HTML.
@@ -420,6 +451,10 @@ an alert on the Mac.
   replaces it with one on `live()`. Views, `LibraryCommands` and `HandoffCoordinator` read `session.store` when
   they need it, so they follow the switch. `EmptyLibraryView` offers **Try the Demo Library** while signed out;
   `DemoBanner` above the catalog shows while `isDemo`, with **Leave Demo**.
+
+- **DriveThruRPG** (`DemoDriveThru`, 17.9): `DemoHTTPClient` answers `api.drivethrurpg.com` from inside the app:
+  a key sign-in, one listing page, product lookups with no SKU, and downloads prepared at once from the demo's
+  files. Its Paizo copy is found by the storefront name search, which the demo's GraphQL answers too.
 
 ## Testing
 

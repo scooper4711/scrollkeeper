@@ -27,7 +27,8 @@ import Testing
         #expect(store.items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
         #expect(store.account == .signedIn(email: FakePaizo.account.email))
         #expect(store.account(for: .driveThruRPG) == signedInToTheSecondStore)
-        #expect(store.syncs[.driveThruRPG] == SyncProgress(isRunning: false, fetched: 1, total: 1, failure: ""))
+        let finished = SyncProgress(source: .driveThruRPG, isRunning: false, fetched: 1, total: 1, pagesChecked: 1)
+        #expect(store.syncs[.driveThruRPG] == finished)
         #expect(harness.environment.settings.hasCompletedFullSync(for: .driveThruRPG))
     }
 
