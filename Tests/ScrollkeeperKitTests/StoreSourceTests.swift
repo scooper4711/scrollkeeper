@@ -44,6 +44,36 @@ import Testing
         #expect(store.query.source == nil && store.query.scope == .all)
     }
 
+    @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async {
+        let store = await harness.makeSyncedStore()
+        store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
+        #expect(store.snapshot.metadata["PZO1E"] != nil)
+
+        await store.signOut(from: .driveThruRPG)
+
+        #expect(store.snapshot.metadata["DT1"] == nil)
+        #expect(store.snapshot.metadata["PZO1E"] != nil, "a title bought from Paizo too keeps its description")
+        await store.waitUntilIdle()
+        let saved = await LibraryRepository(directory: harness.directory.url.appending(path: "data")).load()
+        #expect(saved.metadata["DT1"] == nil && saved.metadata["PZO1E"] != nil)
+        #expect(!store.requestedSKUs.contains("DT1"))
+    }
+
+    @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async {
+        harness.paizo.installStorefront(products: [
+            "PZO1E": FakePaizo.productNode(sku: "PZO1E", name: "Pathfinder Adventure PDF"),
+            "DT1": FakePaizo.productNode(sku: "DT1", name: "Third Party Book")
+        ])
+        let store = await harness.makeSyncedStore()
+        #expect(store.snapshot.metadata["DT1"] != nil)
+
+        await store.signOut(from: .driveThruRPG)
+        await store.signIn(applicationKey: FakeProvider.acceptedKey)
+        await store.waitUntilIdle()
+
+        #expect(store.snapshot.metadata["DT1"] != nil, "the title's description was not asked for again")
+    }
+
     @Test func copyFromAnotherStoreNeverRenamesAPaizoFile() async throws {
         let store = await harness.makeSyncedStore()
         let merged = try #require(store.item(id: "PZO1E"))

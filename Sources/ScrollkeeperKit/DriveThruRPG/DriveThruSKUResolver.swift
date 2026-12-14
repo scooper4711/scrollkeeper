@@ -18,7 +18,9 @@ struct DriveThruSKUResolver: Sendable {
         if given.hasPrefix("PZO") {
             return given
         }
-        guard item.publisherID == Self.paizoPublisherID, !Self.infinite.matches(item.name) else { return "" }
+        guard item.publisherID == Self.paizoPublisherID, !DriveThruMapping.infinite.matches(item.name) else {
+            return ""
+        }
         let name = Self.comparable(DriveThruMapping.productName(item.name))
         guard let found = try? await storefront.searchProducts(term: DriveThruMapping.productName(item.name)) else {
             return nil
@@ -40,6 +42,5 @@ struct DriveThruSKUResolver: Sendable {
         TitleNormalizer.comparisonKey(noise.removingMatches(in: name))
     }
 
-    private static let infinite = TextPattern(#"\bInfinite\b"#)
     private static let noise = TextPattern(#"\(PFRPG\)|\(PF2E?\)|\s+PDF\s*$"#)
 }
