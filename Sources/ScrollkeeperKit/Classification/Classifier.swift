@@ -137,7 +137,8 @@ enum ProductLineRules {
         Rule(.bounty, #"\bBounty\b"#),
         Rule(.oneShot, #"One-Shot"#),
         Rule(.adventurePath, #"Adventure Path"#),
-        Rule(.adventure, #"\bModule\b|\bAdventure\b|Beginner Box Bash"#),
+        // "Savage Worlds Adventure Edition" is a rulebook: the edition's name, not an adventure.
+        Rule(.adventure, #"\bModule\b|\bAdventure\b(?! Edition)|Beginner Box Bash"#),
         Rule(.fiction, #"Pathfinder Tales|Starfinder Tales|\bePub\b"#),
         Rule(.playerCompanion, #"Player Companion|Pathfinder Companion"#),
         Rule(.setting, #"Campaign Setting|Chronicles|Lost Omens"#),

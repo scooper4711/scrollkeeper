@@ -39,6 +39,13 @@ import Testing
         #expect(classify(title).productLine == expected)
     }
 
+    @Test func adventureEditionIsTheRulebooksNameNotAnAdventure() {
+        var metadata = ProductMetadata(sku: "dtrpg-261539")
+        metadata.categoryPath = ["All-in-One Rulebooks"]
+
+        #expect(classify("Savage Worlds Adventure Edition", metadata: metadata).productLine == .rulebook)
+    }
+
     @Test func putsPaizoPrintablesInTheirOwnLine() {
         let metadata = Fixtures.metadata(
             sku: "PZO14501E", categories: ["Pathfinder", "Adventures", "Paizo Printables PDFs"]

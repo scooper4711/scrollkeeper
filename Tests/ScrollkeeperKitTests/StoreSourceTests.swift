@@ -56,6 +56,19 @@ import Testing
         await store.waitUntilIdle()
         let saved = await LibraryRepository(directory: harness.directory.url.appending(path: "data")).load()
         #expect(saved.metadata["DT1"] == nil && saved.metadata["PZO1E"] != nil)
+        #expect(!store.requestedSKUs.contains("DT1"))
+    }
+
+    @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async {
+        let store = await harness.makeSyncedStore()
+        store.requestedSKUs.insert("DT1")
+        store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
+
+        await store.signOut(from: .driveThruRPG)
+        await store.signIn(applicationKey: FakeProvider.acceptedKey)
+        await store.waitUntilIdle()
+
+        #expect(store.requestedSKUs.contains("DT1"), "the title's description was not asked for again")
     }
 
     @Test func copyFromAnotherStoreNeverRenamesAPaizoFile() async throws {

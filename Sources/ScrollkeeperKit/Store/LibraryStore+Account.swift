@@ -138,7 +138,10 @@ extension LibraryStore {
         let removed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
         snapshot.entitlements.removeAll { $0.source == source }
         let remaining = Set(snapshot.entitlements.map(\.resolvedSKU))
-        removed.subtracting(remaining).forEach { snapshot.metadata[$0] = nil }
+        let dropped = removed.subtracting(remaining)
+        dropped.forEach { snapshot.metadata[$0] = nil }
+        // Asked again when the account comes back, even in this launch.
+        requestedSKUs.subtract(dropped)
         let entitlements = snapshot.entitlements
         let metadata = snapshot.metadata
         persist {
