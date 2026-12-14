@@ -12,8 +12,8 @@ own and download them. Your email address and password are kept in the Keychain 
 Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what any sign-in and
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
-Remove Account, in Settings, removes your email address and password from the Keychain, and your library list,
-cover pictures and descriptions from your device. Your tags stay, and so do the files you downloaded. The demo library needs no
+Remove Account, in Settings, removes your email address and password from the Keychain, and your Paizo titles from
+your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags stay, and so do the files you downloaded. The demo library needs no
 account and contacts no one.
 
 ## Your DriveThruRPG account
@@ -25,7 +25,9 @@ books it searches Paizo's public store by the product's name, so they are sorted
 search sends Paizo the book's name, not your account. DriveThruRPG learns what any sign-in and download tells it,
 under its own privacy policy; the developer sees none of it.
 
-Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device.
+Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device, with the
+product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
+up. Your tags, and the files you downloaded, stay.
 
 ## What stays on your device
 
