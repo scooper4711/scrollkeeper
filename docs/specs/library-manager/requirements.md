@@ -182,10 +182,11 @@ once, online or off.
 
 7.1 Each title is classified automatically by game system: Pathfinder First
     Edition, Pathfinder Second Edition, Starfinder First Edition, Starfinder
-    Second Edition, Adventure Card Game, or other. A DriveThruRPG title takes
-    the first rule system DriveThruRPG names for it, such as Savage Worlds, as
-    its game, even when its name says Pathfinder; only a Pathfinder or
-    Starfinder rule system is placed by edition like Paizo's own titles.
+    Second Edition, Adventure Card Game, or other. A DriveThruRPG title with a
+    Pathfinder or Starfinder rule system that names an edition is that game.
+    Otherwise it takes its first rule system of another game, such as Savage
+    Worlds, even when its name says Pathfinder. The order in which
+    DriveThruRPG lists the rule systems doesn't change the result.
 7.2 Each title is classified by product type: adventure path, adventure,
     society scenario, quest, bounty, one-shot, Paizo Printables, rulebook,
     setting, player companion, maps, pawns, cards, game aids, fiction,

@@ -56,11 +56,15 @@ import Testing
         #expect(game(sku: "dtrpg-1", brand: "RuneQuest 2E").label == "RuneQuest 2E")
         #expect(game(sku: "dtrpg-1", brand: "Pathfinder 2E Core") == .pathfinder2)
         #expect(game(sku: "dtrpg-1", brand: "Starfinder 1E / Traveller 2E") == .starfinder1)
+        #expect(game(sku: "dtrpg-1", brand: "Traveller 2E / Starfinder 1E") == .starfinder1)
+        #expect(game(sku: "dtrpg-1", brand: "D&D 5E / Pathfinder 2E") == .pathfinder2)
+        #expect(game(sku: "dtrpg-1", brand: "Pathfinder 2E / D&D 5E") == .pathfinder2)
     }
 
     @Test func theRuleSystemBeatsTheTitleUnlessItIsPaizos() {
-        #expect(game(sku: "dtrpg-1", brand: "Savage Worlds", title: "Pathfinder for Savage Worlds").label
-            == "Savage Worlds")
+        for brand in ["Savage Worlds", "Pathfinder / Savage Worlds", "Savage Worlds / Pathfinder"] {
+            #expect(game(sku: "dtrpg-1", brand: brand, title: "Pathfinder for Savage Worlds").label == "Savage Worlds")
+        }
         #expect(game(sku: "dtrpg-1", brand: "Pathfinder", title: "Second Edition Monsters") == .pathfinder2)
         #expect(game(sku: "dtrpg-1", brand: "Pathfinder", title: "Some Monsters") == .pathfinder1)
         #expect(game(sku: "dtrpg-1", brand: "Starfinder", title: "Some Ships") == .starfinder1)
