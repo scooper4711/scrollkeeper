@@ -4,7 +4,8 @@ import TablesideShared
 /// The outside world the store depends on. Tests supply stubs and temporary directories.
 public struct LibraryEnvironment: Sendable {
     public var http: HTTPClient
-    public var credentials: CredentialStore
+    /// Where each source's account is kept. Every source has one; those not signed in to are empty.
+    public var credentialStores: [LibrarySource: CredentialStore]
     /// Holds the catalog, metadata and tags.
     public var dataDirectory: URL
     /// Where downloaded files go unless the user chooses another folder.
@@ -24,6 +25,7 @@ public struct LibraryEnvironment: Sendable {
     /// True for the demo library (`demo()`), whose data is thrown away when it ends.
     public var isDemo = false
 
+    /// An environment whose Paizo account lives in `credentials`; every other source's starts empty, in memory.
     public init(
         http: HTTPClient,
         credentials: CredentialStore,
@@ -31,11 +33,24 @@ public struct LibraryEnvironment: Sendable {
         settings: SettingsStore
     ) {
         self.http = http
-        self.credentials = credentials
+        var stores: [LibrarySource: CredentialStore] = [:]
+        for source in LibrarySource.allCases {
+            stores[source] = source == .paizo ? credentials : InMemoryCredentialStore()
+        }
+        credentialStores = stores
         self.dataDirectory = dataDirectory
         defaultDownloadDirectory = dataDirectory.appending(path: "Files", directoryHint: .isDirectory)
         coversDirectory = dataDirectory.appending(path: "Covers", directoryHint: .isDirectory)
         self.settings = settings
+    }
+
+    /// The Paizo account's store.
+    public var credentials: CredentialStore { credentials(for: .paizo) }
+
+    /// Where the account of `source` is kept.
+    public func credentials(for source: LibrarySource) -> CredentialStore {
+        // Every source gets a store in `init`; the fallback only keeps this total.
+        credentialStores[source] ?? InMemoryCredentialStore()
     }
 
     /// The real thing: URLSession, the Keychain and the app's own folders.
@@ -48,10 +63,13 @@ public struct LibraryEnvironment: Sendable {
             ?? FileManager.default.temporaryDirectory
         var environment = LibraryEnvironment(
             http: URLSessionHTTPClient(),
-            credentials: KeychainCredentialStore(),
+            credentials: KeychainCredentialStore(source: .paizo),
             dataDirectory: support.appending(path: "Scrollkeeper", directoryHint: .isDirectory),
             settings: SettingsStore(suiteName: "")
         )
+        for source in LibrarySource.allCases {
+            environment.credentialStores[source] = KeychainCredentialStore(source: source)
+        }
         environment.builtInTitles = BuiltInTitles.all
         #if os(iOS)
         if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
@@ -160,10 +178,24 @@ public struct SettingsStore: Sendable {
         nonmutating set { defaults.set(newValue, forKey: Self.downloadDirectoryBookmarkKey) }
     }
 
-    /// False until a full sync has run to the end, so an interrupted first sync is started again.
+    /// Whether Paizo's library has been listed to the end (`hasCompletedFullSync(for:)`).
     public var hasCompletedFullSync: Bool {
-        get { defaults.bool(forKey: Self.completedFullSyncKey) }
-        nonmutating set { defaults.set(newValue, forKey: Self.completedFullSyncKey) }
+        get { hasCompletedFullSync(for: .paizo) }
+        nonmutating set { defaults.set(newValue, forKey: Self.completedFullSyncKey(for: .paizo)) }
+    }
+
+    /// False until a full sync of the source has run to the end, so an interrupted first sync is started again.
+    public func hasCompletedFullSync(for source: LibrarySource) -> Bool {
+        defaults.bool(forKey: Self.completedFullSyncKey(for: source))
+    }
+
+    public func markFullSyncCompleted(for source: LibrarySource) {
+        defaults.set(true, forKey: Self.completedFullSyncKey(for: source))
+    }
+
+    /// Makes the next sign-in to the source start with a full sync.
+    public func forgetFullSync(for source: LibrarySource) {
+        defaults.removeObject(forKey: Self.completedFullSyncKey(for: source))
     }
 
     /// The `ProductMetadata.schemaVersion` the stored metadata was fetched with.
@@ -186,6 +218,9 @@ public struct SettingsStore: Sendable {
     public static let updateCheckAtLaunchKey = "checksForUpdatesAtLaunch"
     private static let downloadDirectoryKey = "downloadDirectoryPath"
     private static let downloadDirectoryBookmarkKey = "downloadDirectoryBookmark"
-    private static let completedFullSyncKey = "hasCompletedFullSync"
+    /// Paizo keeps the key it had before there were other sources, so nothing syncs again after an upgrade.
+    private static func completedFullSyncKey(for source: LibrarySource) -> String {
+        source == .paizo ? "hasCompletedFullSync" : "hasCompletedFullSync-" + source.rawValue
+    }
     private static let metadataVersionKey = "metadataVersion"
 }

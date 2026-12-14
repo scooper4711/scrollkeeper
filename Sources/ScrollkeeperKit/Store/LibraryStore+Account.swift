@@ -1,7 +1,7 @@
 import Foundation
 
 extension LibraryStore {
-    /// Verifies the account with Paizo and, when accepted, stores it and starts the first sync.
+    /// Verifies the Paizo account and, when accepted, stores it and starts the first sync.
     public func signIn(email: String, password: String) async {
         let credentials = Credentials(
             email: email.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -11,40 +11,68 @@ extension LibraryStore {
             account = .failed(message: "Enter both the email address and the password of your Paizo account.")
             return
         }
-        account = .verifying
-        do {
-            try await session.signIn(with: credentials)
-            try environment.credentials.save(credentials)
-            account = .signedIn(email: credentials.email)
-            if !environment.settings.hasCompletedFullSync {
-                startFullSync()
-            }
-        } catch {
-            account = .failed(message: FailureMessage.text(for: error))
-        }
+        await signIn(to: .paizo, with: credentials)
     }
 
-    /// Forgets the account and its library: the stored credentials, the catalog, the covers and the update
-    /// checks, so that nothing of the account stays on the device and the next sign-in starts a full sync.
-    /// The user's tags and downloaded files are kept, so removing the account and signing in again (after a
-    /// password change, say) loses nothing the user made.
-    public func signOut() async {
-        do {
-            try environment.credentials.delete()
-        } catch {
-            account = .failed(message: error.localizedDescription)
+    /// Verifies the account with the source and, when accepted, stores it and starts the source's first sync.
+    public func signIn(to source: LibrarySource, with credentials: Credentials) async {
+        guard let provider = providers[source] else {
+            let error = SourceUnavailableError(operation: "Signing in", store: source.label)
+            accounts[source] = .failed(message: FailureMessage.text(for: error))
             return
         }
-        account = .signedOut
-        await stopAccountWork()
-        forgetLibrary()
+        accounts[source] = .verifying
+        do {
+            try await provider.signIn(with: credentials)
+            try environment.credentials(for: source).save(credentials)
+            accounts[source] = .signedIn(email: credentials.email)
+            if !environment.settings.hasCompletedFullSync(for: source) {
+                startFullSync(of: source)
+            }
+        } catch {
+            accounts[source] = .failed(message: FailureMessage.text(for: error))
+        }
     }
 
+    /// Forgets the source's account and what came from it: the stored credentials and its entitlements. When it
+    /// was the last account, the rest of the library goes too (the metadata, the covers and the update checks), so
+    /// that nothing of the accounts stays on the device. The next sign-in to the source starts a full sync.
+    /// The user's tags and downloaded files are kept, so removing the account and signing in again (after a
+    /// password change, say) loses nothing the user made.
+    public func signOut(from source: LibrarySource = .paizo) async {
+        do {
+            try environment.credentials(for: source).delete()
+        } catch {
+            accounts[source] = .failed(message: error.localizedDescription)
+            return
+        }
+        accounts[source] = .signedOut
+        if setUpSources.isEmpty {
+            await stopAccountWork()
+            forgetLibrary()
+        } else {
+            await stopWork(of: source)
+            forgetEntitlements(of: source)
+        }
+        // Only now: a sync that ran to its end while being stopped has marked itself complete.
+        environment.settings.forgetFullSync(for: source)
+    }
+
+    /// The email of the stored Paizo account, or an empty string.
     public var storedEmail: String {
-        environment.credentials.load()?.email ?? ""
+        environment.credentials(for: .paizo).load()?.email ?? ""
     }
 
-    /// Stops everything that talks to Paizo and waits for it, so that no late page or cover lands afterwards.
+    /// Takes each stored account as signed in; it is checked when it is next used.
+    func restoreAccounts() {
+        for source in LibrarySource.allCases where providers[source] != nil {
+            if let stored = environment.credentials(for: source).load(), stored.isComplete {
+                accounts[source] = .signedIn(email: stored.email)
+            }
+        }
+    }
+
+    /// Stops everything that talks to the stores and waits for it, so that no late page or cover lands afterwards.
     private func stopAccountWork() async {
         cancelSync()
         metadataTask?.cancel()
@@ -53,15 +81,34 @@ extension LibraryStore {
         await waitUntilIdle()
     }
 
+    /// Stops the source's sync, its downloads and, for a source that answers them, the update checks.
+    private func stopWork(of source: LibrarySource) async {
+        syncTasks[source]?.cancel()
+        if providers[source]?.supportsFileStatusLookups == true {
+            updateCheckTask?.cancel()
+        }
+        for job in downloadJobs where job.state.isPending && job.target.remote.source == source {
+            cancelDownload(job.target)
+        }
+        await waitUntilIdle()
+    }
+
+    private func forgetEntitlements(of source: LibrarySource) {
+        syncs[source] = nil
+        snapshot.entitlements.removeAll { $0.source == source }
+        let entitlements = snapshot.entitlements
+        persist { try await $0.save(entitlements: entitlements) }
+        rebuildItems()
+    }
+
     private func forgetLibrary() {
         snapshot = CatalogSnapshot(tags: snapshot.tags)
         updateCheckLog = UpdateCheckLog()
         lastUpdateCheck = nil
         pendingSKUs = []
         requestedSKUs = []
-        sync = SyncProgress()
+        syncs = [:]
         artwork = ArtworkProgress()
-        environment.settings.hasCompletedFullSync = false
         covers.removeAll()
         persist { try await $0.removeAccountData() }
         rebuildItems()
