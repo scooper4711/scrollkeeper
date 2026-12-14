@@ -12,7 +12,19 @@ public struct ArchiveError: Error, Equatable, LocalizedError {
 
 /// Unpacks zip archives.
 public struct ArchiveExtractor: Sendable {
-    public init() {}
+    /// Which entries to unpack, by their path in the archive; nil for all of them.
+    private let keeps: (@Sendable (String) -> Bool)?
+
+    public init() {
+        keeps = nil
+    }
+
+    private init(keeping keeps: @escaping @Sendable (String) -> Bool) {
+        self.keeps = keeps
+    }
+
+    /// Unpacks only the PDFs, as for a MyMiniFactory download, whose zips hold miniatures beside them.
+    public static let pdfsOnly = ArchiveExtractor(keeping: PDFArchive.isKeptPDF)
 
     /// Unpacks `archive` into `directory`, replacing it. The directory only appears once the
     /// whole archive has been unpacked. Paizo prefixes file names with an upload identifier
@@ -35,9 +47,27 @@ public struct ArchiveExtractor: Sendable {
 
     private func unzip(_ archive: URL, to directory: URL) throws {
         do {
-            try FileManager.default.unzipItem(at: archive, to: directory)
+            if let keeps {
+                try unzipEntries(of: archive, to: directory, keeping: keeps)
+            } else {
+                try FileManager.default.unzipItem(at: archive, to: directory)
+            }
         } catch {
             throw ArchiveError(archiveName: archive.lastPathComponent, detail: Self.describe(error))
+        }
+    }
+
+    /// Unpacks the files `keeps` accepts. An entry whose path would leave `directory` (`../`) is skipped, as
+    /// `unzipItem` refuses it.
+    private func unzipEntries(
+        of archiveURL: URL, to directory: URL, keeping keeps: @Sendable (String) -> Bool
+    ) throws {
+        let archive = try Archive(url: archiveURL, accessMode: .read)
+        let root = directory.standardizedFileURL.path + "/"
+        for entry in archive where entry.type == .file && keeps(entry.path) {
+            let destination = directory.appending(path: entry.path).standardizedFileURL
+            guard destination.path.hasPrefix(root) else { continue }
+            _ = try archive.extract(entry, to: destination)
         }
     }
 

@@ -183,7 +183,7 @@ extension LibraryStore {
             }
             // Not described yet: asked for again by the next page or sync.
             let answered = Set(found.map(\.sku))
-            requestedSKUs.subtract(batch.filter { DriveThruProductInfo.isDriveThruKey($0) && !answered.contains($0) })
+            requestedSKUs.subtract(batch.filter { LibrarySource.isStoreOnlyKey($0) && !answered.contains($0) })
             artwork.done += batch.count
             rebuildItems()
             batchesSinceSave += 1
