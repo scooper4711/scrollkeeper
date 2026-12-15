@@ -40,8 +40,12 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
     /// The package identifiers the store was asked about, which it should never be.
     var fileStatusLookups: [String] { lock.withLock { lookups } }
 
-    func signIn(with credentials: Credentials) async throws {
+    func checkSignIn(with credentials: Credentials) async throws {
         guard credentials.password == Self.acceptedKey else { throw PaizoError.signInRejected }
+    }
+
+    func signIn(with credentials: Credentials) async throws {
+        try await checkSignIn(with: credentials)
     }
 
     func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {

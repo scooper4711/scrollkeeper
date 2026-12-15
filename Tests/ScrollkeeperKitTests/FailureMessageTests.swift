@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 @Suite struct FailureMessageTests {
     @Test func unreadablePagesAndAnswersMeanTheSiteChanged() {
@@ -41,20 +42,20 @@ import Testing
 @Suite struct SignInFailureTests {
     private let harness = StoreHarness(account: nil)
 
-    private func signIn() async -> AccountState {
+    /// Why signing in failed; empty when it didn't.
+    private func failureMessage(password: String = FakePaizo.account.password) async -> String {
         let store = harness.makeStore()
-        await store.signIn(email: FakePaizo.account.email, password: FakePaizo.account.password)
-        return store.account
-    }
-
-    private func failureMessage() async -> String {
-        guard case let .failed(message) = await signIn() else { return "" }
-        return message
+        do {
+            try await store.signIn(to: .paizo, with: Credentials(email: FakePaizo.account.email, password: password))
+            return ""
+        } catch {
+            return error.localizedDescription
+        }
     }
 
     @Test func changedSignInPageSaysThatThePaizoSiteChanged() async {
         harness.paizo.http.on("GET https://store.paizo.com/login.php", text: "gone", status: 404)
-        #expect(await signIn() == .failed(message: FailureMessage.siteChanged))
+        #expect(await failureMessage() == FailureMessage.siteChanged)
     }
 
     @Test func paizoBeingDownSaysSo() async {
@@ -68,9 +69,7 @@ import Testing
     }
 
     @Test func wrongPasswordStillSaysPaizoDidNotAcceptIt() async {
-        let store = harness.makeStore()
-        await store.signIn(email: FakePaizo.account.email, password: "wrong")
-        #expect(store.account == .failed(message: PaizoError.signInRejected.errorDescription ?? ""))
+        #expect(await failureMessage(password: "wrong") == PaizoError.signInRejected.errorDescription)
     }
 
     @Test func aLibraryPageThatCannotBeReadEndsTheSyncWithTheSiteChangedMessage() async {

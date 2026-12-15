@@ -57,6 +57,20 @@ final class SleepRecorder: @unchecked Sendable {
             == "Signing in failed: DriveThruRPG did not accept the application key.")
     }
 
+    @Test func checkingAWrongKeyLeavesTheTokenInUse() async throws {
+        fake.installSignIn()
+        fake.installLibrary([FakeDriveThru.item(orderProductID: "9001", productID: "579788", name: "Player Core")])
+        let (session, client) = makeClient()
+        try await session.signIn(with: .applicationKey(FakeDriveThru.key))
+
+        await #expect(throws: DriveThruError.signInRejected) {
+            try await session.check(.applicationKey("WRONG"))
+        }
+        _ = try await client.fetchPage(1)
+
+        #expect(http.count(of: "auth_key") == 2, "the listing should use the token it had, not ask for another")
+    }
+
     @Test func missingKeyAsksForOne() async {
         try? credentials.delete()
         let (session, _) = makeClient()
