@@ -12,6 +12,18 @@ import TablesideAccounts
         return store
     }
 
+    @Test func demoRefusesOnePasswordSoARefusalCanBeShown() async throws {
+        let store = await makeStore()
+        let refused = Credentials(email: "demo@example.com", password: DemoHTTPClient.refusedPassword)
+
+        await #expect(throws: SignInFailure(PaizoError.signInRejected)) {
+            try await store.signIn(to: .paizo, with: refused)
+        }
+        try await store.signIn(to: .paizo, with: Credentials(email: "demo@example.com", password: "demo"))
+
+        #expect(store.account == .signedIn(email: "demo@example.com"))
+    }
+
     @Test func demoLibraryLoadsSignedInWithVariedTitles() async throws {
         let store = await makeStore()
 

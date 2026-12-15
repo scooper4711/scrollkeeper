@@ -41,7 +41,7 @@ public struct DemoHTTPClient: HTTPClient {
             return HTTPResponse(data: DemoFiles.cover(sku: sku) ?? Data(),
                                 statusCode: DemoFiles.cover(sku: sku) == nil ? 404 : 200, finalURL: request.url)
         case (_, "/login.php"):
-            return reply("", finalPath: request.httpMethod == "POST" ? "/account.php" : path, to: request)
+            return reply("", finalPath: Self.signInLanding(for: request), to: request)
         case (_, "/customer/current.jwt"):
             return reply(Self.makeToken(), to: request)
         case (_, "/customer-library"):
@@ -99,6 +99,16 @@ public struct DemoHTTPClient: HTTPClient {
     }
 
     /// A token in the shape of Paizo's, valid for fifteen minutes from now.
+    /// The password the demo refuses, so that a refused sign-in can be shown and tested; it accepts any other.
+    public static let refusedPassword = "wrong"
+
+    /// Where Paizo's sign-in lands: the account page when it accepts, the sign-in page again when it refuses.
+    private static func signInLanding(for request: URLRequest) -> String {
+        guard request.httpMethod == "POST" else { return request.url?.path ?? "" }
+        let body = String(bytes: request.httpBody ?? Data(), encoding: .utf8) ?? ""
+        return body.hasSuffix("login_pass=\(refusedPassword)") ? "/login.php" : "/account.php"
+    }
+
     static func makeToken() -> String {
         let claims = #"{"exp":\#(Int(Date().timeIntervalSince1970) + 900)}"#
         let payload = Data(claims.utf8).base64EncodedString()
