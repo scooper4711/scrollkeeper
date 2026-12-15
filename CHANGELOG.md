@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Character sheet packs are sorted under Game Aids instead of their product type, starter sets and quickstarts under
   Rulebooks, and card packs under Cards.
 
+### Fixed
+
+- Signing in to another Paizo Library account, or signing out and in as someone else, now lists only that account's
+  titles instead of keeping the first account's.
+
 ## [2.1.0] - 2026-12-08
 
 ### Changed
