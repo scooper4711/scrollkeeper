@@ -98,7 +98,6 @@ public struct DemoHTTPClient: HTTPClient {
         return HTTPResponse(data: Data(text.utf8), finalURL: url)
     }
 
-    /// A token in the shape of Paizo's, valid for fifteen minutes from now.
     /// The password the demo refuses, so that a refused sign-in can be shown and tested; it accepts any other.
     public static let refusedPassword = "wrong"
 
@@ -109,6 +108,7 @@ public struct DemoHTTPClient: HTTPClient {
         return body.hasSuffix("login_pass=\(refusedPassword)") ? "/login.php" : "/account.php"
     }
 
+    /// A token in the shape of Paizo's, valid for fifteen minutes from now.
     static func makeToken() -> String {
         let claims = #"{"exp":\#(Int(Date().timeIntervalSince1970) + 900)}"#
         let payload = Data(claims.utf8).base64EncodedString()

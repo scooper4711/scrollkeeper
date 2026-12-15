@@ -34,6 +34,13 @@ public protocol HTTPClient: Sendable {
     func send(_ request: URLRequest) async throws -> HTTPResponse
     /// Downloads the response body to `destination`, replacing any file there.
     func download(_ request: URLRequest, to destination: URL, progress: @escaping ProgressHandler) async throws
+    /// Forgets the cookies of `url`'s host and of the domains above it.
+    func removeCookies(for url: URL)
+}
+
+extension HTTPClient {
+    /// For a client that keeps no cookies.
+    public func removeCookies(for url: URL) {}
 }
 
 extension URLRequest {

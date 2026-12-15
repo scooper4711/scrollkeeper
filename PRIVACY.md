@@ -5,11 +5,11 @@ Effective December 14, 2026. This policy covers Scrollkeeper for Mac and iPad.
 **Scrollkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer.
 
-## Your Paizo account
+## Your Paizo Library account
 
-Scrollkeeper signs in to paizo.com with the email address and password you give it, to list the digital titles you
+Scrollkeeper signs in to store.paizo.com with the email address and password you give it, to list the digital titles you
 own and download them. Your email address and password are kept in the Keychain on your device and go only to
-Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what any sign-in and
+Paizo. The sign-in session is kept in memory and ends when you sign out or the app closes. Paizo learns what any sign-in and
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
 Sign Out, in your Paizo Library account under Accounts, removes your email address and password from the Keychain, and your Paizo titles from
@@ -26,8 +26,8 @@ search sends Paizo the book's name, not your account. DriveThruRPG learns what a
 under its own privacy policy; the developer sees none of it.
 
 Sign Out, in your DriveThruRPG account, removes the key and your DriveThruRPG titles from your device, with the
-product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
-up. Your tags, the types and games you chose for titles, and the files you downloaded stay.
+product details it looked up; their cover pictures and descriptions go too unless your Paizo Library account is still
+set up. Your tags, the types and games you chose for titles, and the files you downloaded stay.
 
 ## What stays on your device
 

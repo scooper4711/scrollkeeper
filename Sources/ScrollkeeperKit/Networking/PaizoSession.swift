@@ -36,6 +36,10 @@ public actor PaizoSession {
     private var cachedToken = ""
     private var tokenExpiry = Date.distantPast
     private var pendingRenewal: Task<String, Error>?
+    /// Counts the sign-ins and forgets: a token asked for before one of them may be the old account's.
+    private var generation = 0
+    /// A sign-in under way: token requests wait for it, so that they ask as the new customer.
+    private var signInUnderWay: Task<Void, Error>?
 
     public init(
         http: HTTPClient,
@@ -51,8 +55,28 @@ public actor PaizoSession {
 
     public func currentEndpoints() -> PaizoEndpoints { endpoints }
 
-    /// Signs in with the given account. Throws `PaizoError.signInRejected` when Paizo refuses it.
+    /// Signs in with the given account, which may be another customer's than the last one. Throws
+    /// `PaizoError.signInRejected` when Paizo refuses it.
     public func signIn(with account: Credentials) async throws {
+        dropToken()
+        let attempt = Task { try await self.signInToStore(with: account) }
+        signInUnderWay = attempt
+        defer {
+            if signInUnderWay == attempt {
+                signInUnderWay = nil
+            }
+        }
+        try await attempt.value
+    }
+
+    /// Drops the token and Paizo's cookies, which name the customer, as when the account is removed.
+    public func forget() {
+        dropToken()
+        http.removeCookies(for: endpoints.store)
+        http.removeCookies(for: endpoints.app)
+    }
+
+    private func signInToStore(with account: Credentials) async throws {
         let loginPage = endpoints.storeURL("/login.php")
         _ = try await http.send(.get(loginPage)).validated(operation: "Opening Paizo's sign-in page")
         let checkLogin = endpoints.storeURL("/login.php", query: [URLQueryItem(name: "action", value: "check_login")])
@@ -75,19 +99,50 @@ public actor PaizoSession {
     /// A token to use instead of `stale`, which Paizo rejected or which is about to expire.
     /// Callers that hold the same stale token share one renewal.
     public func renewedCustomerToken(replacing stale: String) async throws -> String {
+        if let signInUnderWay {
+            _ = try? await signInUnderWay.value
+        }
         if !cachedToken.isEmpty, cachedToken != stale {
             return cachedToken
         }
-        if let pendingRenewal {
-            return try await pendingRenewal.value
+        let started = generation
+        let renewal = pendingRenewal ?? startRenewal()
+        defer { finish(renewal) }
+        let token: String
+        do {
+            token = try await renewal.value
+        } catch where generation != started {
+            // The renewal was canceled, or failed for the old account: the new one asks afresh.
+            return try await renewedCustomerToken(replacing: stale)
         }
+        guard generation == started else {
+            // Signed in again, or forgotten, while the token was on its way.
+            return try await renewedCustomerToken(replacing: stale)
+        }
+        cachedToken = token
+        tokenExpiry = TokenClaims.expiry(of: token) ?? timing.now().addingTimeInterval(Self.fallbackLifetime)
+        return token
+    }
+
+    private func startRenewal() -> Task<String, Error> {
         let renewal = Task { try await self.fetchToken() }
         pendingRenewal = renewal
-        defer { pendingRenewal = nil }
-        cachedToken = try await renewal.value
-        tokenExpiry = TokenClaims.expiry(of: cachedToken)
-            ?? timing.now().addingTimeInterval(Self.fallbackLifetime)
-        return cachedToken
+        return renewal
+    }
+
+    private func finish(_ renewal: Task<String, Error>) {
+        if pendingRenewal == renewal {
+            pendingRenewal = nil
+        }
+    }
+
+    /// Also cancels a renewal on its way, which could sign the old account in again by itself.
+    private func dropToken() {
+        generation += 1
+        pendingRenewal?.cancel()
+        pendingRenewal = nil
+        cachedToken = ""
+        tokenExpiry = .distantPast
     }
 
     /// Asks the store for a token. When the store hands out one that is about to expire, waits
@@ -109,7 +164,7 @@ public actor PaizoSession {
         guard let account = credentials.load(), account.isComplete else {
             throw PaizoError.credentialsMissing
         }
-        try await signIn(with: account)
+        try await signInToStore(with: account)
         guard let token = try await requestToken() else {
             throw PaizoError.unexpectedResponse(operation: "Requesting the customer token")
         }

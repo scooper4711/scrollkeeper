@@ -3,10 +3,25 @@ import Foundation
 /// `HTTPClient` backed by a `URLSession` that keeps Paizo's session cookies in memory.
 public final class URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
+    private let cookies: HTTPCookieStorage?
     private let resumeData = ResumeDataStore()
 
     public init(configuration: URLSessionConfiguration = URLSessionHTTPClient.makeConfiguration()) {
         session = URLSession(configuration: configuration)
+        cookies = configuration.httpCookieStorage
+    }
+
+    /// Removes every cookie of `url`'s host and of the domains above it, whatever its path.
+    public func removeCookies(for url: URL) {
+        guard let cookies, let host = url.host()?.lowercased() else { return }
+        for cookie in cookies.cookies ?? [] where Self.domain(cookie.domain, covers: host) {
+            cookies.deleteCookie(cookie)
+        }
+    }
+
+    private static func domain(_ domain: String, covers host: String) -> Bool {
+        let name = domain.lowercased().trimmingPrefix(".")
+        return host == name || host.hasSuffix("." + name)
     }
 
     /// An in-memory configuration: cookies and caches are not written to disk.

@@ -202,7 +202,9 @@ import TablesideAccounts
 
     @Test func incompleteAccountIsNotSent() async {
         let store = harness.makeStore()
-        let incomplete = SignInFailure(message: "Enter both the email address and the password of your Paizo account.")
+        let incomplete = SignInFailure(
+            message: "Enter both the email address and the password of your Paizo Library account."
+        )
 
         await #expect(throws: incomplete) {
             try await store.signIn(to: .paizo, with: Credentials(email: "", password: "x"))
