@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Accounts work as in the other Tableside Toolkit apps: on the Mac in Settings, under Accounts; on iPad and iPhone
+  under Accounts… in the Settings menu. The Paizo account is now the Paizo Library account, Remove Account is
+  now Sign Out…, and a new password is checked before it replaces the one that works.
 - Character sheet packs are sorted under Game Aids instead of their product type, starter sets and quickstarts under
   Rulebooks, and card packs under Cards.
 

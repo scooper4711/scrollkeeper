@@ -428,13 +428,36 @@ download finishes, and merges tags found on files into the title at load.
 
 ### Credentials
 
-`KeychainCredentialStore` stores one internet-password item per source, under
+`Credentials`, `CredentialStore` and `InMemoryCredentialStore` come from the kit's
+`TablesideAccounts`; Scrollkeeper keeps its own Keychain items: `SourceKeychainStore`
+(not the kit's `KeychainCredentialStore`, which syncs through iCloud Keychain) stores one
+internet-password item per source, under
 the source's `keychainServer` (`store.paizo.com` for Paizo). An application
 key (DriveThruRPG) is stored as the password of the fixed account name
 `application-key` (`Credentials.applicationKey(_:)`). The app is not associated with the paizo.com domain, so it
 cannot read the Passwords app's entry for the site directly; instead the
-Settings fields declare username and password content types, which lets the
+sign-in form's fields declare username and password content types, which lets the
 user fill them with Password AutoFill.
+
+The account views are the kit's (`AccountsSettingsTab`, `AccountsSheet`,
+`AccountSection`, `AccountSignInForm`). `StoreAccount` (ScrollkeeperUI) is the
+`AccountProvider` of each store: "Paizo Library" (email and password) and
+"DriveThruRPG" (`.key`, "Application Key"); MyMiniFactory is left out while it
+is parked. It signs in and out through `LibraryStore`:
+
+- `signIn(to:with:)` asks the source's `LibraryProvider.checkSignIn(with:)`,
+  which checks the account in a session of its own: Paizo on a new
+  `URLSessionHTTPClient` (`LibraryEnvironment.makeCheckingHTTP`), without the
+  working session's cookies; DriveThruRPG with a key exchange whose token
+  isn't kept. Then `Task.checkCancellation()`, the account is kept, the
+  working session signs in with it (`signIn(with:)`; a failure there is left
+  to the next sync, which signs in from the kept account) and the first sync
+  starts. A refusal throws `SignInFailure`, whose description is
+  `FailureMessage`'s text, and changes nothing (Change Password…).
+- `signOut(from:)` throws when the Keychain item can't be removed, and the
+  account then stays.
+- `accounts` holds the kit's `AccountState`: signed out, or signed in as an
+  email (none for an application key).
 
 ### App updates
 

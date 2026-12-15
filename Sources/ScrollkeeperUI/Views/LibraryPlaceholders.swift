@@ -31,22 +31,22 @@ struct NoResultsView: View {
 struct EmptyLibraryView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(LibrarySession.self) private var session
-    /// Opens the settings on the iPad, where they are a sheet of the window.
-    let openSettings: () -> Void
+    /// Opens the Accounts sheet on iPad and iPhone; the Mac has the accounts in Settings.
+    let openAccounts: () -> Void
 
     var body: some View {
         if !store.hasAnyAccount {
             ContentUnavailableView {
                 Label("No Account", systemImage: "person.crop.circle.badge.questionmark")
             } description: {
-                Text("Add your Paizo account or your DriveThruRPG application key in Settings to load your library, "
-                     + "or try Scrollkeeper with a demo library of sample titles and files, which the other "
-                     + "Tableside Toolkit apps can use too.")
+                Text("Sign in to your Paizo Library account or add your DriveThruRPG application key to load "
+                     + "your library, or try Scrollkeeper with a demo library of sample titles and files, which "
+                     + "the other Tableside Toolkit apps can use too.")
             } actions: {
                 #if os(macOS)
                 SettingsLink { Text("Open Settings…") }
                 #else
-                Button("Open Settings…", action: openSettings)
+                Button("Accounts…", action: openAccounts)
                 #endif
                 Button("Try the Demo Library", action: session.startDemo)
             }
