@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// A second store for tests of more than one source: it lists `library` in one page, accepts `acceptedKey` and
 /// hands out download links on `FakeProvider.downloadHost`.

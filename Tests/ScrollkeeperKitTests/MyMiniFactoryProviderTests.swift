@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @Suite struct MyMiniFactoryProviderTests {
     private let directory = TemporaryDirectory()

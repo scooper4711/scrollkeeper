@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct MultipleSourceStoreTests {
@@ -19,7 +20,9 @@ import Testing
             == "Signing in failed: this version of Scrollkeeper can't reach DriveThruRPG.")
     }
 
-    private var signedInToTheSecondStore: AccountState { .signedIn(email: Credentials.applicationKeyAccount) }
+    private var signedInToTheSecondStore: ScrollkeeperKit.AccountState {
+        .signedIn(email: Credentials.applicationKeyAccount)
+    }
 
     @Test func bothLibrariesSyncSideBySideAtLaunch() async {
         let store = await harness.makeSyncedStore()

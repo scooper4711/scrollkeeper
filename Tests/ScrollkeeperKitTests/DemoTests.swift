@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct DemoModeTests {

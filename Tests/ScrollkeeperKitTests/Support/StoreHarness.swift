@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// A `LibraryStore` wired to a fake Paizo, a temporary directory and in-memory credentials.
 @MainActor

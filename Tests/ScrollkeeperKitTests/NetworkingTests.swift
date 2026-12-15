@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @Suite struct PaizoSessionTests {
     private let paizo = FakePaizo()

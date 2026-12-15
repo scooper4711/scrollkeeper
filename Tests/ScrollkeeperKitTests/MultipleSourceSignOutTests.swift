@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 /// What a second store's sync and sign-out must never do to the other store's library.
 @MainActor
