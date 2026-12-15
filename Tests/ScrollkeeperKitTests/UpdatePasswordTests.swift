@@ -3,10 +3,10 @@ import Foundation
 import TablesideAccounts
 import Testing
 
-/// Signing in again while signed in (the account settings' Change Password…): the new password is checked on its
+/// Signing in again while signed in (the account settings' Update Password…): the new password is checked on its
 /// own, and a refused one leaves the account as it was.
 @MainActor
-@Suite struct ChangePasswordTests {
+@Suite struct UpdatePasswordTests {
     private let harness = StoreHarness()
 
     @Test func wrongNewPasswordLeavesTheAccountSignedInWithTheOldOne() async {

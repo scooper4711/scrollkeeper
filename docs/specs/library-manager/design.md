@@ -453,7 +453,7 @@ is parked. It signs in and out through `LibraryStore`:
   working session signs in with it (`signIn(with:)`; a failure there is left
   to the next sync, which signs in from the kept account) and the first sync
   starts. A refusal throws `SignInFailure`, whose description is
-  `FailureMessage`'s text, and changes nothing (Change Password…).
+  `FailureMessage`'s text, and changes nothing (Update Password…).
 - `signOut(from:)` throws when the Keychain item can't be removed, and the
   account then stays.
 - `accounts` holds the kit's `AccountState`: signed out, or signed in as an

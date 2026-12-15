@@ -30,7 +30,7 @@ once, online or off.
     (⌘,), on iPad and iPhone an Accounts sheet opened from "Accounts…" in the
     Settings menu. The Paizo store is the "Paizo Library Account", apart from
     paizo.com's Organized Play sign-in. Each account shows whether it is signed
-    in, with Sign In…, Change Password… (Change Key…) and Sign Out…. The app
+    in, with Sign In…, Update Password… (Update Application Key…) and Sign Out…. The app
     never asks for a sign-in at launch.
 1.2 The password is stored in the macOS Keychain, never in a plain file or in
     user defaults.

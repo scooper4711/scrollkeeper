@@ -16,7 +16,7 @@ public protocol LibraryProvider: FileStatusLookup {
     var supportsFileStatusLookups: Bool { get }
 
     /// Checks the account with the source in a session of its own, so that a session already signed in can't
-    /// pass it (Change Password…). The working session stays as it is, whatever the answer. Throws when the source
+    /// pass it (Update Password…). The working session stays as it is, whatever the answer. Throws when the source
     /// refuses the account.
     func checkSignIn(with credentials: Credentials) async throws
 
