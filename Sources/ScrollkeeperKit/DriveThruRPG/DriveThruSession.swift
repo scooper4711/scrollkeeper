@@ -33,9 +33,16 @@ public actor DriveThruSession {
         self.timing = timing
     }
 
-    /// Checks the application key. Throws `DriveThruError.signInRejected` when DriveThruRPG refuses it.
+    /// Checks the application key and uses its token from now on. Throws `DriveThruError.signInRejected` when
+    /// DriveThruRPG refuses it.
     public func signIn(with account: Credentials) async throws {
         keep(try await exchange(account.password))
+    }
+
+    /// Checks the application key without using it: the token in use stays. Throws
+    /// `DriveThruError.signInRejected` when DriveThruRPG refuses it.
+    public func check(_ account: Credentials) async throws {
+        _ = try await exchange(account.password)
     }
 
     /// Drops the token, which holds the customer's email, name and addresses, as when the account is removed.

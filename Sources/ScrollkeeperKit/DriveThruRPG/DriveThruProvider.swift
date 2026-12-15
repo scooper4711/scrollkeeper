@@ -33,6 +33,10 @@ public struct DriveThruProvider: LibraryProvider {
     /// File changes come with every listing.
     public var supportsFileStatusLookups: Bool { false }
 
+    public func checkSignIn(with credentials: Credentials) async throws {
+        try await session.check(credentials)
+    }
+
     public func signIn(with credentials: Credentials) async throws {
         try await session.signIn(with: credentials)
     }

@@ -11,7 +11,8 @@ public struct MyMiniFactoryFiling: Sendable, Equatable {
 extension LibraryStore {
     /// Adds MyMiniFactory to the library's stores. The browser keeps the sign-in, so nothing is checked here.
     public func addMyMiniFactory() async {
-        await signIn(to: .myMiniFactory, with: .browserSignIn)
+        // Nothing is checked, so only the Keychain can refuse it; the store then stays unadded.
+        try? await signIn(to: .myMiniFactory, with: .browserSignIn)
     }
 
     /// Files a download made in the MyMiniFactory browser: keeps the PDFs of a zip (or a PDF as it is) in the

@@ -3,9 +3,10 @@ import Security
 import TablesideAccounts
 
 extension Credentials {
-    /// An application key (DriveThruRPG's way of signing in), kept as the password of a fixed account name.
+    /// An application key (DriveThruRPG's way of signing in), kept as the password of a fixed account name,
+    /// without the spaces a paste brings around it.
     public static func applicationKey(_ key: String) -> Credentials {
-        Credentials(email: applicationKeyAccount, password: key)
+        Credentials(email: applicationKeyAccount, password: key.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// True for credentials made by `applicationKey(_:)`.
