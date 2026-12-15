@@ -38,6 +38,8 @@ public actor PaizoSession {
     private var pendingRenewal: Task<String, Error>?
     /// Counts the sign-ins and forgets: a token asked for before one of them may be the old account's.
     private var generation = 0
+    /// A sign-in under way: token requests wait for it, so that they ask as the new customer.
+    private var signInUnderWay: Task<Void, Error>?
 
     public init(
         http: HTTPClient,
@@ -57,9 +59,14 @@ public actor PaizoSession {
     /// `PaizoError.signInRejected` when Paizo refuses it.
     public func signIn(with account: Credentials) async throws {
         dropToken()
-        try await signInToStore(with: account)
-        // A token asked for while signing in may still be the old account's.
-        dropToken()
+        let attempt = Task { try await self.signInToStore(with: account) }
+        signInUnderWay = attempt
+        defer {
+            if signInUnderWay == attempt {
+                signInUnderWay = nil
+            }
+        }
+        try await attempt.value
     }
 
     /// Drops the token and Paizo's cookies, which name the customer, as when the account is removed.
@@ -92,13 +99,22 @@ public actor PaizoSession {
     /// A token to use instead of `stale`, which Paizo rejected or which is about to expire.
     /// Callers that hold the same stale token share one renewal.
     public func renewedCustomerToken(replacing stale: String) async throws -> String {
+        if let signInUnderWay {
+            _ = try? await signInUnderWay.value
+        }
         if !cachedToken.isEmpty, cachedToken != stale {
             return cachedToken
         }
         let started = generation
         let renewal = pendingRenewal ?? startRenewal()
         defer { finish(renewal) }
-        let token = try await renewal.value
+        let token: String
+        do {
+            token = try await renewal.value
+        } catch where generation != started {
+            // The renewal was canceled, or failed for the old account: the new one asks afresh.
+            return try await renewedCustomerToken(replacing: stale)
+        }
         guard generation == started else {
             // Signed in again, or forgotten, while the token was on its way.
             return try await renewedCustomerToken(replacing: stale)
@@ -120,8 +136,10 @@ public actor PaizoSession {
         }
     }
 
+    /// Also cancels a renewal on its way, which could sign the old account in again by itself.
     private func dropToken() {
         generation += 1
+        pendingRenewal?.cancel()
         pendingRenewal = nil
         cachedToken = ""
         tokenExpiry = .distantPast

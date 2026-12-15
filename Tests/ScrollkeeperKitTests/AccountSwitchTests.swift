@@ -23,6 +23,7 @@ import Testing
         #expect(store.account == .signedIn(email: TwoCustomerPaizo.second.email))
         #expect(store.item(id: "PZO2E") != nil)
         #expect(store.item(id: "PZO1E") == nil)
+        #expect(paizo.http.removedCookies.map(\.host) == ["store.paizo.com", "app.paizo.com"])
     }
 
     @Test func signingOutThenInAsAnotherAccountListsOnlyTheNewOnesTitles() async throws {
@@ -44,8 +45,10 @@ import Testing
 
         try await store.signIn(to: .paizo, with: TwoCustomerPaizo.first)
         await store.waitUntilIdle()
-        _ = try? await store.signIn(to: .paizo, with: sameAccount)
+        try await store.signIn(to: .paizo, with: sameAccount)
+        await store.waitUntilIdle()
 
+        #expect(store.account == .signedIn(email: sameAccount.email))
         #expect(store.item(id: "PZO1E") != nil)
         #expect(paizo.http.count(of: "customer-library") == pages)
         #expect(paizo.http.removedCookies.isEmpty)
@@ -79,8 +82,9 @@ import Testing
         #expect(try await session.customerToken() == TwoCustomerPaizo.token(for: TwoCustomerPaizo.second.email))
     }
 
-    @Test func aTokenOnItsWayDuringASignInIsAskedForAgain() async throws {
-        let gated = GatedTokenHTTPClient(inner: paizo.http)
+    @Test(arguments: [false, true])
+    func aTokenOnItsWayDuringASignInIsAskedForAgain(throwsWhenCanceled: Bool) async throws {
+        let gated = GatedTokenHTTPClient(inner: paizo.http, throwsWhenCanceled: throwsWhenCanceled)
         let session = PaizoSession(http: gated, credentials: MemoryCredentialStore(TwoCustomerPaizo.first))
         async let token = session.customerToken()
         while paizo.http.count(of: "current.jwt") == 0 {
@@ -91,7 +95,8 @@ import Testing
         gated.open()
 
         #expect(try await token == TwoCustomerPaizo.token(for: TwoCustomerPaizo.second.email))
-        #expect(paizo.http.count(of: "current.jwt") == 2)
+        // The first request's answer was the old customer's; canceling it may cost one more.
+        #expect(paizo.http.count(of: "current.jwt") >= 2)
     }
 
     @Test func forgetDropsTheTokenAndPaizosCookies() async throws {
@@ -107,17 +112,21 @@ import Testing
 }
 
 @Suite struct URLSessionCookieTests {
-    @Test func removingCookiesForgetsOnlyThoseOfThatSite() throws {
+    @Test func removingCookiesForgetsThoseOfThatSiteWhateverTheirPath() throws {
         let configuration = URLSessionHTTPClient.makeConfiguration()
         let storage = try #require(configuration.httpCookieStorage)
-        for domain in ["store.paizo.com", "api.drivethrurpg.com"] {
-            let cookie = try #require(HTTPCookie(properties: [.domain: domain, .path: "/", .name: "s", .value: "1"]))
-            storage.setCookie(cookie)
+        let kept = [("store.paizo.com", "/"), (".paizo.com", "/"), ("store.paizo.com", "/customer"),
+                    ("api.drivethrurpg.com", "/"), ("notpaizo.com", "/")]
+        for (index, (domain, path)) in kept.enumerated() {
+            let properties: [HTTPCookiePropertyKey: Any] = [
+                .domain: domain, .path: path, .name: "s\(index)", .value: "1"
+            ]
+            storage.setCookie(try #require(HTTPCookie(properties: properties)))
         }
         let client = URLSessionHTTPClient(configuration: configuration)
 
-        client.removeCookies(for: try #require(URL(string: "https://store.paizo.com/login.php")))
+        client.removeCookies(for: try #require(URL(string: "https://store.paizo.com/")))
 
-        #expect(storage.cookies?.map(\.domain) == ["api.drivethrurpg.com"])
+        #expect(Set(storage.cookies?.map(\.domain) ?? []) == ["api.drivethrurpg.com", "notpaizo.com"])
     }
 }

@@ -11,11 +11,17 @@ public final class URLSessionHTTPClient: HTTPClient {
         cookies = configuration.httpCookieStorage
     }
 
+    /// Removes every cookie of `url`'s host and of the domains above it, whatever its path.
     public func removeCookies(for url: URL) {
-        guard let cookies else { return }
-        for cookie in cookies.cookies(for: url) ?? [] {
+        guard let cookies, let host = url.host()?.lowercased() else { return }
+        for cookie in cookies.cookies ?? [] where Self.domain(cookie.domain, covers: host) {
             cookies.deleteCookie(cookie)
         }
+    }
+
+    private static func domain(_ domain: String, covers host: String) -> Bool {
+        let name = domain.lowercased().trimmingPrefix(".")
+        return host == name || host.hasSuffix("." + name)
     }
 
     /// An in-memory configuration: cookies and caches are not written to disk.

@@ -51,31 +51,38 @@ final class TwoCustomerPaizo: @unchecked Sendable {
         }
     }
 
-    /// The email of the customer the form names, now signed in, or nil when the password is wrong.
+    /// The email of the customer the form names, now signed in, or nil when the password is wrong. Like Paizo's, the
+    /// email is matched whatever its case and the spaces around it.
     private func signIn(body: String) -> String? {
-        let customer = [Self.first, Self.second].first { body == Self.formBody(for: $0) }
+        let fields = Self.fields(of: body)
+        let email = fields["login_email"]?.trimmingCharacters(in: .whitespaces).lowercased()
+        let customer = [Self.first, Self.second].first { $0.email == email && $0.password == fields["login_pass"] }
         if let customer {
             lock.withLock { current = customer.email }
         }
         return customer?.email
     }
 
-    /// The body the app's sign-in form sends for `account`.
-    private static func formBody(for account: Credentials) -> String {
-        let url = URL(string: "https://store.paizo.com/login.php")!
-        let fields = [(name: "login_email", value: account.email), (name: "login_pass", value: account.password)]
-        return String(bytes: URLRequest.postForm(url, fields: fields).httpBody ?? Data(), encoding: .utf8) ?? ""
+    /// The fields of a form-encoded body.
+    private static func fields(of body: String) -> [String: String] {
+        var components = URLComponents()
+        components.percentEncodedQuery = body
+        let pairs = (components.queryItems ?? []).map { ($0.name, $0.value ?? "") }
+        return Dictionary(pairs, uniquingKeysWith: { first, _ in first })
     }
 }
 
-/// Answers like `inner`, except that a token request, once answered, waits until `open()` before it returns, so a
-/// test decides what happens while a token is on its way.
+/// Answers like `inner`, except that a token request, once answered, waits until `open()` (or until its task is
+/// canceled, which ends the gate) before it returns, so a test decides what happens while a token is on its way.
+/// When `throwsWhenCanceled`, a canceled request throws, as URLSession's do, instead of returning its answer.
 struct GatedTokenHTTPClient: HTTPClient {
     let inner: StubHTTPClient
+    let throwsWhenCanceled: Bool
     private let gate = AsyncStream<Void>.makeStream()
 
-    init(inner: StubHTTPClient) {
+    init(inner: StubHTTPClient, throwsWhenCanceled: Bool = false) {
         self.inner = inner
+        self.throwsWhenCanceled = throwsWhenCanceled
     }
 
     func open() {
@@ -86,6 +93,9 @@ struct GatedTokenHTTPClient: HTTPClient {
         let response = try await inner.send(request)
         if request.url?.path == "/customer/current.jwt" {
             for await _ in gate.stream {}
+            if throwsWhenCanceled {
+                try Task.checkCancellation()
+            }
         }
         return response
     }
