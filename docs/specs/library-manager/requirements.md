@@ -46,6 +46,13 @@ once, online or off.
     library list, covers, descriptions and update checks), so that the next
     sign-in, with any account, starts a full sync. The user's tags, chosen types
     and game systems (7.7) and downloaded files are kept, and the confirmation says so.
+    Signing out also ends the Paizo session: its token and cookies are dropped.
+1.5a Signing in to a Paizo Library account with another email than the kept
+    one, without signing out first, replaces the old account as signing out
+    and in would: the old account's titles go and a full sync lists the new
+    one's. A new password for the same email (Update Password…) keeps the
+    library. A new DriveThruRPG application key keeps it too: a key does not
+    say whose account it is.
 
 1.6 Each way signing in or loading the library can fail has its own
     message, and none leaves a spinner running: a wrong password, no internet

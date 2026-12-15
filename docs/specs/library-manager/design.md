@@ -214,7 +214,11 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
   (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, the suite's form, on
   every request to Paizo and DriveThruRPG alike (requirement 9.4).
 - `PaizoSession` — actor. Signs in and hands out customer tokens, reusing one
-  until shortly before the expiry it carries.
+  until shortly before the expiry it carries. Every sign-in drops the cached
+  token, before and after, and a token that was on its way during a sign-in is
+  asked for again (a generation count), so a token is always the last
+  customer's. `forget()` drops the token and the paizo.com cookies
+  (`HTTPClient.removeCookies(for:)`); `PaizoProvider.forgetLibrary()` calls it.
 - `FlightPayloadParser` — extracts the `LibraryPage` from library page HTML.
   It scans for the chunk string literals rather than matching them with a
   regular expression: a single chunk can be several hundred kilobytes, which
@@ -298,6 +302,12 @@ Either way it clears the source's `hasCompletedFullSync(for:)` (Paizo's keeps
 the key `hasCompletedFullSync` it had before there were other sources). Tags
 and the download folder are kept, so signing in again loses nothing the user
 made.
+
+`LibraryStore.signIn(to:with:)` treats a Paizo account with another email
+(trimmed, case ignored) than the kept one as a new account (requirement 1.5a):
+after keeping it, it stops and forgets the old account's work and data the
+same way, then signs the working session in and starts a full sync. An
+application key never counts as another account.
 
 Titles are derived from these at load time, so improving the classifier never
 needs a migration. Classifying a few thousand titles takes a few hundred

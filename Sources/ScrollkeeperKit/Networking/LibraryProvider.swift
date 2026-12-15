@@ -100,6 +100,11 @@ public struct PaizoProvider: LibraryProvider {
         try await session.signIn(with: credentials)
     }
 
+    /// Forgets the session's token and cookies, so that the next account signed in gets a library of its own.
+    public func forgetLibrary() async {
+        await session.forget()
+    }
+
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
         try await CatalogSynchronizer(client: catalog, pagesAtOnce: pagesAtOnce).fetchAll(onPage: onPage)
     }
