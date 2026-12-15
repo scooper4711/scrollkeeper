@@ -5,7 +5,7 @@ extension LibraryStore {
     /// Checks the account with the source in a session of its own, keeps it, signs the source's working session
     /// in with it and starts the source's first sync. Throws `SignInFailure` with the reason when the source
     /// refuses it or it can't be kept, and `CancellationError` when the task was canceled before it was kept;
-    /// either way the account stays as it was, signed in with the old password included (Change Password…).
+    /// either way the account stays as it was, signed in with the old password included (Update Password…).
     public func signIn(to source: LibrarySource, with credentials: Credentials) async throws {
         guard credentials.isComplete else {
             throw SignInFailure(message: source == .paizo
