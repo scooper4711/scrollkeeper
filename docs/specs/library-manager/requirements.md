@@ -25,16 +25,24 @@ once, online or off.
 
 ## 1. Credentials
 
-1.1 The app has a Settings window where the user enters their Paizo account
-    email and password.
+1.1 The accounts use the Tableside Toolkit's shared account settings
+    (tabletop-kit `TablesideAccounts`): on the Mac an Accounts tab in Settings
+    (⌘,), on iPad and iPhone an Accounts sheet opened from "Accounts…" in the
+    Settings menu. The Paizo store is the "Paizo Library Account", apart from
+    paizo.com's Organized Play sign-in. Each account shows whether it is signed
+    in, with Sign In…, Change Password… (Change Key…) and Sign Out…. The app
+    never asks for a sign-in at launch.
 1.2 The password is stored in the macOS Keychain, never in a plain file or in
     user defaults.
 1.3 The email and password fields are marked as username and password fields so
     that Password AutoFill from the Passwords app can fill them.
-1.4 Settings offers a "Sign In" action that verifies the credentials against
-    Paizo and reports success or the reason for failure.
-1.5 The user can remove the stored credentials. Removing them, after a
-    confirmation, also removes the account's library from the device (the
+1.4 Sign In… opens the shared sign-in form, which checks the credentials with
+    Paizo before they are kept and stays open with the reason when Paizo
+    refuses them. A new password is checked in a session of its own, so a
+    session already signed in can't pass a wrong one, and a refused or canceled
+    change leaves the account signed in as it was.
+1.5 The user can sign out. Signing out, after a confirmation, removes the
+    stored credentials and also removes the account's library from the device (the
     library list, covers, descriptions and update checks), so that the next
     sign-in, with any account, starts a full sync. The user's tags, chosen types
     and game systems (7.7) and downloaded files are kept, and the confirmation says so.
@@ -417,11 +425,12 @@ library listing. Field Guide reads two of them for deities' lore.
 
 ## 17. DriveThruRPG
 
-17.1 Settings has a DriveThruRPG section beside the Paizo one: the user pastes an application key made in their
-     DriveThruRPG account settings, linked from the section. The key is checked with DriveThruRPG before it is
-     kept, stored in the Keychain (server `api.drivethrurpg.com`) and sent only to `api.drivethrurpg.com`. An empty
-     key is refused without a request. Remove Account deletes the key and the DriveThruRPG titles; covers and
-     summaries go too only when no other account is left.
+17.1 The accounts (1.1) have a DriveThruRPG account beside the Paizo Library one: the user pastes an application
+     key made in their DriveThruRPG account settings, linked from the sign-in form. The key is checked with
+     DriveThruRPG before it is kept, without replacing the key in use, stored in the Keychain (server
+     `api.drivethrurpg.com`) and sent only to `api.drivethrurpg.com`. An empty key is refused without a request.
+     Sign Out deletes the key and the DriveThruRPG titles; covers and summaries go too only when no other account
+     is left.
 17.2 Either account alone loads a library; with both, the two are synced side by side and shown as one. A title
      bought from both stores is one title with the editions of each, named as Paizo names it.
 17.3 A DriveThruRPG product is tied to Paizo's SKU when DriveThruRPG gives one. A Paizo-published product

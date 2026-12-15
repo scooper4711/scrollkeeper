@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct MultipleSourceStoreTests {
@@ -19,7 +20,7 @@ import Testing
             == "Signing in failed: this version of Scrollkeeper can't reach DriveThruRPG.")
     }
 
-    private var signedInToTheSecondStore: AccountState { .signedIn(email: Credentials.applicationKeyAccount) }
+    private var signedInToTheSecondStore: AccountState { .signedIn(email: nil) }
 
     @Test func bothLibrariesSyncSideBySideAtLaunch() async {
         let store = await harness.makeSyncedStore()
@@ -65,10 +66,10 @@ import Testing
         #expect(store.sync.isRefresh && store.sync.newDownloads == 0)
     }
 
-    @Test func signingOutOfOneStoreKeepsTheOther() async {
+    @Test func signingOutOfOneStoreKeepsTheOther() async throws {
         let store = await harness.makeSyncedStore()
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(store.account(for: .driveThruRPG) == .signedOut)
         #expect(store.account == .signedIn(email: FakePaizo.account.email))
@@ -81,10 +82,10 @@ import Testing
         #expect(await harness.makeSyncedStore().items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
     }
 
-    @Test func signingOutOfPaizoKeepsTheOtherStoresLibrary() async {
+    @Test func signingOutOfPaizoKeepsTheOtherStoresLibrary() async throws {
         let store = await harness.makeSyncedStore()
 
-        await store.signOut()
+        try await store.signOut()
 
         #expect(store.account == .signedOut)
         #expect(store.items.map(\.id) == ["DT1"])
@@ -92,12 +93,12 @@ import Testing
         #expect(!harness.environment.settings.hasCompletedFullSync)
     }
 
-    @Test func signingInToTheSecondStoreStoresTheKeyAndSyncs() async {
+    @Test func signingInToTheSecondStoreStoresTheKeyAndSyncs() async throws {
         harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore()
         let store = await harness.makeSyncedStore()
         #expect(store.item(id: "DT1") == nil)
 
-        await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
         await store.waitUntilIdle()
 
         #expect(store.account(for: .driveThruRPG) == signedInToTheSecondStore)
@@ -109,10 +110,12 @@ import Testing
         harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore()
         let store = await harness.makeSyncedStore()
 
-        await store.signIn(to: .driveThruRPG, with: .applicationKey("WRONG"))
+        let rejected = SignInFailure(PaizoError.signInRejected)
+        await #expect(throws: rejected) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey("WRONG"))
+        }
 
-        let rejected = FailureMessage.text(for: PaizoError.signInRejected)
-        #expect(store.account(for: .driveThruRPG) == .failed(message: rejected))
+        #expect(store.account(for: .driveThruRPG) == .signedOut)
         #expect(harness.otherCredentials[.driveThruRPG]?.load() == nil)
     }
 
@@ -124,14 +127,16 @@ import Testing
         await store.start()
         await store.waitUntilIdle()
 
-        await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
+        let unreachable = SignInFailure(SourceUnavailableError(operation: "Signing in", store: "DriveThruRPG"))
+        #expect(unreachable.message == "Signing in failed: this version of Scrollkeeper can't reach DriveThruRPG.")
+        await #expect(throws: unreachable) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
+        }
         let item = try #require(store.item(id: "DT1"))
         let target = store.locator.target(for: item.editions[0], in: item)
         store.download(target)
         await store.waitForDownloads()
 
-        #expect(store.account(for: .driveThruRPG)
-            == .failed(message: "Signing in failed: this version of Scrollkeeper can't reach DriveThruRPG."))
         #expect(store.downloads[target.id]
             == .failed("Downloading Third Party Book failed: this version of Scrollkeeper can't reach DriveThruRPG."))
     }

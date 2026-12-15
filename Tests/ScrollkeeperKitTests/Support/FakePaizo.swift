@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// Registers handlers on a `StubHTTPClient` that behave like Paizo's store and library app.
 struct FakePaizo {

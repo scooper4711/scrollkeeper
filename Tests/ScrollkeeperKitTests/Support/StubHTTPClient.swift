@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// An `HTTPClient` that answers from registered handlers and records what was asked.
 ///

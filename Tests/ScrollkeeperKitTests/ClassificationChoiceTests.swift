@@ -70,11 +70,11 @@ import Testing
         #expect(await harness.makeSyncedStore().item(id: "PZO1E")?.choice.isEmpty == true)
     }
 
-    @Test func choicesStayWhenTheAccountIsRemoved() async {
+    @Test func choicesStayWhenTheAccountIsRemoved() async throws {
         let store = await harness.makeSyncedStore()
         store.setGameSystem(.starfinder2, for: "PZO1E")
 
-        await store.signOut()
+        try await store.signOut()
         await store.waitUntilIdle()
 
         #expect(store.snapshot.choices["PZO1E"]?.gameSystem == .starfinder2)

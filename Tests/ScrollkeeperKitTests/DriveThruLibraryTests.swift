@@ -178,10 +178,29 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
         let kept = harness.directory.url.appending(path: "data/\(DriveThruProductCatalog.fileName)")
         #expect(FileManager.default.fileExists(atPath: kept.path))
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(!FileManager.default.fileExists(atPath: kept.path))
         #expect(store.item(id: "dtrpg-370048") == nil)
         #expect(store.item(id: "PZO1E") != nil)
+    }
+
+    @Test @MainActor func keyIsCheckedWithDriveThruRPGThenKept() async throws {
+        let product = FakeDriveThru.product(sku: "", name: "V")
+        let harness = signedInHarness(items: [thirdParty], products: ["370048": product])
+        let kept = MemoryCredentialStore()
+        harness.otherCredentials[.driveThruRPG] = kept
+        let store = await harness.makeSyncedStore()
+
+        await #expect(throws: SignInFailure(DriveThruError.signInRejected)) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey("WRONG"))
+        }
+        #expect(kept.load() == nil)
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeDriveThru.key))
+        await store.waitUntilIdle()
+
+        #expect(store.account(for: .driveThruRPG) == .signedIn(email: nil))
+        #expect(kept.load() == .applicationKey(FakeDriveThru.key))
+        #expect(store.item(id: "dtrpg-370048") != nil)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// The MyMiniFactory part of the library: what the user downloaded in Scrollkeeper's MyMiniFactory browser.
 ///
@@ -20,6 +21,8 @@ public struct MyMiniFactoryProvider: LibraryProvider {
     public var supportsFileStatusLookups: Bool { false }
 
     /// The browser keeps the sign-in; there is nothing to check here.
+    public func checkSignIn(with credentials: Credentials) async throws {}
+
     public func signIn(with credentials: Credentials) async throws {}
 
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {

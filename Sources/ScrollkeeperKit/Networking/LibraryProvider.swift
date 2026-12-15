@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// What the store needs from one source's library: signing in, listing it and downloading from it.
 ///
@@ -14,7 +15,12 @@ public protocol LibraryProvider: FileStatusLookup {
     /// (`fetchFileStatus(packageID:)`). Sources that can't learn of changes from their listing instead.
     var supportsFileStatusLookups: Bool { get }
 
-    /// Checks the account with the source. Throws when the source refuses it.
+    /// Checks the account with the source in a session of its own, so that a session already signed in can't
+    /// pass it (Change Password…). The working session stays as it is, whatever the answer. Throws when the source
+    /// refuses the account.
+    func checkSignIn(with credentials: Credentials) async throws
+
+    /// Signs the working session in with an account `checkSignIn(with:)` accepted and the app now keeps.
     func signIn(with credentials: Credentials) async throws
 
     /// Lists the whole library, asking for at most `pagesAtOnce` pages at a time where the source allows it.
@@ -61,9 +67,17 @@ public struct PaizoProvider: LibraryProvider {
     public let session: PaizoSession
     public let catalog: LibraryCatalogClient
 
-    public init(http: HTTPClient, credentials: CredentialStore) {
+    /// Makes the HTTP client of a sign-in checked on its own: one with no cookies of the working session's.
+    private let makeCheckingHTTP: @Sendable () -> HTTPClient
+
+    /// - Parameter checkingHTTP: makes the client `checkSignIn(with:)` uses; by default `http` itself, for
+    ///   clients that keep no cookies (tests, the demo).
+    public init(
+        http: HTTPClient, credentials: CredentialStore, checkingHTTP: (@Sendable () -> HTTPClient)? = nil
+    ) {
         session = PaizoSession(http: http, credentials: credentials)
         catalog = LibraryCatalogClient(http: http, session: session)
+        makeCheckingHTTP = checkingHTTP ?? { http }
     }
 
     public var source: LibrarySource { .paizo }
@@ -71,6 +85,16 @@ public struct PaizoProvider: LibraryProvider {
     public var maximumConcurrentDownloads: Int { LibraryStore.maximumConcurrentDownloads }
 
     public var supportsFileStatusLookups: Bool { true }
+
+    /// Signs in through a session of its own, with no cookies: Paizo might take the working session's cookies
+    /// for a sign-in whatever password was sent.
+    public func checkSignIn(with credentials: Credentials) async throws {
+        let checking = PaizoSession(
+            http: makeCheckingHTTP(), credentials: InMemoryCredentialStore(),
+            endpoints: await session.currentEndpoints()
+        )
+        try await checking.signIn(with: credentials)
+    }
 
     public func signIn(with credentials: Credentials) async throws {
         try await session.signIn(with: credentials)

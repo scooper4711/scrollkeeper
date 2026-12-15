@@ -1,5 +1,6 @@
 import Foundation
 import TablesideShared
+import TablesideAccounts
 import Observation
 
 public struct ArtworkProgress: Equatable, Sendable {
@@ -8,13 +9,6 @@ public struct ArtworkProgress: Equatable, Sendable {
 
     public var isRunning: Bool { done < total }
     public var fraction: Double { total > 0 ? Double(done) / Double(total) : 0 }
-}
-
-public enum AccountState: Equatable, Sendable {
-    case signedOut
-    case verifying
-    case signedIn(email: String)
-    case failed(message: String)
 }
 
 public enum DownloadState: Equatable, Sendable {
@@ -73,11 +67,8 @@ public final class LibraryStore {
     /// True once `start()` has loaded the stored catalog and account.
     public internal(set) var isLoaded = false
 
-    /// The Paizo account, until the views know about other sources.
-    public internal(set) var account: AccountState {
-        get { account(for: .paizo) }
-        set { accounts[.paizo] = newValue }
-    }
+    /// The Paizo account.
+    public var account: AccountState { account(for: .paizo) }
 
     /// The Paizo sync, until the views know about other sources.
     public internal(set) var sync: SyncProgress {
@@ -163,7 +154,10 @@ public final class LibraryStore {
     /// The sources this version can talk to, each with its provider.
     nonisolated static func providers(for environment: LibraryEnvironment) -> [LibrarySource: any LibraryProvider] {
         [
-            .paizo: PaizoProvider(http: environment.http, credentials: environment.credentials(for: .paizo)),
+            .paizo: PaizoProvider(
+                http: environment.http, credentials: environment.credentials(for: .paizo),
+                checkingHTTP: environment.makeCheckingHTTP
+            ),
             .driveThruRPG: DriveThruProvider(
                 http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
                 directory: environment.dataDirectory
@@ -176,7 +170,7 @@ public final class LibraryStore {
         accounts[source] ?? .signedOut
     }
 
-    /// True once any store has an account: signed in, being checked, or failed.
+    /// True once any store has an account.
     public var hasAnyAccount: Bool { !setUpSources.isEmpty }
 
     /// True when the library can come from more than one store, so it can be filtered by store.

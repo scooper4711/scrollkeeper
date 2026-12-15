@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct LibraryStoreSyncTests {
@@ -174,11 +175,11 @@ import Testing
 @Suite struct LibraryStoreAccountTests {
     private let harness = StoreHarness(account: nil)
 
-    @Test func signInStoresTheAccountAndStartsTheFirstSync() async {
+    @Test func signInStoresTheAccountAndStartsTheFirstSync() async throws {
         let store = harness.makeStore()
         await store.start()
 
-        await store.signIn(email: " gamer@example.com ", password: FakePaizo.account.password)
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
         await store.waitUntilIdle()
 
         #expect(store.account == .signedIn(email: "gamer@example.com"))
@@ -189,29 +190,34 @@ import Testing
 
     @Test func rejectedSignInExplainsAndStoresNothing() async {
         let store = harness.makeStore()
-        await store.signIn(email: "gamer@example.com", password: "wrong")
+        let rejected = SignInFailure(message: "Signing in failed: Paizo did not accept the email and password.")
 
-        #expect(store.account == .failed(message: "Signing in failed: Paizo did not accept the email and password."))
+        await #expect(throws: rejected) {
+            try await store.signIn(to: .paizo, with: Credentials(email: "gamer@example.com", password: "wrong"))
+        }
+
+        #expect(store.account == .signedOut)
         #expect(harness.credentials.load() == nil)
     }
 
     @Test func incompleteAccountIsNotSent() async {
         let store = harness.makeStore()
-        await store.signIn(email: "", password: "x")
+        let incomplete = SignInFailure(message: "Enter both the email address and the password of your Paizo account.")
 
-        #expect(store.account == .failed(
-            message: "Enter both the email address and the password of your Paizo account."
-        ))
+        await #expect(throws: incomplete) {
+            try await store.signIn(to: .paizo, with: Credentials(email: "", password: "x"))
+        }
+
         #expect(harness.paizo.http.requests.isEmpty)
     }
 
-    @Test func signOutForgetsTheAccountAndItsLibrary() async {
+    @Test func signOutForgetsTheAccountAndItsLibrary() async throws {
         let signedIn = StoreHarness()
         let store = await signedIn.makeSyncedStore()
         let covers = CoverStore(directory: signedIn.environment.coversDirectory)
         covers.store(Data("cover".utf8), sku: "PZO1E")
 
-        await store.signOut()
+        try await store.signOut()
         await store.waitUntilIdle()
 
         #expect(store.account == .signedOut)
@@ -224,13 +230,13 @@ import Testing
         #expect(reopened.items.isEmpty)
     }
 
-    @Test func signOutKeepsTheTags() async {
+    @Test func signOutKeepsTheTags() async throws {
         let signedIn = StoreHarness()
         let store = await signedIn.makeSyncedStore()
         store.addTag("Favorite", to: "PZO1E")
 
-        await store.signOut()
-        await store.signIn(email: FakePaizo.account.email, password: FakePaizo.account.password)
+        try await store.signOut()
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
         await store.waitUntilIdle()
 
         #expect(store.item(id: "PZO1E")?.tags == ["Favorite"])
@@ -243,17 +249,17 @@ import Testing
         try FileManager.default.createDirectory(at: store.downloadDirectory, withIntermediateDirectories: true)
         try Data("pdf".utf8).write(to: file)
 
-        await store.signOut()
+        try await store.signOut()
 
         #expect(FileManager.default.fileExists(atPath: file.path))
     }
 
-    @Test func signingInAfterSignOutStartsAFullSync() async {
+    @Test func signingInAfterSignOutStartsAFullSync() async throws {
         let signedIn = StoreHarness()
         let store = await signedIn.makeSyncedStore()
-        await store.signOut()
+        try await store.signOut()
 
-        await store.signIn(email: FakePaizo.account.email, password: FakePaizo.account.password)
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
         await store.waitUntilIdle()
 
         #expect(store.account == .signedIn(email: FakePaizo.account.email))

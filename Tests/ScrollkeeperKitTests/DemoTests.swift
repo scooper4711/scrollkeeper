@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct DemoModeTests {
@@ -11,13 +12,25 @@ import Testing
         return store
     }
 
+    @Test func demoRefusesOnePasswordSoARefusalCanBeShown() async throws {
+        let store = await makeStore()
+        let refused = Credentials(email: "demo@example.com", password: DemoHTTPClient.refusedPassword)
+
+        await #expect(throws: SignInFailure(PaizoError.signInRejected)) {
+            try await store.signIn(to: .paizo, with: refused)
+        }
+        try await store.signIn(to: .paizo, with: Credentials(email: "demo@example.com", password: "demo"))
+
+        #expect(store.account == .signedIn(email: "demo@example.com"))
+    }
+
     @Test func demoLibraryLoadsSignedInWithVariedTitles() async throws {
         let store = await makeStore()
 
         #expect(store.account == .signedIn(email: "demo@example.com"))
         // The demo's DriveThruRPG part adds one title of its own and a copy of the Player Rulebook.
         #expect(store.items.count == DemoCatalog.titles.count + BuiltInTitles.all.count + 1)
-        #expect(store.account(for: .driveThruRPG) == .signedIn(email: Credentials.applicationKeyAccount))
+        #expect(store.account(for: .driveThruRPG) == .signedIn(email: nil))
         #expect(store.sync.failure.isEmpty)
         let lines = Set(store.items.map(\.classification.productLine))
         let expected: Set<ProductLine> = [

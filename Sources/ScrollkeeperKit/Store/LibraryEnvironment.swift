@@ -1,9 +1,13 @@
 import Foundation
 import TablesideShared
+import TablesideAccounts
 
 /// The outside world the store depends on. Tests supply stubs and temporary directories.
 public struct LibraryEnvironment: Sendable {
     public var http: HTTPClient
+    /// Makes a client with no cookies of `http`'s, for a sign-in checked on its own; nil checks through `http`,
+    /// which is right for clients that keep no cookies (tests, the demo).
+    public var makeCheckingHTTP: (@Sendable () -> HTTPClient)?
     /// Where each source's account is kept. Every source has one; those not signed in to are empty.
     public var credentialStores: [LibrarySource: CredentialStore]
     /// Holds the catalog, metadata and tags.
@@ -63,13 +67,14 @@ public struct LibraryEnvironment: Sendable {
             ?? FileManager.default.temporaryDirectory
         var environment = LibraryEnvironment(
             http: URLSessionHTTPClient(),
-            credentials: KeychainCredentialStore(source: .paizo),
+            credentials: SourceKeychainStore(source: .paizo),
             dataDirectory: support.appending(path: "Scrollkeeper", directoryHint: .isDirectory),
             settings: SettingsStore(suiteName: "")
         )
         for source in LibrarySource.allCases {
-            environment.credentialStores[source] = KeychainCredentialStore(source: source)
+            environment.credentialStores[source] = SourceKeychainStore(source: source)
         }
+        environment.makeCheckingHTTP = { URLSessionHTTPClient() }
         environment.builtInTitles = BuiltInTitles.all
         #if os(iOS)
         if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {

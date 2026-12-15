@@ -1,46 +1,37 @@
 import Foundation
+import TablesideAccounts
 
 extension LibraryStore {
-    /// Verifies the Paizo account and, when accepted, stores it and starts the first sync.
-    public func signIn(email: String, password: String) async {
-        let credentials = Credentials(
-            email: email.trimmingCharacters(in: .whitespacesAndNewlines),
-            password: password
-        )
+    /// Checks the account with the source in a session of its own, keeps it, signs the source's working session
+    /// in with it and starts the source's first sync. Throws `SignInFailure` with the reason when the source
+    /// refuses it or it can't be kept, and `CancellationError` when the task was canceled before it was kept;
+    /// either way the account stays as it was, signed in with the old password included (Change Password…).
+    public func signIn(to source: LibrarySource, with credentials: Credentials) async throws {
         guard credentials.isComplete else {
-            account = .failed(message: "Enter both the email address and the password of your Paizo account.")
-            return
+            throw SignInFailure(message: source == .paizo
+                ? "Enter both the email address and the password of your Paizo account."
+                : "Enter the \(source.secretName) from your \(source.label) account.")
         }
-        await signIn(to: .paizo, with: credentials)
-    }
-
-    /// Verifies the DriveThruRPG application key and, when accepted, stores it and starts the first sync.
-    public func signIn(applicationKey: String) async {
-        let key = applicationKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !key.isEmpty else {
-            accounts[.driveThruRPG] = .failed(message: "Enter the application key from your DriveThruRPG account.")
-            return
-        }
-        await signIn(to: .driveThruRPG, with: .applicationKey(key))
-    }
-
-    /// Verifies the account with the source and, when accepted, stores it and starts the source's first sync.
-    public func signIn(to source: LibrarySource, with credentials: Credentials) async {
         guard let provider = providers[source] else {
-            let error = SourceUnavailableError(operation: "Signing in", store: source.label)
-            accounts[source] = .failed(message: FailureMessage.text(for: error))
-            return
+            throw SignInFailure(SourceUnavailableError(operation: "Signing in", store: source.label))
         }
-        accounts[source] = .verifying
         do {
-            try await provider.signIn(with: credentials)
-            try environment.credentials(for: source).save(credentials)
-            accounts[source] = .signedIn(email: credentials.email)
-            if !environment.settings.hasCompletedFullSync(for: source) {
-                startFullSync(of: source)
-            }
+            try await provider.checkSignIn(with: credentials)
         } catch {
-            accounts[source] = .failed(message: FailureMessage.text(for: error))
+            throw Task.isCancelled ? CancellationError() : SignInFailure(error)
+        }
+        try Task.checkCancellation()
+        do {
+            try environment.credentials(for: source).save(credentials)
+        } catch {
+            throw SignInFailure(error)
+        }
+        accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
+        // The working session may still hold the old account's. Failing here is harmless: the sync signs in
+        // again with the account just kept.
+        try? await provider.signIn(with: credentials)
+        if !environment.settings.hasCompletedFullSync(for: source) {
+            startFullSync(of: source)
         }
     }
 
@@ -49,13 +40,9 @@ extension LibraryStore {
     /// that nothing of the accounts stays on the device. The next sign-in to the source starts a full sync.
     /// The user's tags and downloaded files are kept, so removing the account and signing in again (after a
     /// password change, say) loses nothing the user made.
-    public func signOut(from source: LibrarySource = .paizo) async {
-        do {
-            try environment.credentials(for: source).delete()
-        } catch {
-            accounts[source] = .failed(message: error.localizedDescription)
-            return
-        }
+    /// Throws when the stored credentials can't be removed; the account then stays as it is.
+    public func signOut(from source: LibrarySource = .paizo) async throws {
+        try environment.credentials(for: source).delete()
         accounts[source] = .signedOut
         let isLastAccount = !LibrarySource.allCases.contains { $0 != source && hasAccount($0) }
         if isLastAccount {
@@ -90,7 +77,7 @@ extension LibraryStore {
     func restoreAccounts() {
         for source in LibrarySource.allCases where providers[source] != nil {
             if let stored = environment.credentials(for: source).load(), stored.isComplete {
-                accounts[source] = .signedIn(email: stored.email)
+                accounts[source] = .signedIn(email: stored.isApplicationKey ? nil : stored.email)
             }
         }
     }
@@ -104,8 +91,8 @@ extension LibraryStore {
         await waitUntilIdle()
     }
 
-    /// True when the source has an account: signed in, or stored while a sign-in to it is checked or has failed
-    /// (after a password change, say). Such an account's library stays when another source's is removed.
+    /// True when the source has an account: signed in, or kept in the Keychain. Such an account's library stays
+    /// when another source's is removed.
     private func hasAccount(_ source: LibrarySource) -> Bool {
         if case .signedIn = account(for: source) {
             return true
@@ -163,4 +150,19 @@ extension LibraryStore {
         persist { try await $0.removeAccountData() }
         rebuildItems()
     }
+}
+
+/// Why a sign-in failed, in the words the library shows for the error.
+public struct SignInFailure: Error, LocalizedError, Equatable {
+    public let message: String
+
+    init(_ error: Error) {
+        message = FailureMessage.text(for: error)
+    }
+
+    init(message: String) {
+        self.message = message
+    }
+
+    public var errorDescription: String? { message }
 }

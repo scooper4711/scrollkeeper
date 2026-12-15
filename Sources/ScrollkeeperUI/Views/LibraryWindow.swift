@@ -1,5 +1,6 @@
 import ScrollkeeperKit
 import SwiftUI
+import TablesideAccounts
 
 enum ViewMode: String, CaseIterable, Identifiable {
     case covers
@@ -52,6 +53,8 @@ struct LibraryWindow: View {
     /// Raised each time a search or filter change leaves nothing to show while filters are set.
     @State private var filterPulse = 0
     @State private var showSettings = false
+    /// The Accounts sheet on iPad and iPhone; the Mac has them in Settings.
+    @State private var showsAccounts = false
 
     var body: some View {
         @Bindable var store = store
@@ -86,6 +89,10 @@ struct LibraryWindow: View {
                     .toolbar { Button("Done") { showSettings = false } }
             }
             .environment(store)
+        }
+        .sheet(isPresented: $showsAccounts) {
+            AccountsSheet { StoreAccountSections() }
+                .environment(store)
         }
         #endif
         #if os(macOS)
@@ -136,7 +143,7 @@ struct LibraryWindow: View {
 
     @ViewBuilder private var catalog: some View {
         if store.items.isEmpty {
-            EmptyLibraryView { showSettings = true }
+            EmptyLibraryView { showsAccounts = true }
         } else if store.visibleItems.isEmpty {
             NoResultsView()
         } else {
@@ -228,9 +235,11 @@ struct LibraryWindow: View {
         .help("Check your stores for titles added since the last sync")
     }
 
+    /// The iPad and iPhone stand-in for the Mac's Settings window: the accounts, and the other settings.
     private var settingsButton: some View {
-        Button {
-            showSettings = true
+        Menu {
+            Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
+            Button { showSettings = true } label: { Label("Settings…", systemImage: "gearshape") }
         } label: {
             Label("Settings", systemImage: "gearshape")
         }

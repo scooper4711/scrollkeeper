@@ -12,20 +12,20 @@ own and download them. Your email address and password are kept in the Keychain 
 Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what any sign-in and
 download tells it, under Paizo's own privacy policy; the developer sees none of it.
 
-Remove Account, in Settings, removes your email address and password from the Keychain, and your Paizo titles from
+Sign Out, in your Paizo Library account under Accounts, removes your email address and password from the Keychain, and your Paizo titles from
 your device; their cover pictures and descriptions go too unless your DriveThruRPG account is still set up. Your tags, and the types and games you chose for titles, stay, and so do the files you downloaded. The demo library needs no
 account and contacts no one.
 
 ## Your DriveThruRPG account
 
-If you add a DriveThruRPG application key in Settings, Scrollkeeper uses it to list the titles you bought on
+If you add a DriveThruRPG application key under Accounts, Scrollkeeper uses it to list the titles you bought on
 DriveThruRPG and download them. The key is kept in the Keychain on your device and goes only to
 api.drivethrurpg.com. Scrollkeeper also asks api.drivethrurpg.com for each product's public details. For Paizo's
 books it searches Paizo's public store by the product's name, so they are sorted as if bought from Paizo; that
 search sends Paizo the book's name, not your account. DriveThruRPG learns what any sign-in and download tells it,
 under its own privacy policy; the developer sees none of it.
 
-Remove Account, in the DriveThruRPG section, removes the key and your DriveThruRPG titles from your device, with the
+Sign Out, in your DriveThruRPG account, removes the key and your DriveThruRPG titles from your device, with the
 product details it looked up; their cover pictures and descriptions go too unless your Paizo account is still set
 up. Your tags, the types and games you chose for titles, and the files you downloaded stay.
 
@@ -37,7 +37,7 @@ up. Your tags, the types and games you chose for titles, and the files you downl
 - **The files you download** are saved on your device, in the folder you choose. They are never uploaded.
 - **Your settings**, such as the view you last used, are saved on your device.
 
-Use Remove Account before you delete the app: deleting it can leave your email address and password, or your
+Sign out of your accounts before you delete the app: deleting it can leave your email address and password, or your
 application key, in the Keychain. Deleting the app from an iPad deletes the rest. On a Mac, macOS keeps the app's saved data in the
 Containers folder of your Library folder until you delete the folder named Scrollkeeper there, and your downloads
 stay in the folder they were saved to.

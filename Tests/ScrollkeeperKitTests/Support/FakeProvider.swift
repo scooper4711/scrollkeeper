@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// A second store for tests of more than one source: it lists `library` in one page, accepts `acceptedKey` and
 /// hands out download links on `FakeProvider.downloadHost`.
@@ -39,8 +40,12 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
     /// The package identifiers the store was asked about, which it should never be.
     var fileStatusLookups: [String] { lock.withLock { lookups } }
 
-    func signIn(with credentials: Credentials) async throws {
+    func checkSignIn(with credentials: Credentials) async throws {
         guard credentials.password == Self.acceptedKey else { throw PaizoError.signInRejected }
+    }
+
+    func signIn(with credentials: Credentials) async throws {
+        try await checkSignIn(with: credentials)
     }
 
     func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {

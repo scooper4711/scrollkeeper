@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 /// What a second store's sync and sign-out must never do to the other store's library.
 @MainActor
@@ -27,13 +28,13 @@ import Testing
         #expect(paizos.resolvedSKU == "PZO1E")
     }
 
-    @Test func signingOutOfOneStoreDoesNotWaitForTheOthersSync() async {
+    @Test func signingOutOfOneStoreDoesNotWaitForTheOthersSync() async throws {
         let store = await harness.makeSyncedStore()
         let gate = Gate()
         store2.listingGate = gate
         store.startFullSync(of: .driveThruRPG)
 
-        await store.signOut(from: .paizo)
+        try await store.signOut(from: .paizo)
 
         #expect(store.account == .signedOut)
         #expect(store.syncs[.driveThruRPG]?.isRunning == true)
@@ -43,41 +44,41 @@ import Testing
         #expect(store.items.map(\.id) == ["DT1"])
     }
 
-    @Test func storedAccountWhoseSignInFailedKeepsItsLibrary() async {
+    @Test func storedAccountNotSignedInKeepsItsLibrary() async throws {
         let store = await harness.makeSyncedStore()
-        store.accounts[.paizo] = .failed(message: "Paizo did not answer.")
+        store.accounts[.paizo] = .signedOut
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(store.items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
         #expect(store.item(id: "PZO1E")?.metadata.isEmpty == false)
     }
 
-    @Test func failedSignInWithoutStoredAccountDoesNotCountAsAnAccount() async {
+    @Test func accountNeitherSignedInNorStoredDoesNotCount() async throws {
         try? harness.credentials.delete()
         let store = await harness.makeSyncedStore()
-        store.accounts[.paizo] = .failed(message: "Paizo did not accept the email and password.")
+        store.accounts[.paizo] = .signedOut
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(store.items.isEmpty)
     }
 
-    @Test func signingInAgainWhileTheOldSyncStopsKeepsTheNewLibrary() async {
+    @Test func signingInAgainWhileTheOldSyncStopsKeepsTheNewLibrary() async throws {
         let store = await harness.makeSyncedStore()
         let gate = Gate()
         store2.listingGate = gate
         store.startFullSync(of: .driveThruRPG)
 
-        let signOut = Task { await store.signOut(from: .driveThruRPG) }
+        let signOut = Task { try await store.signOut(from: .driveThruRPG) }
         await Task.yield()
         store2.library = [FakeProvider.entitlement("New Book", sku: "DT2")]
-        await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
         await gate.open()
-        await signOut.value
+        try await signOut.value
         await store.waitUntilIdle()
 
-        #expect(store.account(for: .driveThruRPG) == .signedIn(email: Credentials.applicationKeyAccount))
+        #expect(store.account(for: .driveThruRPG) == .signedIn(email: nil))
         #expect(store.items.map(\.id).sorted() == ["DT2", "PZO1E", "PZO2E"])
         #expect(harness.environment.settings.hasCompletedFullSync(for: .driveThruRPG))
     }
