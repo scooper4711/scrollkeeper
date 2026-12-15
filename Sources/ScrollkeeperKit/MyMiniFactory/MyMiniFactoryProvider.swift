@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// The MyMiniFactory part of the library: what the user downloaded in Scrollkeeper's MyMiniFactory browser.
 ///

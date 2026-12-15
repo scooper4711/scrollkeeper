@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// What the store needs from one source's library: signing in, listing it and downloading from it.
 ///

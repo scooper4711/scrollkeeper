@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 extension LibraryStore {
     /// Verifies the Paizo account and, when accepted, stores it and starts the first sync.

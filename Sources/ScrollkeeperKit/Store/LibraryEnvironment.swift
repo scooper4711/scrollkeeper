@@ -1,5 +1,6 @@
 import Foundation
 import TablesideShared
+import TablesideAccounts
 
 /// The outside world the store depends on. Tests supply stubs and temporary directories.
 public struct LibraryEnvironment: Sendable {
@@ -63,12 +64,12 @@ public struct LibraryEnvironment: Sendable {
             ?? FileManager.default.temporaryDirectory
         var environment = LibraryEnvironment(
             http: URLSessionHTTPClient(),
-            credentials: KeychainCredentialStore(source: .paizo),
+            credentials: SourceKeychainStore(source: .paizo),
             dataDirectory: support.appending(path: "Scrollkeeper", directoryHint: .isDirectory),
             settings: SettingsStore(suiteName: "")
         )
         for source in LibrarySource.allCases {
-            environment.credentialStores[source] = KeychainCredentialStore(source: source)
+            environment.credentialStores[source] = SourceKeychainStore(source: source)
         }
         environment.builtInTitles = BuiltInTitles.all
         #if os(iOS)

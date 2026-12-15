@@ -1,15 +1,8 @@
 import Foundation
 import Security
+import TablesideAccounts
 
-public struct Credentials: Sendable, Equatable {
-    public var email: String
-    public var password: String
-
-    public init(email: String, password: String) {
-        self.email = email
-        self.password = password
-    }
-
+extension Credentials {
     /// An application key (DriveThruRPG's way of signing in), kept as the password of a fixed account name.
     public static func applicationKey(_ key: String) -> Credentials {
         Credentials(email: applicationKeyAccount, password: key)
@@ -18,36 +11,10 @@ public struct Credentials: Sendable, Equatable {
     /// True for credentials made by `applicationKey(_:)`.
     public var isApplicationKey: Bool { email == Self.applicationKeyAccount }
 
-    public var isComplete: Bool { !email.isEmpty && !password.isEmpty }
-
     static let applicationKeyAccount = "application-key"
 }
 
-/// Where a store's account is kept between launches.
-public protocol CredentialStore: Sendable {
-    func load() -> Credentials?
-    func save(_ credentials: Credentials) throws
-    func delete() throws
-}
-
-/// Keeps the account in memory only. Used by demo mode and by tests.
-/// `@unchecked Sendable`: the account is guarded by `lock`.
-public final class InMemoryCredentialStore: CredentialStore, @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: Credentials?
-
-    public init(_ credentials: Credentials? = nil) {
-        stored = credentials
-    }
-
-    public func load() -> Credentials? { lock.withLock { stored } }
-
-    public func save(_ credentials: Credentials) throws { lock.withLock { stored = credentials } }
-
-    public func delete() throws { lock.withLock { stored = nil } }
-}
-
-public struct KeychainError: Error, Equatable, LocalizedError {
+public struct SourceKeychainError: Error, Equatable, LocalizedError {
     public let operation: String
     public let status: OSStatus
 
@@ -57,8 +24,10 @@ public struct KeychainError: Error, Equatable, LocalizedError {
     }
 }
 
-/// Keeps the account as one internet-password item in the user's Keychain.
-public struct KeychainCredentialStore: CredentialStore {
+/// Keeps a store's account as one internet-password item in the user's Keychain, filed under the store's server.
+/// Scrollkeeper keeps its own items (the kit's `KeychainCredentialStore` syncs them through iCloud Keychain):
+/// the items stay where earlier versions saved them.
+public struct SourceKeychainStore: CredentialStore {
     private let server: String
     /// What the item holds, for error messages: "the Paizo password".
     private let secret: String
@@ -98,14 +67,14 @@ public struct KeychainCredentialStore: CredentialStore {
         attributes[kSecAttrLabel as String] = "Scrollkeeper (\(server))"
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else {
-            throw KeychainError(operation: "Saving \(secret) to the Keychain", status: status)
+            throw SourceKeychainError(operation: "Saving \(secret) to the Keychain", status: status)
         }
     }
 
     public func delete() throws {
         let status = SecItemDelete(baseQuery as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeychainError(operation: "Removing \(secret) from the Keychain", status: status)
+            throw SourceKeychainError(operation: "Removing \(secret) from the Keychain", status: status)
         }
     }
 

@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// The DriveThruRPG library: signs in with the user's application key, lists the library, prepares downloads.
 public struct DriveThruProvider: LibraryProvider {
