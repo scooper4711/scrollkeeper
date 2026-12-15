@@ -119,7 +119,7 @@ import TablesideAccounts
         let item = try #require(store.item(id: "mmf-100001"))
         let target = store.locator.target(for: item.editions[0], in: item)
 
-        await store.signOut(from: .myMiniFactory)
+        try await store.signOut(from: .myMiniFactory)
 
         #expect(store.account(for: .myMiniFactory) == .signedOut)
         #expect(store.item(id: "mmf-100001") == nil)

@@ -18,7 +18,7 @@ import TablesideAccounts
         #expect(store.account == .signedIn(email: "demo@example.com"))
         // The demo's DriveThruRPG part adds one title of its own and a copy of the Player Rulebook.
         #expect(store.items.count == DemoCatalog.titles.count + BuiltInTitles.all.count + 1)
-        #expect(store.account(for: .driveThruRPG) == .signedIn(email: Credentials.applicationKeyAccount))
+        #expect(store.account(for: .driveThruRPG) == .signedIn(email: nil))
         #expect(store.sync.failure.isEmpty)
         let lines = Set(store.items.map(\.classification.productLine))
         let expected: Set<ProductLine> = [

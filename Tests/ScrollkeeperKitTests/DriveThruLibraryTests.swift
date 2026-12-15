@@ -178,7 +178,7 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
         let kept = harness.directory.url.appending(path: "data/\(DriveThruProductCatalog.fileName)")
         #expect(FileManager.default.fileExists(atPath: kept.path))
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(!FileManager.default.fileExists(atPath: kept.path))
         #expect(store.item(id: "dtrpg-370048") == nil)

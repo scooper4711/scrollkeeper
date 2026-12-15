@@ -32,24 +32,24 @@ import Testing
         #expect(store.query.hasFilters == false)
     }
 
-    @Test func storeFilterGoesWithTheSecondStore() async {
+    @Test func storeFilterGoesWithTheSecondStore() async throws {
         let store = await harness.makeSyncedStore()
         store.query.source = .driveThruRPG
         store.query.scope = .source(.driveThruRPG)
         #expect(store.query.hasFilters)
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(!store.showsSourceFilter)
         #expect(store.query.source == nil && store.query.scope == .all)
     }
 
-    @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async {
+    @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async throws {
         let store = await harness.makeSyncedStore()
         store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
         #expect(store.snapshot.metadata["PZO1E"] != nil)
 
-        await store.signOut(from: .driveThruRPG)
+        try await store.signOut(from: .driveThruRPG)
 
         #expect(store.snapshot.metadata["DT1"] == nil)
         #expect(store.snapshot.metadata["PZO1E"] != nil, "a title bought from Paizo too keeps its description")
@@ -59,7 +59,7 @@ import Testing
         #expect(!store.requestedSKUs.contains("DT1"))
     }
 
-    @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async {
+    @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async throws {
         harness.paizo.installStorefront(products: [
             "PZO1E": FakePaizo.productNode(sku: "PZO1E", name: "Pathfinder Adventure PDF"),
             "DT1": FakePaizo.productNode(sku: "DT1", name: "Third Party Book")
@@ -67,8 +67,8 @@ import Testing
         let store = await harness.makeSyncedStore()
         #expect(store.snapshot.metadata["DT1"] != nil)
 
-        await store.signOut(from: .driveThruRPG)
-        await store.signIn(applicationKey: FakeProvider.acceptedKey)
+        try await store.signOut(from: .driveThruRPG)
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
         await store.waitUntilIdle()
 
         #expect(store.snapshot.metadata["DT1"] != nil, "the title's description was not asked for again")
@@ -92,16 +92,17 @@ import Testing
         #expect(target.remote.source == .paizo)
     }
 
-    @Test func emptyKeyIsNotSentToDriveThruRPG() async {
+    @Test func emptyKeyIsNotSentToDriveThruRPG() async throws {
         harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore()
         let store = await harness.makeSyncedStore()
         #expect(!store.showsSourceFilter && store.hasAnyAccount)
 
-        await store.signIn(applicationKey: "  \n")
+        await #expect(throws: SignInFailure(message: "Enter the application key from your DriveThruRPG account.")) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey("  \n"))
+        }
 
-        #expect(store.account(for: .driveThruRPG)
-            == .failed(message: "Enter the application key from your DriveThruRPG account."))
-        await store.signIn(applicationKey: " \(FakeProvider.acceptedKey) ")
+        #expect(store.account(for: .driveThruRPG) == .signedOut)
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(" \(FakeProvider.acceptedKey) "))
         #expect(harness.otherCredentials[.driveThruRPG]?.load() == .applicationKey(FakeProvider.acceptedKey))
     }
 
