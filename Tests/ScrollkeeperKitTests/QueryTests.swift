@@ -106,16 +106,36 @@ import Testing
 
 @Suite struct CoverStoreAndSettingsTests {
     @Test func settingsRememberTheDownloadFolder() {
-        let suite = "ScrollkeeperKitTests-" + UUID().uuidString
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
-        let settings = SettingsStore(suiteName: suite)
+        let storage = InMemorySettingsStorage()
+        let settings = SettingsStore(storage: storage)
 
         #expect(settings.downloadDirectoryPath.isEmpty)
         #expect(settings.checksForUpdatesAtLaunch)
         settings.checksForUpdatesAtLaunch = false
-        #expect(!SettingsStore(suiteName: suite).checksForUpdatesAtLaunch)
+        #expect(!SettingsStore(storage: storage).checksForUpdatesAtLaunch)
         settings.downloadDirectoryPath = "/Volumes/Books"
-        #expect(SettingsStore(suiteName: suite).downloadDirectoryPath == "/Volumes/Books")
+        #expect(SettingsStore(storage: storage).downloadDirectoryPath == "/Volumes/Books")
+    }
+
+    @Test func clearingASettingRemovesIt() {
+        let settings = SettingsStore.inMemory()
+        settings.downloadDirectoryBookmark = Data([1, 2, 3])
+        settings.downloadDirectoryBookmark = nil
+        settings.markFullSyncCompleted(for: .driveThruRPG)
+        settings.forgetFullSync(for: .driveThruRPG)
+
+        #expect(settings.downloadDirectoryBookmark == nil)
+        #expect(!settings.hasCompletedFullSync(for: .driveThruRPG))
+    }
+
+    /// #120: each demo launch made a user-defaults suite, and so a file in `~/Library/Preferences` that stayed.
+    @Test func demoSettingsStayInMemoryAndEndWithTheDemo() {
+        let demo = LibraryEnvironment.demo()
+        demo.settings.downloadDirectoryPath = "/Volumes/Demo Books"
+
+        #expect(demo.settings.downloadDirectoryPath == "/Volumes/Demo Books")
+        #expect(LibraryEnvironment.demo().settings.downloadDirectoryPath.isEmpty)
+        #expect(UserDefaults.standard.string(forKey: "downloadDirectoryPath") != "/Volumes/Demo Books")
     }
 
     @Test func liveEnvironmentKeepsDataInApplicationSupport() {

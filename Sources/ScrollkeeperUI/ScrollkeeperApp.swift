@@ -57,7 +57,7 @@ public struct ScrollkeeperApp: App {
             .modifier(UpdatePrompt())
             .environment(updater)
             .task {
-                if SettingsStore(suiteName: "").checksForUpdatesAtLaunch {
+                if SettingsStore.standard.checksForUpdatesAtLaunch {
                     await updater.checkForUpdateQuietly()
                 }
             }

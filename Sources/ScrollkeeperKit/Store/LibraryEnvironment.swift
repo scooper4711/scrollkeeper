@@ -69,7 +69,7 @@ public struct LibraryEnvironment: Sendable {
             http: URLSessionHTTPClient(),
             credentials: SourceKeychainStore(source: .paizo),
             dataDirectory: support.appending(path: "Scrollkeeper", directoryHint: .isDirectory),
-            settings: SettingsStore(suiteName: "")
+            settings: .standard
         )
         for source in LibrarySource.allCases {
             environment.credentialStores[source] = SourceKeychainStore(source: source)
@@ -146,7 +146,7 @@ extension LibraryEnvironment {
             http: DemoHTTPClient(downloadDuration: downloadDuration, outside: outside),
             credentials: InMemoryCredentialStore(Credentials(email: "demo@example.com", password: "demo")),
             dataDirectory: FileManager.default.temporaryDirectory.appending(path: "ScrollkeeperDemo-" + run),
-            settings: SettingsStore(suiteName: "ScrollkeeperDemo-" + run)
+            settings: .inMemory()
         )
         environment.isDemo = true
         // Signed in to the demo's DriveThruRPG part too, so the demo shows a title bought from both stores.
@@ -161,73 +161,4 @@ extension LibraryEnvironment {
         #endif
         return environment
     }
-}
-
-/// User settings kept in user defaults.
-public struct SettingsStore: Sendable {
-    private let suiteName: String
-
-    /// An empty suite name means the app's standard defaults.
-    public init(suiteName: String) {
-        self.suiteName = suiteName
-    }
-
-    /// The folder the user chose for downloads, or an empty string for the default.
-    public var downloadDirectoryPath: String {
-        get { defaults.string(forKey: Self.downloadDirectoryKey) ?? "" }
-        nonmutating set { defaults.set(newValue, forKey: Self.downloadDirectoryKey) }
-    }
-
-    /// A bookmark of the folder the user chose for downloads, which reaches it from inside the App Sandbox.
-    /// Nil for the default folder, and for a folder chosen before bookmarks were kept.
-    public var downloadDirectoryBookmark: Data? {
-        get { defaults.data(forKey: Self.downloadDirectoryBookmarkKey) }
-        nonmutating set { defaults.set(newValue, forKey: Self.downloadDirectoryBookmarkKey) }
-    }
-
-    /// Whether Paizo's library has been listed to the end (`hasCompletedFullSync(for:)`).
-    public var hasCompletedFullSync: Bool {
-        get { hasCompletedFullSync(for: .paizo) }
-        nonmutating set { defaults.set(newValue, forKey: Self.completedFullSyncKey(for: .paizo)) }
-    }
-
-    /// False until a full sync of the source has run to the end, so an interrupted first sync is started again.
-    public func hasCompletedFullSync(for source: LibrarySource) -> Bool {
-        defaults.bool(forKey: Self.completedFullSyncKey(for: source))
-    }
-
-    public func markFullSyncCompleted(for source: LibrarySource) {
-        defaults.set(true, forKey: Self.completedFullSyncKey(for: source))
-    }
-
-    /// Makes the next sign-in to the source start with a full sync.
-    public func forgetFullSync(for source: LibrarySource) {
-        defaults.removeObject(forKey: Self.completedFullSyncKey(for: source))
-    }
-
-    /// The `ProductMetadata.schemaVersion` the stored metadata was fetched with.
-    public var metadataVersion: Int {
-        get { defaults.integer(forKey: Self.metadataVersionKey) }
-        nonmutating set { defaults.set(newValue, forKey: Self.metadataVersionKey) }
-    }
-
-    /// Whether the app looks for a newer version when it opens. On until the user turns it off.
-    public var checksForUpdatesAtLaunch: Bool {
-        get { defaults.object(forKey: Self.updateCheckAtLaunchKey) as? Bool ?? true }
-        nonmutating set { defaults.set(newValue, forKey: Self.updateCheckAtLaunchKey) }
-    }
-
-    private var defaults: UserDefaults {
-        (suiteName.isEmpty ? nil : UserDefaults(suiteName: suiteName)) ?? .standard
-    }
-
-    /// The key of `checksForUpdatesAtLaunch`, for views that bind a switch to it.
-    public static let updateCheckAtLaunchKey = "checksForUpdatesAtLaunch"
-    private static let downloadDirectoryKey = "downloadDirectoryPath"
-    private static let downloadDirectoryBookmarkKey = "downloadDirectoryBookmark"
-    /// Paizo keeps the key it had before there were other sources, so nothing syncs again after an upgrade.
-    private static func completedFullSyncKey(for source: LibrarySource) -> String {
-        source == .paizo ? "hasCompletedFullSync" : "hasCompletedFullSync-" + source.rawValue
-    }
-    private static let metadataVersionKey = "metadataVersion"
 }
