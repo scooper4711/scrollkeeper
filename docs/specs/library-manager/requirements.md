@@ -327,7 +327,8 @@ once, online or off.
 13.1 Launched with the argument `-ScrollkeeperDemo`, the app runs against an
      invented library served from inside the app. It is signed in from the
      start, contacts neither Paizo nor the Keychain, and keeps its data in a
-     temporary folder that is empty at every launch.
+     temporary folder that is empty at every launch. Its settings stay in
+     memory, so it leaves nothing in `~/Library/Preferences`.
 13.2 The demo library covers the product types and both second-edition games,
      with made-up titles, and each title has a cover drawn for it.
 13.3 Demo downloads take several seconds, so that progress, waiting and

@@ -63,13 +63,12 @@ import TablesideAccounts
     }
 
     @Test func fullSyncIsRememberedPerSourceAndPaizoKeepsItsOldKey() {
-        let suite = "ScrollkeeperKitTests-" + UUID().uuidString
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
-        let settings = SettingsStore(suiteName: suite)
+        let storage = InMemorySettingsStorage()
+        let settings = SettingsStore(storage: storage)
 
         settings.hasCompletedFullSync = true
         #expect(settings.hasCompletedFullSync(for: .paizo))
-        #expect(UserDefaults(suiteName: suite)?.bool(forKey: "hasCompletedFullSync") == true)
+        #expect(storage.object(forKey: "hasCompletedFullSync") as? Bool == true)
         #expect(!settings.hasCompletedFullSync(for: .driveThruRPG))
 
         settings.markFullSyncCompleted(for: .driveThruRPG)
@@ -82,7 +81,7 @@ import TablesideAccounts
         let paizo = MemoryCredentialStore(FakePaizo.account)
         let environment = LibraryEnvironment(
             http: StubHTTPClient(), credentials: paizo,
-            dataDirectory: FileManager.default.temporaryDirectory, settings: SettingsStore(suiteName: "")
+            dataDirectory: FileManager.default.temporaryDirectory, settings: .inMemory()
         )
         try environment.credentials(for: .driveThruRPG).save(.applicationKey(applicationKey))
 
