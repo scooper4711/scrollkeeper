@@ -210,7 +210,8 @@ once, online or off.
     stores give no type the classifier could go by; the user can choose it
     for the rest (7.7). Paizo Printables, a separate catalog of adventure packs, are
     recognized by their store category or name even though they are
-    adventures.
+    adventures. Paizo's ePub novels are fiction, whatever words their names
+    hold.
 7.3 Adventure path volumes record the campaign name, the volume number and the
     part within the campaign.
 7.4 Society scenarios record their season (or year) and scenario number.

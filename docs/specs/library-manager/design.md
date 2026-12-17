@@ -253,7 +253,8 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
 - `Classifier` — pure function of title, SKU and storefront metadata producing
   a `Classification`. `LevelRangeParser` reads level ranges from summaries.
   A "Printables" store category or title wins over the title rules, which would
-  otherwise call the packs adventures.
+  otherwise call the packs adventures. A Paizo ePub novel's SKU (`PZOTEB…`)
+  makes it fiction before the title rules too, so "Hell's Pawns" isn't pawns.
 - `TitleNormalizer.baseTitle` also drops a name given twice over, as Paizo
   does for some downloads.
 - The title and download folder name are derived from entitlement data only,
