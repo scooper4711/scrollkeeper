@@ -8,7 +8,8 @@ final class StoreHarness {
     let paizo = FakePaizo()
     let directory = TemporaryDirectory()
     let credentials: MemoryCredentialStore
-    let settingsSuite = "ScrollkeeperKitTests-" + UUID().uuidString
+    /// One store for every environment this harness makes, as the app has one user defaults: a relaunch keeps it.
+    let settings = SettingsStore.inMemory()
     let clock = Clock()
     var updateCheckPolicy = UpdateCheckPolicy.standard
     /// The free titles added to the library; none unless a test asks for them.
@@ -39,16 +40,12 @@ final class StoreHarness {
         ])
     }
 
-    deinit {
-        UserDefaults().removePersistentDomain(forName: settingsSuite)
-    }
-
     var environment: LibraryEnvironment {
         var environment = LibraryEnvironment(
             http: paizo.http,
             credentials: credentials,
             dataDirectory: directory.url.appending(path: "data"),
-            settings: SettingsStore(suiteName: settingsSuite)
+            settings: settings
         )
         environment.updateCheckPolicy = updateCheckPolicy
         environment.builtInTitles = builtInTitles
