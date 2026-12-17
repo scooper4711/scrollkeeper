@@ -92,7 +92,7 @@ final class HandoffCoordinator {
         do {
             _ = try await workspace.open(files, withApplicationAt: appURL, configuration: .init())
         } catch {
-            throw .appNotInstalled(app)
+            throw .openFailed(app: app, reason: error.localizedDescription)
         }
     }
 }

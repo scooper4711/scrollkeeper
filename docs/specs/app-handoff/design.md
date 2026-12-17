@@ -114,7 +114,8 @@ the state of the download the request waits for. While `handoffFiles` waits,
   the files, and shows a `HandoffError` in an alert.
 - On the Mac, `HandoffError.appNotInstalled` carries the `HandoffApp`, and its
   alert offers **View in App Store**, opening `HandoffApp.appStoreURL`
-  (`macappstore://apps.apple.com/app/id…`, 2.7).
+  (`macappstore://apps.apple.com/app/id…`, 2.7). When the app is installed but macOS can't open the
+  files in it, `.openFailed` says so with macOS's reason, and offers no page.
 - The Mac `AppDelegate` owns the `LibraryStore`, starts it at launch and takes
   the links in `application(_:open:)`, so a request is answered whether or not
   a library window is open, including the one that launched the app. The

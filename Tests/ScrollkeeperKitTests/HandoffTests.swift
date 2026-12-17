@@ -58,7 +58,8 @@ import Testing
     @Test(arguments: [
         HandoffError.unrecognizedLink, .unknownApp("x"), .signedOut, .titleNotFound(sku: "S"),
         .noEdition(title: "T"), .downloadFailed(title: "T", reason: "R"), .cancelled(title: "T"),
-        .noAcceptedFiles(title: "T", app: "A"), .appNotInstalled(.pluck), .noCatalog,
+        .noAcceptedFiles(title: "T", app: "A"), .appNotInstalled(.pluck), .openFailed(app: .pluck, reason: "R"),
+        .noCatalog,
         .indexNotWritten(app: "A", reason: "R")
     ])
     func everyErrorExplainsWhatFailed(error: HandoffError) {
@@ -74,6 +75,7 @@ import Testing
         #expect(page.absoluteString.hasPrefix("macappstore://apps.apple.com/app/id"))
         #expect(HandoffError.appNotInstalled(app).errorDescription?.contains(app.name) == true)
         #expect(HandoffError.noCatalog.appStoreURL == nil)
+        #expect(HandoffError.openFailed(app: app, reason: "R").appStoreURL == nil)
     }
 }
 

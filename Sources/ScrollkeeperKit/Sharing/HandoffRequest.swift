@@ -24,8 +24,7 @@ public enum HandoffApp: String, CaseIterable, Sendable {
         }
     }
 
-    /// The app's page in the Mac App Store, offered when the app isn't installed. Nil for an app that isn't on the
-    /// App Store yet.
+    /// The app's page in the Mac App Store, offered when the app isn't installed.
     public var appStoreURL: URL? {
         URL(string: "macappstore://apps.apple.com/app/id" + appStoreID)
     }
@@ -137,6 +136,7 @@ public enum HandoffError: Error, Equatable, LocalizedError {
     case cancelled(title: String)
     case noAcceptedFiles(title: String, app: String)
     case appNotInstalled(HandoffApp)
+    case openFailed(app: HandoffApp, reason: String)
     case noCatalog
     case indexNotWritten(app: String, reason: String)
 
@@ -165,6 +165,8 @@ public enum HandoffError: Error, Equatable, LocalizedError {
             "Opening \(title) failed: its download holds no file \(app) can open."
         case let .appNotInstalled(app):
             "Opening the title failed: \(app.name) is not installed."
+        case let .openFailed(app, reason):
+            "Opening the title in \(app.name) failed: \(reason)"
         case .noCatalog:
             "Sending your library failed: Scrollkeeper hasn't loaded it yet. Sign in from Settings."
         case let .indexNotWritten(app, reason):
