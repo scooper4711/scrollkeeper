@@ -39,6 +39,12 @@ import Testing
         #expect(classify(title).productLine == expected)
     }
 
+    /// #38: the Pathfinder Tales novel "Hell's Pawns" was sorted under Pawns.
+    @Test func paizoEbookNovelsAreFictionWhateverTheirNamesSay() {
+        #expect(classify("Hell's Pawns", sku: "PZOTEB0007E").productLine == .fiction)
+        #expect(classify("Pathfinder Pawns: Hell's Vengeance Pawn Collection", sku: "PZO1031").productLine == .pawns)
+    }
+
     @Test func characterSheetsAreGameAidsWhateverTheStoreFilesThemUnder() {
         var metadata = ProductMetadata(sku: "dtrpg-217835")
         metadata.categoryPath = ["Maps & Miniatures"]

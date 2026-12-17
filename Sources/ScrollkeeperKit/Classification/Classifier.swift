@@ -23,7 +23,9 @@ public struct Classifier: Sendable {
         let title = TitleNormalizer.plainPunctuation(input.title)
         var result = Classification(
             gameSystem: GameSystemRules.gameSystem(title: title, sku: input.sku, brand: input.metadata.brand),
-            productLine: ProductLineRules.productLine(title: title, categoryPath: input.metadata.categoryPath)
+            productLine: ProductLineRules.productLine(
+                title: title, sku: input.sku, categoryPath: input.metadata.categoryPath
+            )
         )
         result.formats = input.formats
         result.levelRange = LevelRangeParser.parseField(input.metadata.startingLevel)
@@ -97,11 +99,15 @@ public struct Classifier: Sendable {
 
 /// Ordered rules that decide the product type from the title, falling back to the store category.
 enum ProductLineRules {
-    static func productLine(title: String, categoryPath: [String]) -> ProductLine {
+    static func productLine(title: String, sku: String, categoryPath: [String]) -> ProductLine {
         let categories = categoryPath.joined(separator: " / ")
         // Paizo Printables' adventure packs are adventures by name, but a catalog of their own.
         if printables.matches(categories) || printables.matches(title) {
             return .printables
+        }
+        // Paizo's ePub novels (PZOTEB…) are fiction whatever words their names hold: "Hell's Pawns" isn't pawns.
+        if sku.hasPrefix(fictionEbookSKUPrefix) {
+            return .fiction
         }
         if let rule = titleRules.first(where: { $0.pattern.matches(title) }) {
             return rule.line
@@ -121,6 +127,7 @@ enum ProductLineRules {
 
     // Order matters: a numbered adventure path volume wins over words in its campaign name,
     // and accessories named after a campaign (pawns, maps) win over the campaign's line.
+    private static let fictionEbookSKUPrefix = "PZOTEB"
     private static let printables = TextPattern(#"\bPrintables\b"#)
 
     private static let titleRules = [

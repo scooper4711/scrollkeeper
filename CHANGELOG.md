@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Pathfinder Tales novel "Hell's Pawns", and any Paizo ePub novel, is sorted under Fiction, not Pawns.
 - Trying the demo library no longer leaves a new settings file in `~/Library/Preferences` on your Mac each time.
 - Signing in to another Paizo Library account, or signing out and in as someone else, now lists only that account's
   titles instead of keeping the first account's.
