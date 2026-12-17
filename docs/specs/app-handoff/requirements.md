@@ -56,7 +56,9 @@ does the same for any title with a PDF.
 2.7 When the request cannot be met, Scrollkeeper says why in an alert: the
     account is signed out, the title is not in the library, it has no edition
     to download, the download failed, the requesting app is not installed, or
-    the download holds no file the requesting app can open.
+    the download holds no file the requesting app can open. When the
+    requesting app is not installed, the alert offers its page in the Mac App
+    Store.
 2.8 One request handles one title (5.3b).
 2.9 The iPad app registers the `scrollkeeper` link, so another toolkit app
     can see that it is installed and bring it forward, in the window it has.

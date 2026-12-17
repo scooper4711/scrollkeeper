@@ -24,6 +24,20 @@ public enum HandoffApp: String, CaseIterable, Sendable {
         }
     }
 
+    /// The app's page in the Mac App Store, offered when the app isn't installed. Nil for an app that isn't on the
+    /// App Store yet.
+    public var appStoreURL: URL? {
+        URL(string: "macappstore://apps.apple.com/app/id" + appStoreID)
+    }
+
+    private var appStoreID: String {
+        switch self {
+        case .mapsmith: "6832748149"
+        case .pluck: "6832747894"
+        case .fieldguide: "6832743982"
+        }
+    }
+
     /// The scheme of the links that tell the app how its request is going (`HandoffStatus`).
     public var statusScheme: String {
         switch self {
@@ -122,9 +136,14 @@ public enum HandoffError: Error, Equatable, LocalizedError {
     case downloadFailed(title: String, reason: String)
     case cancelled(title: String)
     case noAcceptedFiles(title: String, app: String)
-    case appNotInstalled(app: String)
+    case appNotInstalled(HandoffApp)
     case noCatalog
     case indexNotWritten(app: String, reason: String)
+
+    /// The page in the App Store of a missing app the request needs, to offer beside the failure.
+    public var appStoreURL: URL? {
+        if case let .appNotInstalled(app) = self { app.appStoreURL } else { nil }
+    }
 
     public var errorDescription: String? {
         switch self {
@@ -145,7 +164,7 @@ public enum HandoffError: Error, Equatable, LocalizedError {
         case let .noAcceptedFiles(title, app):
             "Opening \(title) failed: its download holds no file \(app) can open."
         case let .appNotInstalled(app):
-            "Opening the title failed: \(app) is not installed."
+            "Opening the title failed: \(app.name) is not installed."
         case .noCatalog:
             "Sending your library failed: Scrollkeeper hasn't loaded it yet. Sign in from Settings."
         case let .indexNotWritten(app, reason):

@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On the Mac, when Mapsmith, Pluck or Field Guide asks for a title but isn't installed, the alert offers its page in
+  the App Store.
 - Accounts work as in the other Tableside Toolkit apps: on the Mac in Settings, under Accounts; on iPad and iPhone
   under Accounts… in the Settings menu. The Paizo account is now the Paizo Library account, Remove Account is
   now Sign Out…, and a new password is checked before it replaces the one that works.

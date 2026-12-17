@@ -112,6 +112,9 @@ the state of the download the request waits for. While `handoffFiles` waits,
   link, so none opens for it. It ignores an unrecognized link and an index
   request, selects the requested title and awaits `handoffFiles`, discarding
   the files, and shows a `HandoffError` in an alert.
+- On the Mac, `HandoffError.appNotInstalled` carries the `HandoffApp`, and its
+  alert offers **View in App Store**, opening `HandoffApp.appStoreURL`
+  (`macappstore://apps.apple.com/app/id…`, 2.7).
 - The Mac `AppDelegate` owns the `LibraryStore`, starts it at launch and takes
   the links in `application(_:open:)`, so a request is answered whether or not
   a library window is open, including the one that launched the app. The
