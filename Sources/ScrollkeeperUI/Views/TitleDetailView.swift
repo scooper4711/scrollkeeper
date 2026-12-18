@@ -151,17 +151,45 @@ private struct ChoiceRow<Value: Hashable & Identifiable, Accessory: View>: View 
                 .foregroundStyle(.secondary)
                 .gridColumnAlignment(.trailing)
             HStack(spacing: 4) {
-                Picker(title, selection: selection) {
-                    ForEach(values) { value in
-                        Text(value == automatic ? "\(value[keyPath: label]) (automatic)" : value[keyPath: label])
-                            .tag(value)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .help("Scrollkeeper picks this from the store's details. Choose another if it is wrong.")
+                choices
+                    .help("Scrollkeeper picks this from the store's details. Choose another if it is wrong.")
                 accessory()
             }
         }
+    }
+
+    private var picker: some View {
+        Picker(title, selection: selection) {
+            ForEach(values) { value in
+                Text(name(of: value)).tag(value)
+            }
+        }
+        .labelsHidden()
+    }
+
+    /// On iPad and iPhone a menu picker's own label gives the grid no width or baseline to lay it out by, so it
+    /// wrapped and overlapped the rows above (#159). There the menu gets a one-line label of our own.
+    @ViewBuilder private var choices: some View {
+        #if os(iOS)
+        Menu {
+            picker.pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 4) {
+                Text(name(of: selection.wrappedValue))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Image(systemName: "chevron.up.chevron.down")
+                    .imageScale(.small)
+            }
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(name(of: selection.wrappedValue))
+        #else
+        picker.pickerStyle(.menu)
+        #endif
+    }
+
+    private func name(of value: Value) -> String {
+        value == automatic ? "\(value[keyPath: label]) (automatic)" : value[keyPath: label]
     }
 }
