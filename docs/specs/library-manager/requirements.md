@@ -58,8 +58,8 @@ once, online or off.
     message, and none leaves a spinner running: a wrong password, no internet
     connection, Paizo's website not answering or being down, and Paizo's
     website having changed so that a page or answer can't be read. The last
-    says that the website has changed and to look for a newer version in the
-    App Store.
+    says to try again in a few minutes first, and only then that the website
+    may have changed and to look for a newer version in the App Store.
 
 ## 2. Catalog sync
 

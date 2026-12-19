@@ -29,11 +29,11 @@ public enum FailureMessage {
         }
     }
 
-    /// Says what happened and where to find a version that follows the change.
-    public static let siteChanged = "Paizo's website has changed, and this version of Scrollkeeper can't read it. "
-        + remedy
-
-    private static let remedy = "Check the App Store for an update of Scrollkeeper."
+    /// Says to try again first, since one unreadable answer is more often a passing hiccup than a change, and
+    /// where to find a version that follows a change that lasts.
+    public static let siteChanged = "Scrollkeeper couldn't read Paizo's answer. Paizo's website sometimes stumbles "
+        + "for a moment, so try again in a few minutes. If it keeps happening, Paizo's website may have changed: "
+        + "check the App Store for an update of Scrollkeeper."
 
     private static func text(for error: URLError) -> String {
         switch error.code {

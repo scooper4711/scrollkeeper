@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that
+  Paizo's website has changed.
 - The Mac app no longer has Check for Updates… or its check at launch: Scrollkeeper is updated through the App
   Store, as on the iPad.
 - On the Mac, when Mapsmith, Pluck or Field Guide asks for a title but isn't installed, the alert offers its page in
