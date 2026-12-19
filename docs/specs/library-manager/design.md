@@ -115,8 +115,7 @@ followed by a new sign-in.
 library show (requirement 1.6). A `PayloadError`, an unexpected answer or a
 404/410 from Paizo counts as a site change; a `URLError` for no connection or
 no answer, and a 5xx status, have their own wording; everything else keeps the
-error's own description. The remedy in the site-changed text depends on the
-build (`APP_STORE` or iOS: the App Store; otherwise Check for Updates).
+error's own description. The site-changed text says to try again first, then points to the App Store.
 
 ### Downloads
 
@@ -470,15 +469,6 @@ is parked. It signs in and out through `LibraryStore`:
 - `accounts` holds the kit's `AccountState`: signed out, or signed in as an
   email (none for an application key).
 
-### App updates
-
-`AppUpdater` reads `releases/latest` from GitHub's API, which leaves out drafts
-and pre-releases, and compares the tag with the bundle version as `AppVersion`s
-(numbers only, so `v0.10.0` is newer than `0.9.3`). A newer release moves it to
-the `available` state and nothing more; `startDownload` fetches the asset whose
-name ends in `.dmg` into the Downloads folder. `UpdatePrompt` shows each state as
-an alert on the Mac.
-
 ### Views
 
 - `LibraryWindow` — `NavigationSplitView`: sidebar of filters, content in the
@@ -541,9 +531,7 @@ SwiftUI view declarations are not unit tested and are not part of the measured
 target.
 
 ## The Mac App Store build
-`scripts/build-app.sh` reads `CHANNEL`. For `appstore` it adds `-Xswiftc -DAPP_STORE`; `AppUpdater`, `UpdatePrompt`,
-the update setting in About, the Check for Updates command and both Ko-fi links sit in `#if !APP_STORE`. The unit
-tests of the updater are excluded the same way, so `swift test -Xswiftc -DAPP_STORE` checks that the rest still builds
-and passes. After signing, the script greps the binary for the updater and the donation page, then hands the bundle to
+`scripts/build-app.sh` reads `CHANNEL`. For `appstore` it adds `-Xswiftc -DAPP_STORE`; both Ko-fi links sit in
+`#if !APP_STORE`. After signing, the script greps the binary for the donation page, then hands the bundle to
 tabletop-kit's `package-appstore.sh` (Assets.car, profile, Apple Distribution signature, installer package). The
 privacy manifest lives in `Resources/` for the Mac and `ios/App/` for the iPad; keep the two identical.

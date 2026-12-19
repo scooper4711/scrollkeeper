@@ -14,8 +14,16 @@ import TablesideAccounts
             #expect(FailureMessage.isSiteChange(error))
             #expect(FailureMessage.text(for: error) == FailureMessage.siteChanged)
         }
-        #expect(FailureMessage.siteChanged.contains("has changed"))
-        #expect(FailureMessage.siteChanged.lowercased().contains("update"))
+    }
+
+    /// One unreadable answer is more often a hiccup than a change, so the words say to try again first.
+    @Test func siteChangeSaysToTryAgainBeforeBlamingAChange() throws {
+        let text = FailureMessage.siteChanged
+        let tryAgain = try #require(text.range(of: "try again"))
+        let changed = try #require(text.range(of: "may have changed"))
+        #expect(tryAgain.lowerBound < changed.lowerBound)
+        #expect(text.contains("App Store"))
+        #expect(!text.contains("Check for Updates"))
     }
 
     @Test func offlineAndSlowNetworksEachGetTheirOwnMessage() {

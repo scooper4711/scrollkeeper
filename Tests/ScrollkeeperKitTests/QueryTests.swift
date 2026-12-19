@@ -110,9 +110,6 @@ import Testing
         let settings = SettingsStore(storage: storage)
 
         #expect(settings.downloadDirectoryPath.isEmpty)
-        #expect(settings.checksForUpdatesAtLaunch)
-        settings.checksForUpdatesAtLaunch = false
-        #expect(!SettingsStore(storage: storage).checksForUpdatesAtLaunch)
         settings.downloadDirectoryPath = "/Volumes/Books"
         #expect(SettingsStore(storage: storage).downloadDirectoryPath == "/Volumes/Books")
     }
