@@ -140,9 +140,8 @@ Mapsmith 1.1 and earlier, which read it from outside the sandbox, no longer
 find it once Scrollkeeper's data folder moves into its container; it can go.
 
 `Resources/Scrollkeeper.entitlements` turns on the sandbox, network access
-(paizo.com, covers, the update check), read-write access to a folder the user
-picks and its app-scoped bookmark, the Downloads folder (where the updater
-saves the new disk image) and the App Group below.
+(paizo.com, covers, DriveThruRPG), read-write access to a folder the user
+picks and its app-scoped bookmark, and the App Group below.
 
 ### Shared download folder (requirements 5)
 

@@ -33,11 +33,7 @@ public enum FailureMessage {
     public static let siteChanged = "Paizo's website has changed, and this version of Scrollkeeper can't read it. "
         + remedy
 
-    #if APP_STORE || os(iOS)
     private static let remedy = "Check the App Store for an update of Scrollkeeper."
-    #else
-    private static let remedy = "Choose Check for Updates in the Scrollkeeper menu to look for a newer version."
-    #endif
 
     private static func text(for error: URLError) -> String {
         switch error.code {

@@ -58,8 +58,8 @@ once, online or off.
     message, and none leaves a spinner running: a wrong password, no internet
     connection, Paizo's website not answering or being down, and Paizo's
     website having changed so that a page or answer can't be read. The last
-    says that the website has changed and where to look for a newer version
-    (Check for Updates in the disk image build, the App Store otherwise).
+    says that the website has changed and to look for a newer version in the
+    App Store.
 
 ## 2. Catalog sync
 
@@ -310,18 +310,8 @@ once, online or off.
 
 ## 12. App updates
 
-12.1 The Mac app has a "Check for Updates…" command that asks GitHub for the
-     latest published release and compares its version with the running one.
-12.2 When the running version is the newest, the app says so.
-12.3 When a newer version exists, the app says which and offers to download
-     it. Nothing is downloaded unless the user agrees.
-12.4 On agreement the release's disk image is downloaded to the user's
-     Downloads folder, with progress, and the app then offers to open it. The
-     app does not install the update itself.
-12.5 The app also checks when it opens, unless the user has turned that off in
-     Settings. That check is silent unless a newer version exists: being up to
-     date, or GitHub being unreachable, shows nothing.
-12.6 The iPad app has no update check; it is updated by installing it again.
+12.1 Scrollkeeper is updated through the App Store, on the Mac as on the iPad. It has no update check of its own
+     (the Mac app's "Check for Updates…" and its launch-time check were removed after 2.2.0).
 
 ## 13. Demo mode
 
@@ -419,17 +409,16 @@ library listing. Field Guide reads two of them for deities' lore.
 ## 16. The Mac App Store build
 16.1 `CHANNEL=appstore scripts/build-app.sh` builds the Mac App Store package from the same sources as the disk image,
      compiled with `-DAPP_STORE`, using tabletop-kit's `package-appstore.sh`.
-16.2 That build has no updater (12) and no Ko-fi link: not the Check for Updates command, the launch-time check, its
-     setting, nor the Help menu and About links (guidelines 2.4.5(vii) and 3.1.1). The build script fails if the
-     binary still names `AppUpdater` or `ko-fi.com`.
+16.2 That build has no Ko-fi link: not in the Help menu nor in About (guideline 3.1.1). The build script fails if the
+     binary still names `ko-fi.com`.
 16.3 Both channels carry a privacy manifest (`PrivacyInfo.xcprivacy`) that declares no tracking and no collected
      data, and the two required-reason APIs the app uses: user defaults (`CA92.1`) and file timestamps (`C617.1`).
 16.4 Both declare `ITSAppUsesNonExemptEncryption` as false, a copyright line, and the real version; the build number
      (`BUILD_NUMBER`) is separate from the version: it is the number of commits on main
      (scripts/version.sh), the same on the Mac and the iPad, so it increases with every merge and every upload.
      The version is the one in the `VERSION` file, which names the release being worked toward.
-16.5 The App Store build's entitlements leave out the Downloads folder, which only the updater used; the sandbox,
-     network client, chosen download folder, its bookmark and the App Group remain, each with a use to name in review.
+16.5 The entitlements are the sandbox, network client, chosen download folder, its bookmark and the App Group, each
+     with a use to name in review. No build asks for the Downloads folder.
 16.6 `PRIVACY.md` is the privacy policy, linked from the Help menu on the Mac and from About on both platforms.
 
 ## 17. DriveThruRPG
