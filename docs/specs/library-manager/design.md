@@ -10,7 +10,9 @@ A Swift package with three targets, plus an Xcode project for the iPad app:
 | `ScrollkeeperUI` | library | SwiftUI views and the `App` itself. They render `LibraryStore` state and forward user actions to it. Builds for macOS and iPadOS; the few differences are behind `#if os(...)`. |
 | `Scrollkeeper` | executable | The macOS entry point: one file that starts the shared `App`. |
 
-`scripts/build-app.sh` wraps the macOS executable in a `.app` bundle.
+`scripts/build-app.sh` wraps the macOS executable in a `.app` bundle and signs
+it with `Resources/Scrollkeeper.entitlements`, which turn on the App Sandbox
+(see the app-handoff design, Sandboxing).
 `ios/Scrollkeeper.xcodeproj` builds the iPad app from the same package: its only
 source file starts the shared `App`.
 
@@ -33,7 +35,7 @@ no command-line tools to call.
 
 | | Mac | iPad |
 |---|---|---|
-| Downloads folder | `~/Library/Application Support/…/Files`, changeable | the app's Documents folder, shown in the Files app |
+| Downloads folder | `~/Library/Group Containers/<team ID>.io.github.scooper4711.tableside/Scrollkeeper/Files`, shared with the toolkit apps, changeable | the same folder in the iOS App Group (`group.io.github.scooper4711.tableside`), not changeable; the Files app doesn't show it |
 | Open | default application (`NSWorkspace`) | Quick Look preview in the app |
 | Space | Quick Look panel (`quickLookPreview`) of `previewFiles(for:)` | the same, with a keyboard |
 | Other applications | "Open With" menu | share sheet |
@@ -46,9 +48,13 @@ column at a time. `LibraryWindow` reads the horizontal size class itself, outsid
 the split view, because the columns are compact on the iPad too, and on a
 compact window it builds `phoneToolbar` (filters, downloads, a menu with the
 view, Check for New Titles and Settings), shows the list for the columns view,
-and binds the inspector to an unsaved `showsPhoneDetails`: the saved
-`showInspector` would open an empty sheet at launch. The downloads popover keeps
-`.presentationCompactAdaptation(.popover)`.
+and binds the inspector to `showsPhoneDetails`, a sheet open while a title is
+chosen. The downloads popover keeps `.presentationCompactAdaptation(.popover)`.
+
+On iOS neither `showsPhoneDetails` nor the iPad's `showInspector` is kept between
+launches: no title is chosen at launch, so the pane would open empty, in portrait
+over the library and the sign-in screen (#89). Only the Mac keeps `showInspector`
+(`@AppStorage`), because its details are a column beside the library.
 
 ## How the Paizo library works
 
@@ -103,6 +109,14 @@ followed by a new sign-in.
   50 entitlements as the page, as JSON, and takes as long. It ignores requests
   for a larger page. The app does not use it.
 
+### Failure messages
+
+`FailureMessage.text(for:)` turns an error into the sentence Settings and the
+library show (requirement 1.6). A `PayloadError`, an unexpected answer or a
+404/410 from Paizo counts as a site change; a `URLError` for no connection or
+no answer, and a 5xx status, have their own wording; everything else keeps the
+error's own description. The site-changed text says to try again first, then points to the App Store.
+
 ### Downloads
 
 1. `POST /api/library/download` with JSON `{key, legacy, token, customer}`
@@ -123,12 +137,68 @@ The storefront home page embeds an anonymous GraphQL token. With it,
 image, brand, category breadcrumbs and custom fields. Queries are limited by a
 complexity budget; ten products per request fits.
 
+## How the DriveThruRPG library works
+
+All requests go to `https://api.drivethrurpg.com/api/vBeta/` with `Accept: application/json` (without it the
+answers are JSON:API documents) and the suite's user agent.
+
+1. **Sign-in** (`DriveThruSession`): `POST auth_key?applicationKey=<key>` returns a JWT good for six hours. It is
+   reused until two minutes before it expires; a 401 renews it once. 496 means the key was refused.
+2. **Listing** (`DriveThruCatalogClient.fetchPage`): `GET order_products?page=<n>&pageSize=50`, oldest first, with
+   no total; a short page is the last. Each item has its files (one entitlement per pdf, epub or zip), a cover, a
+   short description and the store's filters. An item without its identifiers counts as unreadable.
+3. **Products** (`DriveThruProductCatalog`): `GET products/<id>` (public) gives the SKU, authors and page count. It
+   is asked once per product and kept in `dtrpgproducts.json` (versioned: an older file marks its products for a
+   new lookup). 403, 404 and 410 mean off sale: a kept entry stays, and a product never seen is described from the
+   listing, kept only once a lookup has succeeded since launch. A failure isn't kept and is asked again at the
+   next sync; a busy answer pauses lookups for ten minutes. Before the first raise of the file's version, keep
+   the version per product and have the store ask again for refreshed keys (Maud, #136).
+4. **SKU** (`DriveThruSKUResolver`): Paizo's SKU when given; for Paizo's publisher without one, a storefront name
+   search (`searchProducts`), accepted only for an E SKU whose comparable name matches.
+5. **Mapping** (`DriveThruMapping`): the title key is the SKU or `dtrpg-<product id>`; the brand comes from a
+   Paizo category or the rule system filter; the product type filter feeds the classifier's category rules.
+   For a `dtrpg-` title, `GameSystemRules.driveThruGame` takes a Pathfinder or Starfinder rule system with an
+   edition first, then the first rule system of another game (`GameSystem.named`), then the SKU and title rules; a
+   plain Pathfinder or Starfinder rule system gets its edition from the title. A Paizo title's brand never becomes a
+   game.
+   `EntitlementGrouper` names a merged title from its Paizo editions only.
+6. **Download**: `POST order_products/<id>/prepare?index=<n>`, then `GET .../check` every two seconds until the
+   watermarked file is ready, then a plain download of the URL it gives. Retries honor `Retry-After` up to two
+   minutes.
+
+In the store, `LibrarySource.driveThruRPG` has its own provider, account, credentials and sync; the views read
+`hasAnyAccount`, `showsSourceFilter`, `visibleSyncs` and `isSyncing`. `LibraryQuery.source` and
+`LibraryScope.source` filter by store, `LibraryTitle.sources` says where a title comes from, and `FileLocator`
+compares a Paizo edition's name only with Paizo's, so a DriveThruRPG copy never renames a Paizo file.
+
+## How the MyMiniFactory library works
+
+Scrollkeeper makes no request to MyMiniFactory (requirement 18.1); the web view does, as the user's browser.
+
+1. **Account**: `LibrarySource.myMiniFactory` (Keychain server `www.myminifactory.com`). Adding it stores
+   `Credentials.browserSignIn`, a marker with no secret; the browser keeps its own sign-in.
+2. **Filing** (`LibraryStore.fileMyMiniFactoryDownload`): `PDFArchive` lists the PDFs of the file (none: removed,
+   `MyMiniFactoryError.noPDFs`). The download is recorded (`MyMiniFactoryRecords`, `myminifactory.json`), its
+   entitlement added, and `ArchiveExtractor.pdfsOnly` unpacks the PDFs into the edition's folder, which
+   `FileLocator` names "<name> (MyMiniFactory)". Filing waits for a MyMiniFactory sync that read the records before
+   the download was added, since that sync's end drops what it didn't list.
+3. **Mapping** (`MyMiniFactoryMapping`): the download address `/download/<object>?archive_id=<archive>`
+   (`MyMiniFactoryLink`) gives the package `mmf-<object>-<archive>` and the title key `mmf-<object>`, unless the
+   file name starts with a Paizo SKU, which becomes the title key with its E. Without an address the file name
+   makes both (`mmf-file-<words>`). The metadata of an `mmf-` title is its name;
+   `LibrarySource.isStoreOnlyKey` keeps such keys away from Paizo's storefront.
+4. **Sync** (`MyMiniFactoryProvider`): a full sync lists the records, so a removed record's edition goes. A
+   records file that is there but doesn't decode throws `recordsUnreadable` (a missing one is empty), so the sync
+   fails without dropping anything and `add` writes nothing; fields added later must decode with a default;
+   `downloadURL` throws `downloadsInBrowser`; at most one download at a time.
+
 ## Components
 
 ```
-Views ──► LibraryStore ──► CatalogSynchronizer ──► LibraryCatalogClient ─┐
-              │                    │                                     ├─► PaizoSession ─► HTTPClient
-              │                    └─────────────► StorefrontClient ─────┘
+Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
+              │              └─ PaizoProvider ──► CatalogSynchronizer ──► LibraryCatalogClient ─┐
+              │                                                                                 ├─► PaizoSession ─► HTTPClient
+              ├──► MetadataSynchronizer ──► StorefrontClient ───────────────────────────────────┘
               ├──► FileLocator, ArchiveExtractor, FinderTagger
               ├──► LibraryRepository (JSON files)
               ├──► CredentialStore (Keychain)
@@ -139,32 +209,51 @@ Views ──► LibraryStore ──► CatalogSynchronizer ──► LibraryCata
 
 - `HTTPClient` — protocol with `send(_:)` and `download(_:to:progress:)`.
   `URLSessionHTTPClient` is the production implementation; tests use a stub.
-  Its user agent is Safari's, so paizo.com serves the app as it serves a
-  browser, followed by `Scrollkeeper/<CFBundleShortVersionString>
-  (+https://github.com/scooper4711/scrollkeeper)` (requirement 9.4).
+  Its user agent is only `Scrollkeeper/<CFBundleShortVersionString>
+  (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, the suite's form, on
+  every request to Paizo and DriveThruRPG alike (requirement 9.4).
 - `PaizoSession` — actor. Signs in and hands out customer tokens, reusing one
-  until shortly before the expiry it carries.
+  until shortly before the expiry it carries. Every sign-in drops the cached
+  token, before and after, and a token that was on its way during a sign-in is
+  asked for again (a generation count), so a token is always the last
+  customer's. `forget()` drops the token and the paizo.com cookies
+  (`HTTPClient.removeCookies(for:)`); `PaizoProvider.forgetLibrary()` calls it.
 - `FlightPayloadParser` — extracts the `LibraryPage` from library page HTML.
   It scans for the chunk string literals rather than matching them with a
   regular expression: a single chunk can be several hundred kilobytes, which
   the regular expression engine gives up on without reporting an error.
 - `LibraryCatalogClient` — pages and download URL signing.
+- `LibraryProvider` — what the store needs from one store's library: sign in,
+  list it all, list what's new, a download URL, how many downloads it allows at
+  once and whether it answers per-file update lookups. `LibrarySource` names the
+  stores (`paizo`, `driveThruRPG`); `PaizoProvider` wraps `PaizoSession`,
+  `CatalogSynchronizer` and `LibraryCatalogClient`. The store keeps each
+  source's account (`accounts`), sync (`syncs`, one task each) and stored
+  credentials (`LibraryEnvironment.credentials(for:)`) apart, and stamps every
+  `Entitlement` and `RemoteFile` with its source. A full sync drops only what
+  its own source no longer lists; downloads go to the edition's provider, within
+  both the overall limit of five and the provider's own.
 - `StorefrontClient` — anonymous token and batched product metadata.
 
 ### Catalog model
 
 - `Entitlement` — decoded leniently from Paizo's JSON; unknown or missing
-  fields never fail the page.
+  fields never fail the page. Its `source` and `checksum` came later: a stored
+  `catalog.json` without them loads as Paizo's, with no checksum.
 - `EntitlementGrouper` — groups entitlements into `LibraryTitle`s by SKU. The
   SKU is `ProvidedByProductSku`, else the embedded product's SKU, else the
   package's first product SKU; the literal `undefined` counts as missing.
+  It keeps the classifier's result as `automaticClassification` and applies
+  the user's `ClassificationChoice` over it as `classification`, which is what
+  everything else reads (requirement 7.7).
 - `EditionKind` — parsed from the entitlement name, tolerant of the spelling
   variants found in the data ("File Per Chapter", "File per Chatper",
   "Singel File", "(Single-File)").
 - `Classifier` — pure function of title, SKU and storefront metadata producing
   a `Classification`. `LevelRangeParser` reads level ranges from summaries.
   A "Printables" store category or title wins over the title rules, which would
-  otherwise call the packs adventures.
+  otherwise call the packs adventures. A Paizo ePub novel's SKU (`PZOTEB…`)
+  makes it fiction before the title rules too, so "Hell's Pawns" isn't pawns.
 - `TitleNormalizer.baseTitle` also drops a name given twice over, as Paizo
   does for some downloads.
 - `PlaceholderNames` renames entitlements whose name is a placeholder ("Test",
@@ -199,16 +288,35 @@ background, so artwork fills in while the catalog is still loading.
 
 ### Persistence
 
-`LibraryRepository` reads and writes JSON files in
-`~/Library/Application Support/Scrollkeeper/`:
+`LibraryRepository` reads and writes JSON files in the data folder,
+`~/Library/Application Support/Scrollkeeper/` inside the app's container
+(`~/Library/Containers/io.github.scooper4711.Scrollkeeper/Data/` on the Mac):
 
 | File | Contents |
 |---|---|
 | `catalog.json` | entitlements |
 | `metadata.json` | storefront metadata by SKU |
 | `userdata.json` | tags by title id |
+| `choices.json` | the type and game system the user chose, by title id (`ClassificationChoice`, nil fields are automatic) |
 | `updatechecks.json` | when each edition was last checked for an update |
-| `Covers/<sku>.jpg` | cover artwork |
+| `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
+
+`LibraryStore.signOut(from:)` (requirement 1.5) deletes the source's
+credentials. When it was the last account, it cancels every sync, the cover
+fetch, the update checks and the downloads and waits for them, so no late page
+lands afterwards; then it deletes these files except `userdata.json` and `choices.json`, and the
+covers. When another account remains, it stops only the source's sync and
+downloads and removes only the source's entitlements from `catalog.json`.
+Either way it clears the source's `hasCompletedFullSync(for:)` (Paizo's keeps
+the key `hasCompletedFullSync` it had before there were other sources). Tags
+and the download folder are kept, so signing in again loses nothing the user
+made.
+
+`LibraryStore.signIn(to:with:)` treats a Paizo account with another email
+(trimmed, case ignored) than the kept one as a new account (requirement 1.5a):
+after keeping it, it stops and forgets the old account's work and data the
+same way, then signs the working session in and starts a full sync. An
+application key never counts as another account.
 
 Titles are derived from these at load time, so improving the classifier never
 needs a migration. Classifying a few thousand titles takes a few hundred
@@ -257,6 +365,22 @@ of the first 100 entitlements in that order 15 had an update date, out of
 order, while the library held 270 dated ones; ascending and descending gave
 nearly the same page. The category and game filters do not help either: only
 some updated files carry them.
+
+### Free titles
+
+`BuiltInTitles` declares each free title as a `BuiltInTitle`: an `Entitlement`
+whose package ID starts with `builtin-` and whose `filePath` is the public URL,
+and the `ProductMetadata` the store would otherwise supply. `LibraryEnvironment
+.builtInTitles` holds the ones to add (`BuiltInTitles.all` in the app, none in
+tests unless asked for), and `rebuildItems()` groups `snapshot.adding(_:)`, so
+they never reach `catalog.json`, `merge` or full-sync pruning. `RemoteFile
+.isPublic` makes `performDownload` fetch the public URL instead of a signed
+one; `candidates(in:)` leaves them out of update checks, and `needsMetadata`
+never asks the store about their SKUs. Their `coverURL` is the parent book's
+storefront image (15.5), found once from the storefront's answer for its SKU
+(`PZO13003E`, `PZO9303E`); `start()` calls `downloadMissingBuiltInCovers()`,
+which fetches each missing one through `MetadataSynchronizer.downloadCover(for:)`
+on `builtInCoverTask` and rebuilds the items, so `library.json` gets them too.
 
 ### Checking for updated files
 
@@ -323,20 +447,36 @@ download finishes, and merges tags found on files into the title at load.
 
 ### Credentials
 
-`KeychainCredentialStore` stores one internet-password item for
-`store.paizo.com`. The app is not associated with the paizo.com domain, so it
+`Credentials`, `CredentialStore` and `InMemoryCredentialStore` come from the kit's
+`TablesideAccounts`; Scrollkeeper keeps its own Keychain items: `SourceKeychainStore`
+(not the kit's `KeychainCredentialStore`, which syncs through iCloud Keychain) stores one
+internet-password item per source, under
+the source's `keychainServer` (`store.paizo.com` for Paizo). An application
+key (DriveThruRPG) is stored as the password of the fixed account name
+`application-key` (`Credentials.applicationKey(_:)`). The app is not associated with the paizo.com domain, so it
 cannot read the Passwords app's entry for the site directly; instead the
-Settings fields declare username and password content types, which lets the
+sign-in form's fields declare username and password content types, which lets the
 user fill them with Password AutoFill.
 
-### App updates
+The account views are the kit's (`AccountsSettingsTab`, `AccountsSheet`,
+`AccountSection`, `AccountSignInForm`). `StoreAccount` (ScrollkeeperUI) is the
+`AccountProvider` of each store: "Paizo Library" (email and password) and
+"DriveThruRPG" (`.key`, "Application Key"); MyMiniFactory is left out while it
+is parked. It signs in and out through `LibraryStore`:
 
-`AppUpdater` reads `releases/latest` from GitHub's API, which leaves out drafts
-and pre-releases, and compares the tag with the bundle version as `AppVersion`s
-(numbers only, so `v0.10.0` is newer than `0.9.3`). A newer release moves it to
-the `available` state and nothing more; `startDownload` fetches the asset whose
-name ends in `.dmg` into the Downloads folder. `UpdatePrompt` shows each state as
-an alert on the Mac.
+- `signIn(to:with:)` asks the source's `LibraryProvider.checkSignIn(with:)`,
+  which checks the account in a session of its own: Paizo on a new
+  `URLSessionHTTPClient` (`LibraryEnvironment.makeCheckingHTTP`), without the
+  working session's cookies; DriveThruRPG with a key exchange whose token
+  isn't kept. Then `Task.checkCancellation()`, the account is kept, the
+  working session signs in with it (`signIn(with:)`; a failure there is left
+  to the next sync, which signs in from the kept account) and the first sync
+  starts. A refusal throws `SignInFailure`, whose description is
+  `FailureMessage`'s text, and changes nothing (Update Password…).
+- `signOut(from:)` throws when the Keychain item can't be removed, and the
+  account then stays.
+- `accounts` holds the kit's `AccountState`: signed out, or signed in as an
+  email (none for an application key).
 
 ### Views
 
@@ -346,6 +486,39 @@ an alert on the Mac.
 - `TitleDetailView` — cover, summary, metadata, editions and their files, tags.
 - `SyncStatusBar` — progress bars for catalog and artwork.
 - `SettingsView` — credentials and download folder.
+
+## Demo library
+
+- **Catalog** (`DemoCatalog`): the invented titles, each edition naming the file it serves, plus the PDFs' own
+  titles (pawn collections, token set, Battle Cards, Field Guide's two sample sourcebooks). `LibraryEnvironment.demo()`
+  adds `BuiltInTitles.all`.
+- **Settings** (13.1): `SettingsStore.inMemory()`, an `InMemorySettingsStorage` instead of user defaults, so a demo
+  launch writes no preferences file. The tests use it too; only `live()` uses `SettingsStore.standard`.
+- **Files** (`Demo/Files`, a resource of `ScrollkeeperKit`): written by tabletop-kit's `DemoLibraryTool` from a
+  checkout beside this one (the battle maps at Flip-Mat size, 24 by 30 inches), with the Community Use art from
+  `../community-use-artwork`, plus Field Guide's two samples from `../field-guide/Resources/Review/` (Monster
+  Core's has its ORC stat blocks beside Paizo blog art; both have placeholder lore); `make demo-pdfs` (`scripts/
+  make-demo-pdfs.sh`) rewrites them, and they are committed, so CI and the iPad build need neither checkout.
+- **Server** (`DemoHTTPClient`): a download ticket carries the requested file's name (`downloadKey`), its signed
+  address is `https://files.demo.invalid/<file>`, and the download copies that bundled file, or a one-page PDF for
+  a file it doesn't have (the ePubs). Addresses outside the demo (the free titles' `downloads.paizo.com`, and
+  their covers' host, which `send` checks first) go to a real `HTTPClient`, which tests replace. Covers: each product's `defaultImage` is
+  `https://covers.demo.invalid/<SKU>.jpg`, answered with `DemoCover`, the title's name on a band of color.
+- **Sharing** (13.7, `DemoSharing`): on the Mac, `demo()` uses `ToolkitGroup.scrollkeeperFolder()` when it holds
+  no `library.json`, or one the demo wrote, which `.demo-library` beside it marks. Downloads and covers then go to
+  its `Files` and `Covers`, and `library.json` is written as for a real library. `live()` removes the demo's
+  `Files`, `Covers`, `library.json` and mark before moving a real library in (`DemoSharing.removeDemo(from:)`).
+
+- **From the sign-in screen** (13.8): `LibrarySession` (ScrollkeeperUI) owns the `LibraryStore` the app shows;
+  the Mac's `AppDelegate` and the iPad's app hold one. `startDemo()` replaces the store with one on `demo()`;
+  `leaveDemo()` calls the demo store's `endDemo()` (cancels its downloads, removes its temporary data folder) and
+  replaces it with one on `live()`. Views, `LibraryCommands` and `HandoffCoordinator` read `session.store` when
+  they need it, so they follow the switch. `EmptyLibraryView` offers **Try the Demo Library** while signed out;
+  `DemoBanner` above the catalog shows while `isDemo`, with **Leave Demo**.
+
+- **DriveThruRPG** (`DemoDriveThru`, 17.9): `DemoHTTPClient` answers `api.drivethrurpg.com` from inside the app:
+  a key sign-in, one listing page, product lookups with no SKU, and downloads prepared at once from the demo's
+  files. Its Paizo copy is found by the storefront name search, which the demo's GraphQL answers too.
 
 ## Testing
 
@@ -365,3 +538,9 @@ coverage is the closest measure and is used in its place.
 
 SwiftUI view declarations are not unit tested and are not part of the measured
 target.
+
+## The Mac App Store build
+`scripts/build-app.sh` reads `CHANNEL`. For `appstore` it adds `-Xswiftc -DAPP_STORE`; both Ko-fi links sit in
+`#if !APP_STORE`. After signing, the script greps the binary for the donation page, then hands the bundle to
+tabletop-kit's `package-appstore.sh` (Assets.car, profile, Apple Distribution signature, installer package). The
+privacy manifest lives in `Resources/` for the Mac and `ios/App/` for the iPad; keep the two identical.

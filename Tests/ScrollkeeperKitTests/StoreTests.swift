@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 @MainActor
 @Suite struct LibraryStoreSyncTests {
@@ -77,12 +78,22 @@ import Testing
 
     @Test(arguments: [
         (0, 0, "Checking Paizo for new titles…"),
-        (1, 1, "Checking for new titles: 1 page checked, 1 new download so far…"),
-        (4, 9, "Checking for new titles: 4 pages checked, 9 new downloads so far…")
+        (1, 1, "Checking Paizo for new titles: 1 page checked, 1 new download so far…"),
+        (4, 9, "Checking Paizo for new titles: 4 pages checked, 9 new downloads so far…")
     ])
     func refreshStatusSaysHowFarARefreshHasGot(pages: Int, found: Int, expected: String) {
         let progress = SyncProgress(isRunning: true, isRefresh: true, pagesChecked: pages, newDownloads: found)
         #expect(progress.refreshStatus == expected)
+    }
+
+    @Test(arguments: [
+        (0, 0, "Signing in and asking DriveThruRPG for your library…"),
+        (1, 1, "Loading your DriveThruRPG library: 1 download listed, 1 page read…"),
+        (3, 120, "Loading your DriveThruRPG library: 120 downloads listed, 3 pages read…")
+    ])
+    func listingStatusCountsPagesWhenThereIsNoTotal(pages: Int, fetched: Int, expected: String) {
+        let progress = SyncProgress(source: .driveThruRPG, isRunning: true, fetched: fetched, pagesChecked: pages)
+        #expect(progress.listingStatus == expected)
     }
 
     @Test func fullSyncDropsEntitlementsPaizoNoLongerLists() async {
@@ -103,7 +114,8 @@ import Testing
         store.startFullSync()
         await store.waitUntilIdle()
 
-        #expect(store.sync.failure == "Loading library page 1 failed: Paizo answered with status 502.")
+        #expect(store.sync.failure
+            == "Loading library page 1 failed: Paizo's website is not working right now (status 502). Try again later.")
         #expect(!store.sync.isRunning)
         #expect(store.items.count == 2)
     }
@@ -163,11 +175,11 @@ import Testing
 @Suite struct LibraryStoreAccountTests {
     private let harness = StoreHarness(account: nil)
 
-    @Test func signInStoresTheAccountAndStartsTheFirstSync() async {
+    @Test func signInStoresTheAccountAndStartsTheFirstSync() async throws {
         let store = harness.makeStore()
         await store.start()
 
-        await store.signIn(email: " gamer@example.com ", password: FakePaizo.account.password)
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
         await store.waitUntilIdle()
 
         #expect(store.account == .signedIn(email: "gamer@example.com"))
@@ -178,30 +190,82 @@ import Testing
 
     @Test func rejectedSignInExplainsAndStoresNothing() async {
         let store = harness.makeStore()
-        await store.signIn(email: "gamer@example.com", password: "wrong")
+        let rejected = SignInFailure(message: "Signing in failed: Paizo did not accept the email and password.")
 
-        #expect(store.account == .failed(message: "Signing in failed: Paizo did not accept the email and password."))
+        await #expect(throws: rejected) {
+            try await store.signIn(to: .paizo, with: Credentials(email: "gamer@example.com", password: "wrong"))
+        }
+
+        #expect(store.account == .signedOut)
         #expect(harness.credentials.load() == nil)
     }
 
     @Test func incompleteAccountIsNotSent() async {
         let store = harness.makeStore()
-        await store.signIn(email: "", password: "x")
+        let incomplete = SignInFailure(
+            message: "Enter both the email address and the password of your Paizo Library account."
+        )
 
-        #expect(store.account == .failed(
-            message: "Enter both the email address and the password of your Paizo account."
-        ))
+        await #expect(throws: incomplete) {
+            try await store.signIn(to: .paizo, with: Credentials(email: "", password: "x"))
+        }
+
         #expect(harness.paizo.http.requests.isEmpty)
     }
 
-    @Test func signOutForgetsTheAccountButKeepsTheCatalog() async {
+    @Test func signOutForgetsTheAccountAndItsLibrary() async throws {
         let signedIn = StoreHarness()
         let store = await signedIn.makeSyncedStore()
+        let covers = CoverStore(directory: signedIn.environment.coversDirectory)
+        covers.store(Data("cover".utf8), sku: "PZO1E")
 
-        store.signOut()
+        try await store.signOut()
+        await store.waitUntilIdle()
 
         #expect(store.account == .signedOut)
         #expect(signedIn.credentials.load() == nil)
+        #expect(store.items.isEmpty)
+        #expect(covers.storedFileNames().isEmpty)
+        #expect(!signedIn.environment.settings.hasCompletedFullSync)
+        let reopened = signedIn.makeStore()
+        await reopened.start()
+        #expect(reopened.items.isEmpty)
+    }
+
+    @Test func signOutKeepsTheTags() async throws {
+        let signedIn = StoreHarness()
+        let store = await signedIn.makeSyncedStore()
+        store.addTag("Favorite", to: "PZO1E")
+
+        try await store.signOut()
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
+        await store.waitUntilIdle()
+
+        #expect(store.item(id: "PZO1E")?.tags == ["Favorite"])
+    }
+
+    @Test func signOutKeepsDownloadedFiles() async throws {
+        let signedIn = StoreHarness()
+        let store = await signedIn.makeSyncedStore()
+        let file = store.downloadDirectory.appending(path: "Kept.pdf")
+        try FileManager.default.createDirectory(at: store.downloadDirectory, withIntermediateDirectories: true)
+        try Data("pdf".utf8).write(to: file)
+
+        try await store.signOut()
+
+        #expect(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test func signingInAfterSignOutStartsAFullSync() async throws {
+        let signedIn = StoreHarness()
+        let store = await signedIn.makeSyncedStore()
+        try await store.signOut()
+
+        try await store.signIn(to: .paizo, with: FakePaizo.account)
+        await store.waitUntilIdle()
+
+        #expect(store.account == .signedIn(email: FakePaizo.account.email))
         #expect(store.items.count == 2)
+        #expect(signedIn.environment.settings.hasCompletedFullSync)
     }
 }

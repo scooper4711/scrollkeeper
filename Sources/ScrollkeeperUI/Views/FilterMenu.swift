@@ -10,9 +10,15 @@ struct FilterMenu: View {
     var body: some View {
         @Bindable var store = store
         Menu {
+            if store.showsSourceFilter {
+                Picker("Store", selection: $store.query.source) {
+                    Text("Any Store").tag(LibrarySource?.none)
+                    ForEach(store.setUpSources, id: \.self) { Text($0.label).tag(LibrarySource?.some($0)) }
+                }
+            }
             Picker("Game", selection: $store.query.gameSystem) {
                 Text("Any Game").tag(GameSystem?.none)
-                ForEach(GameSystem.allCases) { Text($0.label).tag(GameSystem?.some($0)) }
+                ForEach(store.allGameSystems) { Text($0.label).tag(GameSystem?.some($0)) }
             }
             Picker("Type", selection: $store.query.productLine) {
                 Text("Any Type").tag(ProductLine?.none)
@@ -39,6 +45,6 @@ struct FilterMenu: View {
                 .symbolEffect(.pulse, options: .repeat(3), value: pulse)
                 .foregroundStyle(store.query.hasFilters ? Color.accentColor : Color.primary)
         }
-        .help("Filter by game, type, format, level or download state")
+        .help("Filter by store, game, type, format, level or download state")
     }
 }

@@ -26,6 +26,10 @@ It is free and open source, and it only accesses files that your own account is 
 
 - Signs in with your Paizo account; credentials are kept in the macOS Keychain
   and the sign-in fields support Password AutoFill from the Passwords app.
+- Also reads your DriveThruRPG library with an application key from your
+  DriveThruRPG account settings. A book bought from both stores is one title
+  with both editions, Paizo's books are sorted as if bought from Paizo, and a
+  book DriveThruRPG takes off sale stays sorted. With both, filter by store.
 - Downloads your full list of titles with a progress bar, and fetches cover
   artwork and summaries from the public storefront at the same time.
 - Groups the different editions of a product (single file, file per chapter,
@@ -47,7 +51,7 @@ It is free and open source, and it only accesses files that your own account is 
 
 ## Requirements
 
-macOS 14 or later, iPadOS 17 or later, or iOS 17 or later on the iPhone.
+macOS 15 or later, iPadOS 18 or later, or iOS 18 or later on the iPhone.
 
 ## Installing a release
 
@@ -64,14 +68,12 @@ time:
    about Scrollkeeper.
 3. Click Open Anyway and confirm.
 
-After that it opens normally. On macOS 14 you can instead right-click the app
-and choose Open; from macOS 15 on, that shortcut no longer works.
+After that it opens normally.
 
 ## Tableside Toolkit
 
-Scrollkeeper is part of the Tableside Toolkit, free Mac apps for running Pathfinder and Starfinder games in person;
-Turnkeeper and Field Guide run on the iPad too. Like any good toolkit, each one grants a +1 item bonus to game
-prep.
+Scrollkeeper is part of the Tableside Toolkit, free apps for the Mac, iPad and iPhone for running Pathfinder and
+Starfinder games in person. Like any good toolkit, each one grants a +1 item bonus to game prep.
 
 - **Scrollkeeper** keeps your Paizo library in order and downloads your purchases.
 - [Pluck](https://github.com/scooper4711/pluck) gets the art, text and stat blocks out of a PDF.
@@ -79,9 +81,11 @@ prep.
   pawn PDFs.
 - [Mapsmith](https://github.com/scooper4711/mapsmith) prints battle maps at true scale on ordinary paper.
 - [Turnkeeper](https://github.com/scooper4711/turnkeeper) builds encounters and runs initiative at the table, with
-  the battle card of whoever's turn it is, on the iPad and the Mac.
+  the battle card of whoever's turn it is.
 - [Field Guide](https://github.com/scooper4711/field-guide) carries the Pathfinder and Starfinder compendium,
-  offline, on the iPad and the Mac.
+  offline.
+- [Chronicle Keeper](https://github.com/scooper4711/chronicle-keeper) keeps a record of your Organized Play
+  characters: their sessions, XP, level, reputation and Fame.
 
 On the Mac, Mapsmith's File › Open from Scrollkeeper… searches the maps you own. Scrollkeeper downloads the one you
 pick, if it is not on disk already, and opens it in Mapsmith. Mapsmith finds your maps in a list Scrollkeeper keeps
@@ -108,7 +112,9 @@ make dmg      # packages the app into a disk image
 Building needs Xcode 16 or later (Swift 6 toolchain). `scripts/sign-app.sh`
 signs the app with the Developer ID when the keychain holds a Developer ID
 Application certificate, and ad hoc otherwise; after an ad-hoc rebuild, macOS
-may ask again for permission to use the saved Keychain item.
+may ask again for permission to use the saved Keychain item. The app runs in
+the App Sandbox; an ad hoc build can't join the Tableside Toolkit's App Group,
+so it keeps its downloads in its own container.
 
 ## Building for iPad
 
@@ -150,8 +156,10 @@ it, and it is a way to look around without signing in.
 open build/Scrollkeeper.app --args -ScrollkeeperDemo
 ```
 
-On the iPad, downloads appear in the Files app under On My iPad. Opening a file
-shows a preview; the share button offers every app that accepts the file. The
+On the iPad, downloads go into a folder the Tableside Toolkit apps share, where
+Field Guide and Turnkeeper find them; the Files app doesn't show that folder.
+Opening a file shows a preview; the share button offers every app that accepts
+the file, and Save to Files puts a copy in the Files app. The
 Files app's tags cannot be set by an app, so tags stay inside the app. The Mac
 and the iPad each keep their own catalog, tags and downloads.
 
@@ -159,11 +167,13 @@ and the iPad each keep their own catalog, tags and downloads.
 
 | What | Where |
 |---|---|
-| Catalog, summaries, tags | `~/Library/Application Support/Scrollkeeper/` (inside the app's container on the iPad) |
-| Cover artwork | `~/Library/Application Support/Scrollkeeper/Covers/` |
-| Map list for Mapsmith | `~/Library/Application Support/Scrollkeeper/Shared/maps.json` (Mac only) |
-| Downloaded files | Mac: `~/Library/Application Support/Scrollkeeper/Files/` (changeable in Settings). iPad: the app's Documents folder, shown in Files |
+| Catalog, summaries, tags, chosen types and games | `Library/Application Support/Scrollkeeper/` in the app's container: on the Mac `~/Library/Containers/io.github.scooper4711.Scrollkeeper/Data/` |
+| Cover artwork | `Covers/` in the shared folder below |
+| Downloaded files | Mac: `~/Library/Group Containers/<team ID>.io.github.scooper4711.tableside/Scrollkeeper/Files/`, shared with the other Tableside Toolkit apps (changeable in Settings). iPad: `Scrollkeeper/Files/` in the App Group `group.io.github.scooper4711.tableside`, shared the same way |
+| Library list for the toolkit apps | `library.json` in the shared folder (`…/Scrollkeeper/`) |
 | Password | macOS Keychain, service `store.paizo.com` |
+| DriveThruRPG application key | Keychain, service `api.drivethrurpg.com` |
+| DriveThruRPG product details | `dtrpgproducts.json` beside the catalog |
 
 ## Documentation
 

@@ -41,12 +41,15 @@ public struct Edition: Sendable, Equatable, Identifiable {
     /// A zip of material that is not for reading in the app, such as a community use package or a
     /// set of images: saved where the user chooses and not kept by the app.
     public var isSavedElsewhere: Bool {
-        entitlement.isArchive && Self.assetPackName.matches(entitlement.displayName)
+        entitlement.isArchive && (Self.assetPackName.matches(entitlement.displayName)
+            || entitlement.categoryPath.contains(where: Self.assetPackCategory.matches))
     }
 
     private static let assetPackName = TextPattern(
         #"Community Use|\bJPE?Gs?\b|\bPNGs?\b|\bLogos?\b|\bIcons?\b|Audiobook"#
     )
+    /// DriveThruRPG's product types for art and publishing material.
+    private static let assetPackCategory = TextPattern(#"^(Stock Art|Publisher Resources)$"#)
 }
 
 /// One product: all entitlements that come from the same SKU.
@@ -56,7 +59,12 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
     public var title: String
     public var editions: [Edition]
     public var metadata: ProductMetadata
+    /// The classification shown: the automatic one with the user's choice applied.
     public var classification: Classification
+    /// What the classifier found, before the user's choice.
+    public var automaticClassification: Classification
+    /// The type and game system the user chose.
+    public var choice: ClassificationChoice
     public var tags: [String]
     public var dateAdded: Date
     /// Lowercased text the search field matches against.
@@ -71,6 +79,8 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
         self.editions = editions
         metadata = .empty
         classification = Classification()
+        automaticClassification = Classification()
+        choice = ClassificationChoice()
         tags = []
         dateAdded = editions.compactMap(\.entitlement.dateGranted).max() ?? .distantPast
         searchText = ""
@@ -93,6 +103,15 @@ public struct LibraryTitle: Sendable, Equatable, Identifiable {
     }
     public var formatsLabel: String { classification.formats.joined(separator: ", ") }
     public var tagsLabel: String { tags.joined(separator: ", ") }
+
+    /// The stores the title's editions come from, in `LibrarySource` order.
+    public var sources: [LibrarySource] {
+        let found = Set(editions.map(\.entitlement.source))
+        return LibrarySource.allCases.filter(found.contains)
+    }
+
+    /// True for a title bought from more than one store; its editions then say which store each comes from.
+    public var isFromSeveralStores: Bool { sources.count > 1 }
 
     /// Fallback artwork from the entitlement itself when the storefront has no cover.
     public var fallbackImageURL: String {

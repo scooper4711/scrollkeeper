@@ -1,17 +1,23 @@
 import Foundation
 
-/// A file that can be requested from Paizo's download API.
+/// A file that can be requested from its store's download API.
 public struct RemoteFile: Sendable, Equatable {
+    /// The store the file is downloaded from.
+    public var source: LibrarySource
     public var displayName: String
     public var fileName: String
     public var filePath: String
     public var customerID: String
+    /// True for a free file at a public address (`BuiltInTitles`), downloaded without a signed link.
+    public var isPublic: Bool
 
-    public init(displayName: String, fileName: String, filePath: String, customerID: String) {
+    public init(displayName: String, fileName: String, filePath: String, customerID: String, isPublic: Bool = false) {
+        source = .paizo
         self.displayName = displayName
         self.fileName = fileName
         self.filePath = filePath
         self.customerID = customerID
+        self.isPublic = isPublic
     }
 
     public init(entitlement: Entitlement) {
@@ -19,8 +25,10 @@ public struct RemoteFile: Sendable, Equatable {
             displayName: entitlement.displayName,
             fileName: entitlement.fileName,
             filePath: entitlement.filePath,
-            customerID: entitlement.customerID
+            customerID: entitlement.customerID,
+            isPublic: BuiltInTitles.contains(entitlement)
         )
+        source = entitlement.source
     }
 
     public var isAvailable: Bool { !fileName.isEmpty && !filePath.isEmpty }

@@ -1,8 +1,15 @@
 import Foundation
 
-/// Asks Paizo about the files of editions, a few at a time.
+/// Asks a store whether one edition's file has changed.
+public protocol FileStatusLookup: Sendable {
+    func fetchFileStatus(packageID: String) async throws -> FileStatus
+}
+
+extension LibraryCatalogClient: FileStatusLookup {}
+
+/// Asks a source about the files of editions, a few at a time.
 struct FileStatusFetcher: Sendable {
-    let client: LibraryCatalogClient
+    let client: any FileStatusLookup
     let concurrentLookups: Int
 
     /// Stops at the first failure and returns what it has learned by then.

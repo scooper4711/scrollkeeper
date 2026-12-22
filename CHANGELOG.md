@@ -5,6 +5,137 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that
+  Paizo's website has changed.
+- The Mac app no longer has Check for Updates… or its check at launch: Scrollkeeper is updated through the App
+  Store, as on the iPad.
+
+## [2.2.0] - 2026-12-19
+
+### Added
+
+- Your DriveThruRPG library: add an application key in Settings, and the titles you bought there join your Paizo
+  library. A book bought from both stores is one title, Paizo's books are sorted as if bought from Paizo, a book
+  taken off sale stays sorted, and with both stores you can filter by store.
+- Choose a title's type and game system in its details when Scrollkeeper sorted it wrong; the menus mark the
+  automatic choice, so you can go back to it. A new type, Game Aids, is there for character sheets, screens and
+  the like.
+- DriveThruRPG titles from other games are sorted by the game DriveThruRPG names, such as Savage Worlds, instead of
+  all under Other, and you can type a game for a title that has none.
+
+### Changed
+
+- On the Mac, when Mapsmith, Pluck or Field Guide asks for a title but isn't installed, the alert offers its page in
+  the App Store.
+- Accounts work as in the other Tableside Toolkit apps: on the Mac in Settings, under Accounts; on iPad and iPhone
+  under Accounts… in the Settings menu. The Paizo account is now the Paizo Library account, Remove Account is
+  now Sign Out…, and a new password is checked before it replaces the one that works.
+- Character sheet packs are sorted under Game Aids instead of their product type, starter sets and quickstarts under
+  Rulebooks, and card packs under Cards.
+
+### Fixed
+
+- The Pathfinder Tales novel "Hell's Pawns", and any Paizo ePub novel, is sorted under Fiction, not Pawns.
+- Trying the demo library no longer leaves a new settings file in `~/Library/Preferences` on your Mac each time.
+- Signing in to another Paizo Library account, or signing out and in as someone else, now lists only that account's
+  titles instead of keeping the first account's.
+
+[2.2.0]: https://github.com/scooper4711/scrollkeeper/releases/tag/v2.2.0
+
+## [2.1.0] - 2026-12-08
+
+### Changed
+- Requires macOS 15, iPadOS 18 or iOS 18
+- Scrollkeeper tells paizo.com that it is Scrollkeeper, with its version and project page, and no longer names a
+  browser as well
+
+### Fixed
+- On the iPad, the details no longer open empty over the library at launch, where they covered Try the Demo
+  Library
+
+[2.1.0]: https://github.com/scooper4711/scrollkeeper/releases/tag/v2.1.0
+
+## [2.0.1] - 2026-11-21
+
+### Fixed
+- Run the iPad UI tests on a fresh simulator
+- Keep a plain bookmark of the download folder when a scoped one can't be made
+- Download the title another app asks for on the iPad
+- Show the About screen from the iPad's menu bar
+- Register the scrollkeeper link in the iPad app
+- Work around a Swift 6.3 compiler crash in the sidebar
+- Keep the iPhone on the sidebar after Back from the library
+
+### Changed
+- Run the real Keychain test only in a desktop session
+- Update tabletop-kit to 1.11.4
+- Time out CI jobs instead of waiting 6 hours
+- Pin the GitHub actions to commit hashes
+- Run the tests on the self-hosted Mac mini
+- Require tabletop-kit 1.5.0
+- Require tabletop-kit 1.4.1
+- Require tabletop-kit 1.4.0
+- Drop the AI disclosure rule from CONTRIBUTING
+- Number every build by the commits on main
+- Number every build by the commits on main
+- Have the iPad app download requested titles
+- Use tabletop-kit 1.3.0
+- Specify About in the iPad's menu bar
+- Specify the scrollkeeper link on the iPad
+
+[2.0.1]: https://github.com/scooper4711/scrollkeeper/releases/tag/v2.0.1
+
+## [2.0.0] - 2026-11-13
+
+### Added
+- Add Field Guide's Starfinder sample to the demo library
+- Show the free web supplements with their parent books' covers
+- Describe the shared download folder on the iPad
+- Put iPad downloads in the Tableside App Group
+- Make the demo maps Flip-Mat size and illustrate the sample
+- Add the privacy policy and link it from Help and About
+- Drop the Downloads entitlement from the App Store build
+- Build Scrollkeeper for the Mac App Store without its updater
+- Offer the demo library on the sign-in screen
+- Serve real PDFs in the demo library
+- Name the download folder in Settings
+- Share the library list and covers with the toolkit apps
+- Run Scrollkeeper in the App Sandbox
+- Let Field Guide ask Scrollkeeper for titles
+- Offer Paizo's free deity supplements in every library
+
+### Fixed
+- Make the iPad UI tests hold up on a slow simulator
+- Download a file saved elsewhere in the temporary folder
+- Open Device Hub after starting the iPad simulator
+- Say what went wrong when Paizo's site changed or is unreachable
+- Scroll to the demo title in the iPad UI tests
+- Forget the library when the account is removed
+- Open Pluck by its capitalized bundle ID
+- Put the packages' resources in the app
+
+### Changed
+- Move the iPad downloads to the App Group in the specs
+- Allow Community Use art and ORC rules text in the demo files
+- Say what deleting the app leaves on a Mac
+- Bump SonarSource/sonarqube-scan-action
+- Redraw the demo pawns
+- Specify the demo library on the sign-in screen
+- Add the demo library's PDFs
+- Specify the demo library's PDFs and sharing
+- Name the download folder in Settings
+- Use tabletop-kit 0.16.0
+- Use TablesideShared for the App Group and library list
+- Specify the sandboxed app and its shared download folder
+- Welcome signed commits without requiring them
+- Add a contributing guide
+- Bump SonarSource/sonarqube-scan-action
+
+[2.0.0]: https://github.com/scooper4711/scrollkeeper/releases/tag/v2.0.0
+
 ## [1.5.0] - 2026-10-20
 
 ### Added

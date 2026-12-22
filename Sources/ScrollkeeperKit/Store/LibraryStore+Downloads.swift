@@ -15,8 +15,9 @@ extension LibraryStore {
         locator.files(in: target)
     }
 
-    /// At most this many downloads run at once, to go easy on Paizo's servers; the rest wait.
-    public static let maximumConcurrentDownloads = 5
+    /// At most this many downloads run at once, to go easy on the stores' servers; the rest wait. Each source may
+    /// allow fewer of its own (`LibraryProvider.maximumConcurrentDownloads`).
+    nonisolated public static let maximumConcurrentDownloads = 5
 
     /// The downloads that are running, waiting or have failed, oldest first.
     public var downloadJobs: [DownloadJob] {
@@ -25,15 +26,16 @@ extension LibraryStore {
         }
     }
 
-    /// Downloads the file unless it is already on its way. When five downloads are running it
-    /// waits for its turn. The zip of a PDF edition is unpacked into its folder and then removed.
+    /// Downloads the file unless it is already on its way. When five downloads are running, or as many of its
+    /// source's as the source allows, it waits for its turn. The zip of a PDF edition is unpacked into its
+    /// folder and then removed.
     public func download(_ target: DownloadTarget) {
         if downloads[target.id]?.isPending == true {
             return
         }
         downloadOrder.removeAll { $0.id == target.id }
         downloadOrder.append(target)
-        if downloadTasks.count < Self.maximumConcurrentDownloads {
+        if canStart(target) {
             start(target)
         } else {
             downloads[target.id] = .waiting
@@ -97,10 +99,18 @@ extension LibraryStore {
     }
 
     private func startNextWaiting() {
-        let next = downloadOrder.first { downloads[$0.id] == .waiting }
-        if let next, downloadTasks.count < Self.maximumConcurrentDownloads {
+        if let next = downloadOrder.first(where: { downloads[$0.id] == .waiting && canStart($0) }) {
             start(next)
         }
+    }
+
+    /// True when neither the overall limit nor that of the target's source has been reached.
+    private func canStart(_ target: DownloadTarget) -> Bool {
+        guard downloadTasks.count < Self.maximumConcurrentDownloads else { return false }
+        let source = target.remote.source
+        let limit = providers[source]?.maximumConcurrentDownloads ?? Self.maximumConcurrentDownloads
+        let running = downloadOrder.filter { downloadTasks[$0.id] != nil && $0.remote.source == source }
+        return running.count < limit
     }
 
     private func forget(_ target: DownloadTarget) {
@@ -141,8 +151,8 @@ extension LibraryStore {
     private func performDownload(_ target: DownloadTarget) async {
         let partial = target.partialURL
         do {
-            let signed = try await catalog.signedDownloadURL(for: target.remote)
-            try await environment.http.download(.get(signed), to: partial) { [weak self] fraction in
+            let source = try await downloadURL(of: target.remote)
+            try await environment.http.download(.get(source), to: partial) { [weak self] fraction in
                 Task { @MainActor in self?.reportProgress(fraction, for: target) }
             }
             try await moveIntoPlace(partial, for: target)
@@ -161,11 +171,27 @@ extension LibraryStore {
         startNextWaiting()
     }
 
+    /// Where the file comes from: a public file's own address, or a link its store makes for the signed-in customer.
+    private func downloadURL(of remote: RemoteFile) async throws -> URL {
+        if remote.isPublic, let url = URL(string: remote.filePath) { return url }
+        guard let provider = providers[remote.source] else {
+            throw SourceUnavailableError(operation: "Downloading \(remote.displayName)", store: remote.source.label)
+        }
+        return try await provider.downloadURL(for: remote)
+    }
+
     private func moveIntoPlace(_ partial: URL, for target: DownloadTarget) async throws {
         if target.isArchive {
             // Unpacking a large archive takes seconds; keep it off the main actor.
             try await Task.detached { try ArchiveExtractor().extract(partial, to: target.localURL) }.value
         } else {
+            // A file saved elsewhere is downloaded in the temporary folder, so its own folder may not exist yet.
+            // Not `try`: the sandbox may refuse this for a folder that is already there, and the move reports
+            // a folder that is really missing.
+            _ = try? FileManager.default.createDirectory(
+                at: target.localURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
             _ = try? FileManager.default.removeItem(at: target.localURL)
             try FileManager.default.moveItem(at: partial, to: target.localURL)
         }
@@ -183,7 +209,8 @@ extension LibraryStore {
 
     private static let smallestProgressStep = 0.01
 
-    private func finishDownload(_ target: DownloadTarget) {
+    /// Tags the new files and shows the title as downloaded.
+    func finishDownload(_ target: DownloadTarget) {
         if let item = item(id: target.itemID), !item.tags.isEmpty {
             for file in locator.files(in: target) {
                 try? tagger.setTags(item.tags, on: file)

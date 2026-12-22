@@ -1,6 +1,8 @@
+import CoreGraphics
 import Foundation
 @testable import ScrollkeeperKit
 import Testing
+import TablesideAccounts
 
 /// Answers every request made through a session configured with this protocol class.
 final class StubURLProtocol: URLProtocol {
@@ -78,11 +80,9 @@ final class StubURLProtocol: URLProtocol {
         #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
     }
 
-    @Test func userAgentNamesTheAppItsVersionAndItsProjectAfterSafari() {
+    @Test func userAgentNamesOnlyTheAppItsVersionAndItsSuite() {
         let agent = URLSessionHTTPClient.userAgent(version: "1.4.2")
-        #expect(agent.hasPrefix("Mozilla/5.0 "))
-        #expect(agent.contains(" Safari/"))
-        #expect(agent.hasSuffix(" Scrollkeeper/1.4.2 (+https://github.com/scooper4711/scrollkeeper)"))
+        #expect(agent == "Scrollkeeper/1.4.2 (Tableside Toolkit; +https://www.tablesidetoolkit.com)")
     }
 }
 
@@ -98,9 +98,11 @@ final class StubURLProtocol: URLProtocol {
     }
 }
 
-@Suite struct KeychainCredentialStoreTests {
+/// The login Keychain is unlocked only in a desktop session; CI runners without one get errSecInteractionNotAllowed.
+@Suite(.enabled(if: CGSessionCopyCurrentDictionary() != nil, "The login Keychain needs a desktop session"))
+struct SourceKeychainStoreTests {
     @Test func savesReplacesAndDeletesTheAccount() throws {
-        let store = KeychainCredentialStore(server: "test-\(UUID().uuidString).paizo-library-manager.invalid")
+        let store = SourceKeychainStore(server: "test-\(UUID().uuidString).paizo-library-manager.invalid")
         defer { try? store.delete() }
         #expect(store.load() == nil)
 
@@ -114,7 +116,8 @@ final class StubURLProtocol: URLProtocol {
     }
 
     @Test func keychainErrorsNameTheOperation() {
-        let error = KeychainError(operation: "Saving the Paizo password to the Keychain", status: errSecDuplicateItem)
+        let operation = "Saving the Paizo password to the Keychain"
+        let error = SourceKeychainError(operation: operation, status: errSecDuplicateItem)
         #expect(error.errorDescription?.hasPrefix("Saving the Paizo password to the Keychain failed: ") == true)
     }
 

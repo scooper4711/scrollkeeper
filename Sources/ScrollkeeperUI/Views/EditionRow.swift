@@ -51,11 +51,16 @@ struct EditionRow: View {
         .padding(.vertical, 4)
     }
 
+    /// The format, and the store whenever the library comes from more than one.
+    private var caption: String {
+        store.showsSourceFilter ? "\(edition.entitlement.source.label) · \(formatDescription)" : formatDescription
+    }
+
     private var heading: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(edition.label)
                 .fontWeight(.medium)
-            Text(formatDescription)
+            Text(caption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -93,7 +98,7 @@ struct EditionRow: View {
     private func savedElsewhereActions(target: DownloadTarget, isSaved: Bool) -> some View {
         #if os(macOS)
         if isSaved {
-            Button(PlatformText.showInFileBrowser) { FileOpener.reveal(target.localURL) }
+            Button("Show in Finder") { FileOpener.reveal(target.localURL) }
                 .controlSize(.small)
         }
         Button("Save As…", action: saveElsewhere)
@@ -126,7 +131,10 @@ struct EditionRow: View {
 
     private func downloadedMenu(target: DownloadTarget) -> some View {
         Menu {
-            Button(PlatformText.showInFileBrowser) { FileOpener.reveal(target.localURL) }
+            #if os(macOS)
+            // On an iPad the downloads are in the App Group, which the Files app doesn't show.
+            Button("Show in Finder") { FileOpener.reveal(target.localURL) }
+            #endif
             Button("Download Again") { store.download(target) }
             Divider()
             Button("Delete Download", role: .destructive) { store.deleteDownload(target) }

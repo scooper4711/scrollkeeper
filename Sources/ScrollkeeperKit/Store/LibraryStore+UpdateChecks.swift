@@ -1,19 +1,22 @@
 import Foundation
 
-/// Finding out whether Paizo has replaced files that are downloaded here. How much is asked,
-/// and how often, is decided by `UpdateCheckPolicy`.
+/// Finding out whether a store has replaced files that are downloaded here: only stores that answer such
+/// lookups (Paizo) are asked. How much is asked, and how often, is decided by `UpdateCheckPolicy`.
 extension LibraryStore {
     /// Checks downloaded editions nobody is waiting for: those most overdue, within the day's
     /// allowance. A library downloaded nearly in full is listed again instead, once a month.
     public func checkForFileUpdates() {
-        guard case .signedIn = account, environment.settings.hasCompletedFullSync else { return }
+        let sources = lookupSources.filter { environment.settings.hasCompletedFullSync(for: $0) }
+        guard !sources.isEmpty else { return }
         let downloaded = items.filter { downloadedItemIDs.contains($0.id) }
         let plan = environment.updateCheckPolicy.backgroundPlan(
-            for: candidates(in: downloaded), log: updateCheckLog, now: environment.now()
+            for: candidates(in: downloaded, from: sources), log: updateCheckLog, now: environment.now()
         )
         switch plan {
         case .listing:
-            startFullSync(concurrentPages: environment.updateCheckPolicy.listingConcurrentPages)
+            for source in sources {
+                startFullSync(of: source, concurrentPages: environment.updateCheckPolicy.listingConcurrentPages)
+            }
         case let .lookups(packageIDs):
             runFileChecks(packageIDs)
         }
@@ -22,8 +25,9 @@ extension LibraryStore {
     /// Checks the downloaded editions of a title the user is looking at, unless they were
     /// checked within the last day.
     public func checkForFileUpdates(of item: LibraryTitle) {
-        guard case .signedIn = account else { return }
-        runFileChecks(candidates(in: [item]).map(\.packageID))
+        let sources = lookupSources
+        guard !sources.isEmpty else { return }
+        runFileChecks(candidates(in: [item], from: sources).map(\.packageID))
     }
 
     /// Notes that the whole library has just been listed, which checks every edition at once.
@@ -38,7 +42,7 @@ extension LibraryStore {
         guard !packageIDs.isEmpty else { return }
         let previous = updateCheckTask
         let policy = environment.updateCheckPolicy
-        let fetcher = FileStatusFetcher(client: catalog, concurrentLookups: policy.concurrentLookups)
+        let fetcher = FileStatusFetcher(client: lookupRouter(), concurrentLookups: policy.concurrentLookups)
         updateCheckTask = Task { [weak self] in
             await previous?.value
             guard let self else { return }
@@ -68,10 +72,28 @@ extension LibraryStore {
         persist { try await $0.save(updateChecks: log) }
     }
 
-    /// The downloaded editions among the editions of `titles`.
-    private func candidates(in titles: [LibraryTitle]) -> [CheckCandidate] {
+    /// The signed-in sources that answer lookups.
+    private var lookupSources: Set<LibrarySource> {
+        Set(LibrarySource.allCases.filter { source in
+            guard case .signedIn = account(for: source) else { return false }
+            return providers[source]?.supportsFileStatusLookups == true
+        })
+    }
+
+    /// Sends each lookup to the source of its edition.
+    private func lookupRouter() -> FileStatusRouter {
+        let sources = Dictionary(
+            snapshot.entitlements.map { ($0.packageID, $0.source) }, uniquingKeysWith: { first, _ in first }
+        )
+        return FileStatusRouter(providers: providers, sources: sources)
+    }
+
+    /// The downloaded editions from `sources` among the editions of `titles`.
+    private func candidates(in titles: [LibraryTitle], from sources: Set<LibrarySource>) -> [CheckCandidate] {
         titles.flatMap { item in
             item.editions
+                // Paizo's library doesn't know the built-in titles, so it can't say whether they changed.
+                .filter { !BuiltInTitles.contains($0.entitlement) && sources.contains($0.entitlement.source) }
                 .filter { locator.isDownloaded(locator.target(for: $0, in: item)) }
                 .map { edition in
                     let entitlement = edition.entitlement
@@ -82,5 +104,20 @@ extension LibraryStore {
                     )
                 }
         }
+    }
+}
+
+/// Answers a lookup by asking the provider of the edition's source.
+struct FileStatusRouter: FileStatusLookup {
+    let providers: [LibrarySource: any LibraryProvider]
+    /// The source of each known edition, by package identifier.
+    let sources: [String: LibrarySource]
+
+    func fetchFileStatus(packageID: String) async throws -> FileStatus {
+        guard let source = sources[packageID], let provider = providers[source] else {
+            let store = sources[packageID]?.label ?? "the store it came from"
+            throw SourceUnavailableError(operation: "Checking \(packageID) for an update", store: store)
+        }
+        return try await provider.fetchFileStatus(packageID: packageID)
     }
 }

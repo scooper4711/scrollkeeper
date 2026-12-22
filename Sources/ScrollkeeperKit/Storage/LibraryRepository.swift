@@ -13,7 +13,8 @@ public actor LibraryRepository {
         CatalogSnapshot(
             entitlements: read("catalog.json") ?? [],
             metadata: read("metadata.json") ?? [:],
-            tags: read("userdata.json") ?? [:]
+            tags: read("userdata.json") ?? [:],
+            choices: read("choices.json") ?? [:]
         )
     }
 
@@ -37,6 +38,23 @@ public actor LibraryRepository {
     public func save(tags: [String: [String]]) throws {
         try write(tags, to: "userdata.json")
     }
+
+    public func save(choices: [String: ClassificationChoice]) throws {
+        try write(choices, to: "choices.json")
+    }
+
+    /// Deletes what was fetched from the account: the catalog, the metadata and the update checks.
+    /// The user's tags and chosen types and game systems stay.
+    public func removeAccountData() throws {
+        for name in Self.accountFileNames {
+            let url = directory.appending(path: name)
+            if FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.removeItem(at: url)
+            }
+        }
+    }
+
+    private static let accountFileNames = ["catalog.json", "metadata.json", "updatechecks.json"]
 
     private func read<Value: Decodable>(_ name: String) -> Value? {
         guard let data = try? Data(contentsOf: directory.appending(path: name)) else { return nil }

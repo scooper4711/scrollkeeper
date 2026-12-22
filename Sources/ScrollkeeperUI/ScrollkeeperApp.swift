@@ -5,11 +5,11 @@ import SwiftUI
 public struct ScrollkeeperApp: App {
     #if os(macOS)
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
-    @State private var updater = AppUpdater.live()
-    private var store: LibraryStore { appDelegate.store }
+    private var session: LibrarySession { appDelegate.session }
     #else
-    @State private var store = LibraryStore(environment: .forLaunch())
+    @State private var session = LibrarySession()
     #endif
+    private var store: LibraryStore { session.store }
 
     public init() {}
 
@@ -21,9 +21,11 @@ public struct ScrollkeeperApp: App {
         // launches the app would otherwise get a window of its own besides the one opened at launch.
         .handlesExternalEvents(matching: [])
         .commands {
-            LibraryCommands(store: store)
+            LibraryCommands(session: session)
             #if os(macOS)
-            AboutCommands(updater: updater)
+            AboutCommands()
+            #else
+            PadAboutCommands()
             #endif
         }
 
@@ -32,24 +34,20 @@ public struct ScrollkeeperApp: App {
             SettingsView()
                 .environment(store)
         }
+        #else
+        AboutWindow()
         #endif
     }
 
     private var libraryWindow: some View {
         LibraryWindow()
             .environment(store)
+            .environment(session)
         #if os(macOS)
             .environment(appDelegate.handoff)
             .frame(minWidth: 900, minHeight: 520)
-            .modifier(UpdatePrompt())
-            .environment(updater)
-            .task {
-                if SettingsStore(suiteName: "").checksForUpdatesAtLaunch {
-                    await updater.checkForUpdateQuietly()
-                }
-            }
         #else
-            .task { await store.start() }
+            .task { await session.start() }
         #endif
     }
 }
@@ -59,11 +57,11 @@ public struct ScrollkeeperApp: App {
 /// request is answered even while no library window is open.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let store = LibraryStore(environment: .forLaunch())
-    lazy var handoff = HandoffCoordinator(store: store)
+    let session = LibrarySession()
+    lazy var handoff = HandoffCoordinator(session: session)
 
     func applicationDidFinishLaunching(_: Notification) {
-        Task { await store.start() }
+        Task { await session.start() }
     }
 
     func application(_: NSApplication, open urls: [URL]) {
@@ -76,23 +74,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 /// The About panel with Paizo's required notice, and Help menu links.
 struct AboutCommands: Commands {
     @Environment(\.openURL) private var openURL
-    let updater: AppUpdater
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About \(AboutInfo.appName)") { AboutInfo.showAboutPanel() }
-            Button("Check for Updates…") {
-                Task { await updater.checkForUpdate() }
-            }
-            .disabled(updater.state.isBusy)
         }
         CommandGroup(replacing: .help) {
             if let policy = AboutInfo.policyURL {
                 Button("Paizo's Community Use Policy") { openURL(policy) }
             }
+            if let privacy = AboutInfo.privacyURL {
+                Button("Scrollkeeper Privacy Policy") { openURL(privacy) }
+            }
+            #if !APP_STORE
             if let donation = AboutInfo.donationURL {
                 Button("Support Development on Ko-fi") { openURL(donation) }
             }
+            #endif
         }
     }
 }
@@ -100,7 +98,8 @@ struct AboutCommands: Commands {
 
 /// The Library menu: refresh and full reload.
 struct LibraryCommands: Commands {
-    let store: LibraryStore
+    let session: LibrarySession
+    private var store: LibraryStore { session.store }
 
     var body: some Commands {
         CommandMenu("Library") {
@@ -113,11 +112,11 @@ struct LibraryCommands: Commands {
             Divider()
             Button("Stop Loading") { store.cancelSync() }
                 .keyboardShortcut(".")
-                .disabled(!store.sync.isRunning)
+                .disabled(!store.isSyncing)
         }
     }
 
     private var canSync: Bool {
-        store.account != .signedOut && !store.sync.isRunning
+        store.hasAnyAccount && !store.isSyncing
     }
 }

@@ -6,18 +6,34 @@ import UniformTypeIdentifiers
 public enum HandoffApp: String, CaseIterable, Sendable {
     case mapsmith
     case pluck
+    case fieldguide
 
     public var name: String {
         switch self {
         case .mapsmith: "Mapsmith"
         case .pluck: "Pluck"
+        case .fieldguide: "Field Guide"
         }
     }
 
     public var bundleIdentifier: String {
         switch self {
         case .mapsmith: "io.github.scooper4711.Mapsmith"
-        case .pluck: "io.github.scooper4711.pluck"
+        case .pluck: "io.github.scooper4711.Pluck"
+        case .fieldguide: "io.github.scooper4711.FieldGuide"
+        }
+    }
+
+    /// The app's page in the Mac App Store, offered when the app isn't installed.
+    public var appStoreURL: URL? {
+        URL(string: "macappstore://apps.apple.com/app/id" + appStoreID)
+    }
+
+    private var appStoreID: String {
+        switch self {
+        case .mapsmith: "6832748149"
+        case .pluck: "6832747894"
+        case .fieldguide: "6832743982"
         }
     }
 
@@ -26,6 +42,7 @@ public enum HandoffApp: String, CaseIterable, Sendable {
         switch self {
         case .mapsmith: "mapsmith"
         case .pluck: "pluck"
+        case .fieldguide: "fieldguide"
         }
     }
 
@@ -34,7 +51,7 @@ public enum HandoffApp: String, CaseIterable, Sendable {
     public func lists(_ item: LibraryTitle) -> Bool {
         switch self {
         case .mapsmith: item.classification.productLine == .maps
-        case .pluck: true
+        case .pluck, .fieldguide: true
         }
     }
 
@@ -42,7 +59,7 @@ public enum HandoffApp: String, CaseIterable, Sendable {
     public var acceptedTypes: [UTType] {
         switch self {
         case .mapsmith: [.pdf, .image]
-        case .pluck: [.pdf]
+        case .pluck, .fieldguide: [.pdf]
         }
     }
 
@@ -118,9 +135,15 @@ public enum HandoffError: Error, Equatable, LocalizedError {
     case downloadFailed(title: String, reason: String)
     case cancelled(title: String)
     case noAcceptedFiles(title: String, app: String)
-    case appNotInstalled(app: String)
+    case appNotInstalled(HandoffApp)
+    case openFailed(app: HandoffApp, reason: String)
     case noCatalog
     case indexNotWritten(app: String, reason: String)
+
+    /// The page in the App Store of a missing app the request needs, to offer beside the failure.
+    public var appStoreURL: URL? {
+        if case let .appNotInstalled(app) = self { app.appStoreURL } else { nil }
+    }
 
     public var errorDescription: String? {
         switch self {
@@ -141,7 +164,9 @@ public enum HandoffError: Error, Equatable, LocalizedError {
         case let .noAcceptedFiles(title, app):
             "Opening \(title) failed: its download holds no file \(app) can open."
         case let .appNotInstalled(app):
-            "Opening the title failed: \(app) is not installed."
+            "Opening the title failed: \(app.name) is not installed."
+        case let .openFailed(app, reason):
+            "Opening the title in \(app.name) failed: \(reason)"
         case .noCatalog:
             "Sending your library failed: Scrollkeeper hasn't loaded it yet. Sign in from Settings."
         case let .indexNotWritten(app, reason):

@@ -30,23 +30,27 @@ struct NoResultsView: View {
 /// Shown while there is no catalog: either no account yet, or the first sync is running.
 struct EmptyLibraryView: View {
     @Environment(LibraryStore.self) private var store
-    /// Opens the settings on the iPad, where they are a sheet of the window.
-    let openSettings: () -> Void
+    @Environment(LibrarySession.self) private var session
+    /// Opens the Accounts sheet on iPad and iPhone; the Mac has the accounts in Settings.
+    let openAccounts: () -> Void
 
     var body: some View {
-        if store.account == .signedOut {
+        if !store.hasAnyAccount {
             ContentUnavailableView {
-                Label("No Paizo Account", systemImage: "person.crop.circle.badge.questionmark")
+                Label("No Account", systemImage: "person.crop.circle.badge.questionmark")
             } description: {
-                Text("Add your Paizo account in Settings to load your library.")
+                Text("Sign in to your Paizo Library account or add your DriveThruRPG application key to load "
+                     + "your library, or try Scrollkeeper with a demo library of sample titles and files, which "
+                     + "the other Tableside Toolkit apps can use too.")
             } actions: {
                 #if os(macOS)
                 SettingsLink { Text("Open Settings…") }
                 #else
-                Button("Open Settings…", action: openSettings)
+                Button("Accounts…", action: openAccounts)
                 #endif
+                Button("Try the Demo Library", action: session.startDemo)
             }
-        } else if store.sync.isRunning {
+        } else if store.isSyncing {
             ContentUnavailableView {
                 Label("Loading Your Library", systemImage: "books.vertical")
             } description: {
@@ -56,10 +60,29 @@ struct EmptyLibraryView: View {
             ContentUnavailableView {
                 Label("No Titles", systemImage: "books.vertical")
             } description: {
-                Text(store.sync.failure.isEmpty ? "Your library is empty." : store.sync.failure)
+                Text(store.visibleSyncs.first?.progress.failure ?? "Your library is empty.")
             } actions: {
                 Button("Load Library") { store.startFullSync() }
             }
+        }
+    }
+}
+
+/// Across the top of the library while the demo library is open: what it is, and the way back to signing in (#44).
+struct DemoBanner: View {
+    @Environment(LibrarySession.self) private var session
+
+    var body: some View {
+        if session.isDemo {
+            HStack {
+                Label("Demo library: sample titles with placeholder files.", systemImage: "sparkles")
+                    .font(.callout)
+                Spacer()
+                Button("Leave Demo", action: session.leaveDemo)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.yellow.opacity(0.2))
         }
     }
 }

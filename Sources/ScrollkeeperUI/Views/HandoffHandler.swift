@@ -17,10 +17,12 @@ final class HandoffCoordinator {
     var requestedSelection: LibraryTitle.ID?
     /// Why the last request failed, for the library window to show.
     var failure: HandoffError?
-    @ObservationIgnored private let store: LibraryStore
+    @ObservationIgnored private let session: LibrarySession
+    /// The library shown now: a request is answered from the demo library while it is open.
+    private var store: LibraryStore { session.store }
 
-    init(store: LibraryStore) {
-        self.store = store
+    init(session: LibrarySession) {
+        self.session = session
     }
 
     func handle(_ url: URL) {
@@ -85,18 +87,18 @@ final class HandoffCoordinator {
     private func open(_ files: [URL], in app: HandoffApp) async throws(HandoffError) {
         let workspace = NSWorkspace.shared
         guard let appURL = workspace.urlForApplication(withBundleIdentifier: app.bundleIdentifier) else {
-            throw .appNotInstalled(app: app.name)
+            throw .appNotInstalled(app)
         }
         do {
             _ = try await workspace.open(files, withApplicationAt: appURL, configuration: .init())
         } catch {
-            throw .appNotInstalled(app: app.name)
+            throw .openFailed(app: app, reason: error.localizedDescription)
         }
     }
 }
 
 /// Shows the library window's part in requests: it selects the title an open request names and shows
-/// why a request failed.
+/// why a request failed, with the App Store page of an app that isn't installed.
 struct HandoffHandler: ViewModifier {
     @Environment(HandoffCoordinator.self) private var handoff
     @Binding var selection: LibraryTitle.ID?
@@ -109,7 +111,15 @@ struct HandoffHandler: ViewModifier {
                 handoff.requestedSelection = nil
             }
             .alert(isPresented: isShowingFailure, error: handoff.failure) {
-                Button("OK") { handoff.failure = nil }
+                if let appStoreURL = handoff.failure?.appStoreURL {
+                    Button("View in App Store") {
+                        handoff.failure = nil
+                        NSWorkspace.shared.open(appStoreURL)
+                    }
+                    Button("Cancel", role: .cancel) { handoff.failure = nil }
+                } else {
+                    Button("OK") { handoff.failure = nil }
+                }
             }
     }
 

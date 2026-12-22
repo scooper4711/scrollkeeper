@@ -3,9 +3,10 @@ name: Release
 # Builds the app and attaches a disk image to the GitHub release for a version tag, creating a draft release if
 # none exists yet. Run by hand, it builds the branch and keeps the disk image as a workflow artifact instead, to
 # try the build without releasing.
+#
+# It no longer runs when a tag is pushed: a v* tag now marks the build Apple accepted, and that build ships
+# through the App Store.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -15,13 +16,20 @@ jobs:
   dmg:
     name: Build and attach the disk image
     runs-on: macos-26
+    # The Developer ID certificate and the notary login are secrets of the developer-id Environment, which only main
+    # and v* tags can use, so no pull request's workflow can read them. A trial build of another branch runs without
+    # the Environment and is signed ad hoc.
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && 'developer-id' || '' }}
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
       # False for a trial build of a branch, run by hand.
       RELEASING: ${{ startsWith(github.ref, 'refs/tags/') }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # scripts/version.sh counts every commit for the build number.
+          fetch-depth: 0
 
       - name: Derive the version from the tag
         if: env.RELEASING == 'true'
@@ -52,7 +60,7 @@ jobs:
 
       - name: Keep the disk image of a trial build
         if: env.RELEASING != 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: disk-image
           path: build/Scrollkeeper-*.dmg

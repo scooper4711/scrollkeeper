@@ -3,10 +3,25 @@ import Foundation
 /// `HTTPClient` backed by a `URLSession` that keeps Paizo's session cookies in memory.
 public final class URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
+    private let cookies: HTTPCookieStorage?
     private let resumeData = ResumeDataStore()
 
     public init(configuration: URLSessionConfiguration = URLSessionHTTPClient.makeConfiguration()) {
         session = URLSession(configuration: configuration)
+        cookies = configuration.httpCookieStorage
+    }
+
+    /// Removes every cookie of `url`'s host and of the domains above it, whatever its path.
+    public func removeCookies(for url: URL) {
+        guard let cookies, let host = url.host()?.lowercased() else { return }
+        for cookie in cookies.cookies ?? [] where Self.domain(cookie.domain, covers: host) {
+            cookies.deleteCookie(cookie)
+        }
+    }
+
+    private static func domain(_ domain: String, covers host: String) -> Bool {
+        let name = domain.lowercased().trimmingPrefix(".")
+        return host == name || host.hasSuffix("." + name)
     }
 
     /// An in-memory configuration: cookies and caches are not written to disk.
@@ -24,7 +39,12 @@ public final class URLSessionHTTPClient: HTTPClient {
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
         let (data, response) = try await session.data(for: request)
-        return HTTPResponse(data: data, statusCode: statusCode(of: response), finalURL: response.url)
+        let fields = (response as? HTTPURLResponse)?.allHeaderFields ?? [:]
+        let headers = Dictionary(
+            fields.compactMap { key, value in (key as? String).map { ($0, "\(value)") } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return HTTPResponse(data: data, statusCode: statusCode(of: response), finalURL: response.url, headers: headers)
     }
 
     public func download(_ request: URLRequest, to destination: URL, progress: @escaping ProgressHandler) async throws {
@@ -68,11 +88,10 @@ public final class URLSessionHTTPClient: HTTPClient {
         (response as? HTTPURLResponse)?.statusCode ?? 0
     }
 
-    /// Safari's user agent, so paizo.com treats the app like a browser, then the app's name, version and project
-    /// page, so Paizo can tell its requests apart, measure them and block them if it ever has to.
+    /// The app's name and version, the suite it belongs to and the suite's website, and nothing else, so each store
+    /// can tell its requests apart, measure them and block them if it ever has to.
     static func userAgent(version: String) -> String {
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 "
-            + "Safari/605.1.15 Scrollkeeper/\(version) (+https://github.com/scooper4711/scrollkeeper)"
+        "Scrollkeeper/\(version) (Tableside Toolkit; +https://www.tablesidetoolkit.com)"
     }
 
     /// The running app's version; "0" where there is no app bundle, as in the unit tests.

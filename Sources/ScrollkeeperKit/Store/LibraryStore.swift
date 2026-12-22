@@ -1,27 +1,7 @@
 import Foundation
+import TablesideShared
+import TablesideAccounts
 import Observation
-
-public struct SyncProgress: Equatable, Sendable {
-    public var isRunning = false
-    public var fetched = 0
-    public var total = 0
-    /// Why the last sync stopped early; empty when it did not.
-    public var failure = ""
-    /// A refresh checks pages until one holds nothing new, so it can't tell how far it has to go.
-    public var isRefresh = false
-    public var pagesChecked = 0
-    public var newDownloads = 0
-
-    public var fraction: Double { total > 0 ? min(1, Double(fetched) / Double(total)) : 0 }
-
-    /// What a running refresh has done so far, for the status bar.
-    public var refreshStatus: String {
-        guard pagesChecked > 0 else { return "Checking Paizo for new titles…" }
-        let pages = pagesChecked == 1 ? "1 page" : "\(pagesChecked) pages"
-        let found = newDownloads == 1 ? "1 new download" : "\(newDownloads) new downloads"
-        return "Checking for new titles: \(pages) checked, \(found) so far…"
-    }
-}
 
 public struct ArtworkProgress: Equatable, Sendable {
     public var done = 0
@@ -29,13 +9,6 @@ public struct ArtworkProgress: Equatable, Sendable {
 
     public var isRunning: Bool { done < total }
     public var fraction: Double { total > 0 ? Double(done) / Double(total) : 0 }
-}
-
-public enum AccountState: Equatable, Sendable {
-    case signedOut
-    case verifying
-    case signedIn(email: String)
-    case failed(message: String)
 }
 
 public enum DownloadState: Equatable, Sendable {
@@ -74,9 +47,11 @@ public final class LibraryStore {
     public internal(set) var items: [LibraryTitle] = []
     public internal(set) var visibleItems: [LibraryTitle] = []
     public internal(set) var facets = LibraryFacets()
-    public internal(set) var sync = SyncProgress()
+    /// Each source's sync, running or last run. Sources that never synced have none.
+    public internal(set) var syncs: [LibrarySource: SyncProgress] = [:]
     public internal(set) var artwork = ArtworkProgress()
-    public internal(set) var account = AccountState.signedOut
+    /// Each source's account. Sources without an entry are signed out.
+    public internal(set) var accounts: [LibrarySource: AccountState] = [:]
     public internal(set) var downloads: [String: DownloadState] = [:]
     /// Every download that is running, waiting or has failed, in the order they were asked for.
     public internal(set) var downloadOrder: [DownloadTarget] = []
@@ -92,6 +67,15 @@ public final class LibraryStore {
     /// True once `start()` has loaded the stored catalog and account.
     public internal(set) var isLoaded = false
 
+    /// The Paizo account.
+    public var account: AccountState { account(for: .paizo) }
+
+    /// The Paizo sync, until the views know about other sources.
+    public internal(set) var sync: SyncProgress {
+        get { syncs[.paizo] ?? SyncProgress() }
+        set { syncs[.paizo] = newValue }
+    }
+
     public var query = LibraryQuery() {
         didSet { refreshVisibleItems() }
     }
@@ -101,8 +85,8 @@ public final class LibraryStore {
     }
 
     let environment: LibraryEnvironment
-    let session: PaizoSession
-    let catalog: LibraryCatalogClient
+    /// The sources the app can sign in to, each with what talks to it.
+    let providers: [LibrarySource: any LibraryProvider]
     let repository: LibraryRepository
     let covers: CoverStore
     let metadataSynchronizer: MetadataSynchronizer
@@ -110,8 +94,9 @@ public final class LibraryStore {
     let grouper = EntitlementGrouper()
 
     var snapshot = CatalogSnapshot()
-    var syncTask: Task<Void, Never>?
+    var syncTasks: [LibrarySource: Task<Void, Never>] = [:]
     var metadataTask: Task<Void, Never>?
+    var builtInCoverTask: Task<Void, Never>?
     var pendingSKUs: [String] = []
     var requestedSKUs: Set<String> = []
     var downloadTasks: [String: Task<Void, Never>] = [:]
@@ -120,22 +105,34 @@ public final class LibraryStore {
     var updateCheckTask: Task<Void, Never>?
     /// The map index entries last written; nil until the first write.
     var writtenMapEntries: [MapIndex.Entry]?
+    /// The library list last written to the toolkit folder; nil until the first write.
+    var writtenLibraryIndex: ScrollkeeperLibrary?
 
-    public init(environment: LibraryEnvironment) {
+    public convenience init(environment: LibraryEnvironment) {
+        self.init(environment: environment, providers: Self.providers(for: environment))
+    }
+
+    /// A store that talks to `providers`. Tests add their own.
+    init(environment: LibraryEnvironment, providers: [LibrarySource: any LibraryProvider]) {
         self.environment = environment
-        session = PaizoSession(http: environment.http, credentials: environment.credentials)
-        catalog = LibraryCatalogClient(http: environment.http, session: session)
+        self.providers = providers
         repository = LibraryRepository(directory: environment.dataDirectory)
-        covers = CoverStore(directory: environment.dataDirectory.appending(path: "Covers", directoryHint: .isDirectory))
+        covers = CoverStore(directory: environment.coversDirectory)
+        let sources = Array(providers.values)
         metadataSynchronizer = MetadataSynchronizer(
-            storefront: StorefrontClient(http: environment.http), http: environment.http, covers: covers
+            storefront: StorefrontClient(http: environment.http), http: environment.http, covers: covers,
+            fallback: { keys in
+                var found: [ProductMetadata] = []
+                for provider in sources { found += await provider.productMetadata(forKeys: keys) }
+                return found
+            }
         )
         let chosenFolder = ChosenDownloadFolder(settings: environment.settings).open()
         locator = FileLocator(root: chosenFolder ?? environment.defaultDownloadDirectory)
     }
 
-    /// Loads the stored catalog and, when an account exists but the library has never been
-    /// fetched to the end, starts a full sync. Otherwise checks downloaded files for updates.
+    /// Loads the stored catalog and, for each account whose library has never been fetched to
+    /// the end, starts a full sync. Otherwise checks downloaded files for updates.
     public func start() async {
         snapshot = await repository.load()
         updateCheckLog = await repository.loadUpdateChecks()
@@ -143,16 +140,56 @@ public final class LibraryStore {
         discardOutdatedMetadata()
         rebuildItems()
         importFinderTags()
-        if let stored = environment.credentials.load(), stored.isComplete {
-            account = .signedIn(email: stored.email)
-        }
+        restoreAccounts()
         isLoaded = true
         enqueueMissingMetadata()
-        if account != .signedOut, !environment.settings.hasCompletedFullSync {
-            startFullSync()
-        } else {
+        downloadMissingBuiltInCovers()
+        let unsynced = setUpSources.filter { !environment.settings.hasCompletedFullSync(for: $0) }
+        unsynced.forEach(startFullSync(of:))
+        if unsynced.isEmpty {
             checkForFileUpdates()
         }
+    }
+
+    /// The sources this version can talk to, each with its provider.
+    nonisolated static func providers(for environment: LibraryEnvironment) -> [LibrarySource: any LibraryProvider] {
+        [
+            .paizo: PaizoProvider(
+                http: environment.http, credentials: environment.credentials(for: .paizo),
+                checkingHTTP: environment.makeCheckingHTTP
+            ),
+            .driveThruRPG: DriveThruProvider(
+                http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
+                directory: environment.dataDirectory
+            ),
+            .myMiniFactory: MyMiniFactoryProvider(directory: environment.dataDirectory)
+        ]
+    }
+
+    public func account(for source: LibrarySource) -> AccountState {
+        accounts[source] ?? .signedOut
+    }
+
+    /// True once any store has an account.
+    public var hasAnyAccount: Bool { !setUpSources.isEmpty }
+
+    /// True when the library can come from more than one store, so it can be filtered by store.
+    public var showsSourceFilter: Bool { setUpSources.count > 1 }
+
+    /// The syncs that are running or ended with a failure, in `LibrarySource` order, for the status bar.
+    public var visibleSyncs: [(source: LibrarySource, progress: SyncProgress)] {
+        LibrarySource.allCases.compactMap { source in
+            guard let progress = syncs[source], progress.isRunning || !progress.failure.isEmpty else { return nil }
+            return (source, progress)
+        }
+    }
+
+    /// True while any store's sync runs.
+    public var isSyncing: Bool { syncs.values.contains(where: \.isRunning) }
+
+    /// The sources with an account, in `LibrarySource` order.
+    public var setUpSources: [LibrarySource] {
+        LibrarySource.allCases.filter { providers[$0] != nil && account(for: $0) != .signedOut }
     }
 
     public func item(id: LibraryTitle.ID?) -> LibraryTitle? {
@@ -165,6 +202,17 @@ public final class LibraryStore {
     }
 
     public var downloadDirectory: URL { locator.root }
+
+    /// True while this is the demo library.
+    public var isDemo: Bool { environment.isDemo }
+
+    /// Ends the demo library: cancels its downloads and removes its data, which lived in a temporary folder. What
+    /// it shared through the App Group stays, for the other apps, until a real library takes the folder over.
+    public func endDemo() {
+        guard isDemo else { return }
+        downloadJobs.map(\.target).forEach(cancelDownload)
+        try? FileManager.default.removeItem(at: environment.dataDirectory)
+    }
 
     /// Moves future downloads to another folder. Files already downloaded stay where they are.
     public func setDownloadDirectory(_ url: URL) {
@@ -189,7 +237,7 @@ public final class LibraryStore {
 
     /// Rebuilds titles from the snapshot after entitlements, metadata or tags changed.
     func rebuildItems() {
-        items = grouper.makeItems(from: snapshot, reusing: items)
+        items = grouper.makeItems(from: snapshot.adding(environment.builtInTitles), reusing: items)
         refreshDownloadedItems()
     }
 
@@ -198,6 +246,7 @@ public final class LibraryStore {
         outdatedItemIDs = locator.outdatedItemIDs(among: items.filter { downloadedItemIDs.contains($0.id) })
         refreshVisibleItems()
         writeMapIndexIfChanged()
+        writeLibraryIndexIfChanged()
     }
 
     func refreshVisibleItems() {

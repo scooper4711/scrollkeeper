@@ -35,7 +35,7 @@ import Testing
         let app = HandoffApp.pluck
         #expect(app.accepts(URL(filePath: "/books/core.pdf")))
         #expect(!app.accepts(URL(filePath: "/books/core.png")))
-        #expect(app.bundleIdentifier == "io.github.scooper4711.pluck")
+        #expect(app.bundleIdentifier == "io.github.scooper4711.Pluck")
         #expect(app.name == "Pluck")
     }
 
@@ -58,12 +58,24 @@ import Testing
     @Test(arguments: [
         HandoffError.unrecognizedLink, .unknownApp("x"), .signedOut, .titleNotFound(sku: "S"),
         .noEdition(title: "T"), .downloadFailed(title: "T", reason: "R"), .cancelled(title: "T"),
-        .noAcceptedFiles(title: "T", app: "A"), .appNotInstalled(app: "A"), .noCatalog,
+        .noAcceptedFiles(title: "T", app: "A"), .appNotInstalled(.pluck), .openFailed(app: .pluck, reason: "R"),
+        .noCatalog,
         .indexNotWritten(app: "A", reason: "R")
     ])
     func everyErrorExplainsWhatFailed(error: HandoffError) {
         let description = error.errorDescription ?? ""
         #expect(description.contains("failed") || description.contains("stopped"))
+    }
+
+    /// #53: a missing app's alert offers its page in the Mac App Store; no other failure offers a page.
+    @Test(arguments: HandoffApp.allCases)
+    func aMissingAppIsOfferedFromTheAppStore(app: HandoffApp) throws {
+        let page = try #require(HandoffError.appNotInstalled(app).appStoreURL)
+        #expect(page.scheme == "macappstore")
+        #expect(page.absoluteString.hasPrefix("macappstore://apps.apple.com/app/id"))
+        #expect(HandoffError.appNotInstalled(app).errorDescription?.contains(app.name) == true)
+        #expect(HandoffError.noCatalog.appStoreURL == nil)
+        #expect(HandoffError.openFailed(app: app, reason: "R").appStoreURL == nil)
     }
 }
 

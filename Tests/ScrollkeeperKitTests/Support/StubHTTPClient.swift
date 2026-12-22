@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// An `HTTPClient` that answers from registered handlers and records what was asked.
 ///
@@ -10,6 +11,10 @@ final class StubHTTPClient: HTTPClient, @unchecked Sendable {
     private let lock = NSLock()
     private var routes: [(fragment: String, handler: Handler)] = []
     private var recorded: [URLRequest] = []
+    private var cookieRemovals: [URL] = []
+
+    /// The URLs whose cookies were removed, in order.
+    var removedCookies: [URL] { lock.withLock { cookieRemovals } }
 
     var requests: [URLRequest] { lock.withLock { recorded } }
 
@@ -59,6 +64,10 @@ final class StubHTTPClient: HTTPClient, @unchecked Sendable {
         progress(0.5)
         try response.data.write(to: destination)
         progress(1)
+    }
+
+    func removeCookies(for url: URL) {
+        lock.withLock { cookieRemovals.append(url) }
     }
 
     private static func line(_ request: URLRequest) -> String {

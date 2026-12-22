@@ -1,0 +1,48 @@
+import Foundation
+
+/// What to tell the user when talking to Paizo fails: one message for each kind of failure, so none of them
+/// ends as an empty library or a spinner that never stops.
+public enum FailureMessage {
+    /// The message for `error`, as Settings and the library show it.
+    public static func text(for error: Error) -> String {
+        if isSiteChange(error) {
+            return siteChanged
+        }
+        if let urlError = error as? URLError {
+            return text(for: urlError)
+        }
+        if case let PaizoError.http(operation, status) = error, status >= 500 {
+            return "\(operation) failed: Paizo's website is not working right now (status \(status)). Try again later."
+        }
+        return error.localizedDescription
+    }
+
+    /// True when Paizo's pages or answers no longer look the way Scrollkeeper reads them.
+    public static func isSiteChange(_ error: Error) -> Bool {
+        switch error {
+        case is PayloadError, PaizoError.unexpectedResponse:
+            true
+        case let PaizoError.http(_, status):
+            status == 404 || status == 410
+        default:
+            false
+        }
+    }
+
+    /// Says to try again first, since one unreadable answer is more often a passing hiccup than a change, and
+    /// where to find a version that follows a change that lasts.
+    public static let siteChanged = "Scrollkeeper couldn't read Paizo's answer. Paizo's website sometimes stumbles "
+        + "for a moment, so try again in a few minutes. If it keeps happening, Paizo's website may have changed: "
+        + "check the App Store for an update of Scrollkeeper."
+
+    private static func text(for error: URLError) -> String {
+        switch error.code {
+        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+            "You are not connected to the internet. Connect and try again."
+        case .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+            "Paizo's website did not answer. Check your connection, or try again later."
+        default:
+            error.localizedDescription
+        }
+    }
+}

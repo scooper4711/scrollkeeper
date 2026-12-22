@@ -27,6 +27,9 @@ extension Edition {
         }
     }
 
+    /// Between equally good editions from two stores, paizo.com's comes first (`LibrarySource` order).
+    var storePreference: Int { LibrarySource.allCases.firstIndex(of: entitlement.source) ?? 0 }
+
     /// False for editions that cannot be fetched with one click: those Paizo has attached no file
     /// to, and asset packs, which ask where to be saved.
     var isQuickDownloadable: Bool { entitlement.hasFile && !isSavedElsewhere }
@@ -37,7 +40,7 @@ extension LibraryStore {
     public func quickActions(for item: LibraryTitle) -> TitleActions {
         let editions = item.editions
             .filter(\.isQuickDownloadable)
-            .sorted { $0.downloadPreference < $1.downloadPreference }
+            .sorted { ($0.downloadPreference, $0.storePreference) < ($1.downloadPreference, $1.storePreference) }
         let targets = editions.map { locator.target(for: $0, in: item) }
         let onDisk = targets.filter(locator.isDownloaded)
         var actions = TitleActions()

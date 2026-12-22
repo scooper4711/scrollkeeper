@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideAccounts
 
 /// A `LibraryStore` wired to a fake Paizo, a temporary directory and in-memory credentials.
 @MainActor
@@ -7,9 +8,20 @@ final class StoreHarness {
     let paizo = FakePaizo()
     let directory = TemporaryDirectory()
     let credentials: MemoryCredentialStore
-    let settingsSuite = "ScrollkeeperKitTests-" + UUID().uuidString
+    /// One store for every environment this harness makes, as the app has one user defaults: a relaunch keeps it.
+    let settings = SettingsStore.inMemory()
     let clock = Clock()
     var updateCheckPolicy = UpdateCheckPolicy.standard
+    /// The free titles added to the library; none unless a test asks for them.
+    var builtInTitles: [BuiltInTitle] = []
+    /// True to run the store as a build in the App Group would, with a toolkit folder.
+    var usesToolkitFolder = false
+    /// Sources besides Paizo, for tests of more than one store.
+    var otherProviders: [LibrarySource: any LibraryProvider] = [:]
+    /// The accounts of those sources, set up before the store is made.
+    var otherCredentials: [LibrarySource: MemoryCredentialStore] = [:]
+
+    var toolkitFolder: URL { directory.url.appending(path: "toolkit", directoryHint: .isDirectory) }
 
     static let records: [[String: Any]] = [
         Fixtures.record(id: "ap-single", name: "Pathfinder Adventure PDF - Single File", sku: "PZO1E"),
@@ -28,24 +40,27 @@ final class StoreHarness {
         ])
     }
 
-    deinit {
-        UserDefaults().removePersistentDomain(forName: settingsSuite)
-    }
-
     var environment: LibraryEnvironment {
         var environment = LibraryEnvironment(
             http: paizo.http,
             credentials: credentials,
             dataDirectory: directory.url.appending(path: "data"),
-            settings: SettingsStore(suiteName: settingsSuite)
+            settings: settings
         )
         environment.updateCheckPolicy = updateCheckPolicy
+        environment.builtInTitles = builtInTitles
         environment.now = { [clock] in clock.now }
+        for (source, store) in otherCredentials {
+            environment.credentialStores[source] = store
+        }
+        if usesToolkitFolder { environment.useToolkitFolder(toolkitFolder) }
         return environment
     }
 
     func makeStore() -> LibraryStore {
-        LibraryStore(environment: environment)
+        let environment = environment
+        let providers = LibraryStore.providers(for: environment).merging(otherProviders) { _, other in other }
+        return LibraryStore(environment: environment, providers: providers)
     }
 
     /// A store that has loaded and finished its first sync.

@@ -1,29 +1,57 @@
 import Foundation
 
-/// Stands in for Paizo's store and library in demo mode: an invented library, instant sign-in
-/// and unhurried downloads, without touching the network. The app's UI tests run against it,
-/// and it lets the app be shown without a real account.
+/// Stands in for Paizo's store and library in demo mode: an invented library, instant sign-in and unhurried
+/// downloads of real demo PDFs (`DemoFiles`). The app's UI tests run against it, and it lets the app be shown, and
+/// the toolkit's apps tried together, without a real account. Only the free titles every library has, and their
+/// covers, download from outside, from Paizo's public addresses, as in a real library.
 public struct DemoHTTPClient: HTTPClient {
     /// How long each download takes, so that progress, waiting and canceling can be seen.
     private let downloadDuration: TimeInterval
+    /// Where requests to addresses outside the demo go: the free titles' files on `downloads.paizo.com`, and their
+    /// covers.
+    private let outside: HTTPClient
+    /// The hosts of the free titles' covers, which come from outside like their files (library-manager 13.6).
+    private static let outsideHosts = Set(BuiltInTitles.all.compactMap { URL(string: $0.metadata.coverURL)?.host })
 
-    public init(downloadDuration: TimeInterval = 8) {
+    public init(downloadDuration: TimeInterval = 8, outside: HTTPClient = URLSessionHTTPClient()) {
         self.downloadDuration = downloadDuration
+        self.outside = outside
     }
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
+        if let host = request.url?.host, Self.outsideHosts.contains(host) {
+            return try await outside.send(request)
+        }
+        return answer(request)
+    }
+
+    /// What the demo's invented store and library say to a request.
+    private func answer(_ request: URLRequest) -> HTTPResponse {
+        if request.url?.host == "api.drivethrurpg.com" {
+            return DemoDriveThru.response(to: request)
+        }
+        return answerAsPaizo(request)
+    }
+
+    private func answerAsPaizo(_ request: URLRequest) -> HTTPResponse {
         let path = request.url?.path ?? ""
         switch (request.url?.host ?? "", path) {
+        case (DemoFiles.coversHost, _):
+            let sku = request.url?.deletingPathExtension().lastPathComponent ?? ""
+            return HTTPResponse(data: DemoFiles.cover(sku: sku) ?? Data(),
+                                statusCode: DemoFiles.cover(sku: sku) == nil ? 404 : 200, finalURL: request.url)
         case (_, "/login.php"):
-            return reply("", finalPath: request.httpMethod == "POST" ? "/account.php" : path, to: request)
+            return reply("", finalPath: Self.signInLanding(for: request), to: request)
         case (_, "/customer/current.jwt"):
             return reply(Self.makeToken(), to: request)
         case (_, "/customer-library"):
             return reply(Self.libraryPage(number: Self.queryValue("page", in: request) ?? "1"), to: request)
         case (_, "/api/library/download"):
-            return reply(#"{"data":"demo-ticket"}"#, to: request)
-        case (_, "/api/library/download/demo-ticket"):
-            return reply(#"{"data":"https://files.demo.invalid/download"}"#, to: request)
+            // The ticket is the file's name, the `key` Scrollkeeper asks for.
+            return reply(Self.json(["data": Self.requestedKey(in: request)]), to: request)
+        case (_, let ticket) where ticket.hasPrefix("/api/library/download/"):
+            return reply(Self.json(["data": DemoFiles.address(of: request.url?.lastPathComponent ?? "")]),
+                         to: request)
         case (_, let lookup) where lookup.hasPrefix("/api/library/entitlement/customer/"):
             return reply(Self.record(packageID: request.url?.lastPathComponent ?? ""), to: request)
         case (_, "/graphql"):
@@ -36,6 +64,9 @@ public struct DemoHTTPClient: HTTPClient {
     }
 
     public func download(_ request: URLRequest, to destination: URL, progress: @escaping ProgressHandler) async throws {
+        guard request.url?.host == DemoFiles.filesHost else {
+            return try await outside.download(request, to: destination, progress: progress)
+        }
         let steps = 40
         for step in 1...steps {
             try await Task.sleep(for: .seconds(downloadDuration / Double(steps)))
@@ -44,7 +75,17 @@ public struct DemoHTTPClient: HTTPClient {
         try FileManager.default.createDirectory(
             at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
         )
-        try Data(Self.samplePDF.utf8).write(to: destination)
+        if let file = request.url.flatMap({ DemoFiles.bundled($0.lastPathComponent) }) {
+            try FileManager.default.copyItem(at: file, to: destination)
+        } else {
+            try DemoFiles.placeholderPDF.write(to: destination)
+        }
+    }
+
+    /// The `key` field of a download ticket request: the file's name.
+    private static func requestedKey(in request: URLRequest) -> String {
+        let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
+        return body?["key"] as? String ?? ""
     }
 
     private func reply(_ text: String, finalPath: String = "", to request: URLRequest) -> HTTPResponse {
@@ -57,8 +98,18 @@ public struct DemoHTTPClient: HTTPClient {
         return HTTPResponse(data: Data(text.utf8), finalURL: url)
     }
 
+    /// The password the demo refuses, so that a refused sign-in can be shown and tested; it accepts any other.
+    public static let refusedPassword = "wrong"
+
+    /// Where Paizo's sign-in lands: the account page when it accepts, the sign-in page again when it refuses.
+    private static func signInLanding(for request: URLRequest) -> String {
+        guard request.httpMethod == "POST" else { return request.url?.path ?? "" }
+        let body = String(bytes: request.httpBody ?? Data(), encoding: .utf8) ?? ""
+        return body.hasSuffix("login_pass=\(refusedPassword)") ? "/login.php" : "/account.php"
+    }
+
     /// A token in the shape of Paizo's, valid for fifteen minutes from now.
-    private static func makeToken() -> String {
+    static func makeToken() -> String {
         let claims = #"{"exp":\#(Int(Date().timeIntervalSince1970) + 900)}"#
         let payload = Data(claims.utf8).base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
@@ -84,6 +135,9 @@ public struct DemoHTTPClient: HTTPClient {
     private static func products(for request: URLRequest) -> String {
         let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
         let variables = body?["variables"] as? [String: String] ?? [:]
+        if let term = variables["term"] {
+            return json(DemoDriveThru.search(term: term))
+        }
         var site: [String: Any] = [:]
         for (name, sku) in variables {
             site["p" + name.dropFirst()] = DemoCatalog.product(sku: sku) ?? NSNull()
@@ -96,23 +150,8 @@ public struct DemoHTTPClient: HTTPClient {
         return String(bytes: data, encoding: .utf8) ?? ""
     }
 
-    private static func queryValue(_ name: String, in request: URLRequest) -> String? {
+    static func queryValue(_ name: String, in request: URLRequest) -> String? {
         let components = request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
         return components?.queryItems?.first(where: { $0.name == name })?.value
     }
-
-    /// A one-page PDF, so that a demo download can be opened.
-    private static let samplePDF = """
-    %PDF-1.4
-    1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-    2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-    3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R
-    /Resources << /Font << /F1 5 0 R >> >> >> endobj
-    4 0 obj << /Length 58 >> stream
-    BT /F1 18 Tf 40 100 Td (Scrollkeeper demo file) Tj ET
-    endstream endobj
-    5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-    trailer << /Root 1 0 R >>
-    %%EOF
-    """
 }

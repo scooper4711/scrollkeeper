@@ -1,27 +1,71 @@
 import Foundation
 
-public enum GameSystem: String, Codable, Sendable, CaseIterable, Identifiable {
-    case pathfinder1
-    case pathfinder2
-    case starfinder1
-    case starfinder2
-    case cardGame
-    case other
+/// The game a title is for: one the classifier knows, or one named by DriveThruRPG or the user.
+public struct GameSystem: Hashable, Sendable, Identifiable, Codable {
+    /// A known game's fixed key ("pathfinder2"), or for another game its name folded, so names that differ only in
+    /// case or spacing are one game.
+    public let id: String
+    public let label: String
 
-    public var id: String { rawValue }
-
-    public var label: String {
-        switch self {
-        case .pathfinder1: "Pathfinder 1E"
-        case .pathfinder2: "Pathfinder 2E"
-        case .starfinder1: "Starfinder 1E"
-        case .starfinder2: "Starfinder 2E"
-        case .cardGame: "Adventure Card Game"
-        case .other: "Other"
-        }
+    private init(id: String, label: String) {
+        self.id = id
+        self.label = label
     }
 
+    public static let pathfinder1 = GameSystem(id: "pathfinder1", label: "Pathfinder 1E")
+    public static let pathfinder2 = GameSystem(id: "pathfinder2", label: "Pathfinder 2E")
+    public static let starfinder1 = GameSystem(id: "starfinder1", label: "Starfinder 1E")
+    public static let starfinder2 = GameSystem(id: "starfinder2", label: "Starfinder 2E")
+    public static let cardGame = GameSystem(id: "cardGame", label: "Adventure Card Game")
+    public static let other = GameSystem(id: "other", label: "Other")
+
+    /// The games the classifier knows, in the order they are listed.
+    public static let known: [GameSystem] = [.pathfinder1, .pathfinder2, .starfinder1, .starfinder2, .cardGame, .other]
+
+    /// The game called `name`: a known one when it is that game's key or label, in any case; otherwise a game of
+    /// that name, with its spaces tidied. An empty name is Other.
+    public static func named(_ name: String) -> GameSystem {
+        let label = name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let folded = fold(label)
+        if folded.isEmpty {
+            return .other
+        }
+        return known.first { fold($0.id) == folded || fold($0.label) == folded }
+            ?? GameSystem(id: "game:" + folded, label: label)
+    }
+
+    /// True for a game the classifier knows.
+    public var isKnown: Bool { Self.known.contains(self) }
+
     public var isSecondEdition: Bool { self == .pathfinder2 || self == .starfinder2 }
+
+    /// Games in the order they are listed: the known ones, then the others by name, Other last.
+    public static func sorted(_ games: some Sequence<GameSystem>) -> [GameSystem] {
+        let unique = Set(games)
+        let others = unique.filter { !$0.isKnown }
+            .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
+        return known.filter { $0 != .other && unique.contains($0) } + others
+            + (unique.contains(.other) ? [.other] : [])
+    }
+
+    public static func == (lhs: GameSystem, rhs: GameSystem) -> Bool { lhs.id == rhs.id }
+
+    public func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    /// Stored as a known game's key or another game's name, which `named` reads back.
+    public init(from decoder: any Decoder) throws {
+        self = Self.named(try decoder.singleValueContainer().decode(String.self))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(isKnown ? id : label)
+    }
+
+    private static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
 }
 
 public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
@@ -38,6 +82,9 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
     case maps
     case pawns
     case cards
+    /// Character sheets, GM screens, trackers and the like. The classifier gives it only to character sheets, by
+    /// name: stores have no type for the rest that it could go by.
+    case gameAids
     case fiction
     case communityUse
     case other
@@ -59,6 +106,7 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
         case .maps: "Maps"
         case .pawns: "Pawns"
         case .cards: "Cards"
+        case .gameAids: "Game Aids"
         case .fiction: "Fiction"
         case .communityUse: "Community Use"
         case .other: "Other"
@@ -80,6 +128,7 @@ public enum ProductLine: String, Codable, Sendable, CaseIterable, Identifiable {
         case .maps: "map"
         case .pawns: "figure.stand"
         case .cards: "rectangle.on.rectangle"
+        case .gameAids: "doc.on.clipboard"
         case .fiction: "book.pages"
         case .communityUse: "person.2.wave.2"
         case .other: "square.grid.2x2"
@@ -115,5 +164,26 @@ public struct Classification: Sendable, Equatable {
         return levelRange.lowerBound == levelRange.upperBound
             ? "\(levelRange.lowerBound)"
             : "\(levelRange.lowerBound)–\(levelRange.upperBound)"
+    }
+}
+
+/// The type and game system the user chose for a title, each nil while the automatic one stands.
+public struct ClassificationChoice: Codable, Sendable, Equatable {
+    public var gameSystem: GameSystem?
+    public var productLine: ProductLine?
+
+    public init(gameSystem: GameSystem? = nil, productLine: ProductLine? = nil) {
+        self.gameSystem = gameSystem
+        self.productLine = productLine
+    }
+
+    public var isEmpty: Bool { gameSystem == nil && productLine == nil }
+
+    /// The automatic classification with the chosen values in its place.
+    func applied(to automatic: Classification) -> Classification {
+        var classification = automatic
+        classification.gameSystem = gameSystem ?? automatic.gameSystem
+        classification.productLine = productLine ?? automatic.productLine
+        return classification
     }
 }

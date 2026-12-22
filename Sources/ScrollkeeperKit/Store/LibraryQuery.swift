@@ -7,6 +7,8 @@ public enum LibraryScope: Hashable, Sendable {
     case productLine(ProductLine)
     case gameSystem(GameSystem)
     case tag(String)
+    /// The titles with an edition from this store.
+    case source(LibrarySource)
 }
 
 /// Which titles have files on disk, and which of those Paizo has updated since.
@@ -61,15 +63,19 @@ public struct LibraryQuery: Equatable, Sendable {
     /// Keep titles written for this character level.
     public var level: Int?
     public var download = DownloadFilter.any
+    /// Keep titles with an edition from this store; a title bought from two stores matches both.
+    public var source: LibrarySource?
 
     public init() {}
 
     /// True when a filter besides the sidebar scope and search text is set.
     public var hasFilters: Bool {
         gameSystem != nil || productLine != nil || !format.isEmpty || level != nil || download != .any
+            || source != nil
     }
 
     public mutating func clearFilters() {
+        source = nil
         gameSystem = nil
         productLine = nil
         format = ""
@@ -93,6 +99,15 @@ public struct LibraryQuery: Equatable, Sendable {
         case let .productLine(line): item.classification.productLine == line
         case let .gameSystem(system): item.classification.gameSystem == system
         case let .tag(tag): item.tags.contains(tag)
+        case let .source(source): item.sources.contains(source)
+        }
+    }
+
+    /// Forgets the store filter and a store scope, as when only one store is left.
+    public mutating func clearSource() {
+        source = nil
+        if case .source = scope {
+            scope = .all
         }
     }
 
@@ -103,6 +118,7 @@ public struct LibraryQuery: Equatable, Sendable {
             && (format.isEmpty || classification.formats.contains(format))
             && (level.map { classification.levelRange?.contains($0) == true } ?? true)
             && download.matches(item, in: downloads)
+            && (source.map(item.sources.contains) ?? true)
     }
 }
 
@@ -114,6 +130,8 @@ public struct LibraryFacets: Equatable, Sendable {
     public var gameSystems: [GameSystem: Int] = [:]
     public var tags: [String: Int] = [:]
     public var formats: [String] = []
+    /// Titles with an edition from each store.
+    public var sources: [LibrarySource: Int] = [:]
 
     public init() {}
 
@@ -125,10 +143,14 @@ public struct LibraryFacets: Equatable, Sendable {
             productLines[item.classification.productLine, default: 0] += 1
             gameSystems[item.classification.gameSystem, default: 0] += 1
             item.tags.forEach { tags[$0, default: 0] += 1 }
+            item.sources.forEach { sources[$0, default: 0] += 1 }
             formatSet.formUnion(item.classification.formats)
         }
         formats = formatSet.sorted()
     }
+
+    /// The games of the library's titles, in the order they are listed.
+    public var sortedGameSystems: [GameSystem] { GameSystem.sorted(gameSystems.keys) }
 
     public var sortedTags: [String] {
         tags.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
@@ -141,6 +163,7 @@ public struct LibraryFacets: Equatable, Sendable {
         case let .productLine(line): productLines[line] ?? 0
         case let .gameSystem(system): gameSystems[system] ?? 0
         case let .tag(tag): tags[tag] ?? 0
+        case let .source(source): sources[source] ?? 0
         }
     }
 }

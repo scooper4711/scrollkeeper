@@ -4,11 +4,16 @@ public struct HTTPResponse: Sendable {
     public let data: Data
     public let statusCode: Int
     public let finalURL: URL?
+    /// The response's header fields, names lowercased.
+    public let headers: [String: String]
 
-    public init(data: Data, statusCode: Int = 200, finalURL: URL? = nil) {
+    public init(data: Data, statusCode: Int = 200, finalURL: URL? = nil, headers: [String: String] = [:]) {
         self.data = data
         self.statusCode = statusCode
         self.finalURL = finalURL
+        self.headers = Dictionary(
+            headers.map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { first, _ in first }
+        )
     }
 
     public var text: String { String(bytes: data, encoding: .utf8) ?? "" }
@@ -29,6 +34,13 @@ public protocol HTTPClient: Sendable {
     func send(_ request: URLRequest) async throws -> HTTPResponse
     /// Downloads the response body to `destination`, replacing any file there.
     func download(_ request: URLRequest, to destination: URL, progress: @escaping ProgressHandler) async throws
+    /// Forgets the cookies of `url`'s host and of the domains above it.
+    func removeCookies(for url: URL)
+}
+
+extension HTTPClient {
+    /// For a client that keeps no cookies.
+    public func removeCookies(for url: URL) {}
 }
 
 extension URLRequest {

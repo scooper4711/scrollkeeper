@@ -1,59 +1,75 @@
 import Foundation
 
 extension LibraryStore {
-    /// Fetches every entitlement. Entitlements Paizo no longer lists are dropped when it completes.
+    /// Fetches every entitlement of every account. Entitlements a store no longer lists are dropped when its
+    /// sync completes.
     public func startFullSync() {
-        startFullSync(concurrentPages: CatalogSynchronizer.concurrentPages)
+        setUpSources.forEach(startFullSync(of:))
     }
 
-    /// A full sync that asks for `concurrentPages` pages at a time.
-    func startFullSync(concurrentPages: Int) {
-        runSync { store in
+    /// Fetches every entitlement of one source.
+    func startFullSync(of source: LibrarySource) {
+        startFullSync(of: source, concurrentPages: CatalogSynchronizer.concurrentPages)
+    }
+
+    /// A full sync of the source that asks for `concurrentPages` pages at a time.
+    func startFullSync(of source: LibrarySource, concurrentPages: Int) {
+        guard let provider = providers[source] else { return }
+        runSync(of: source) { store in
             let seen = SeenIdentifiers()
-            let synchronizer = CatalogSynchronizer(client: store.catalog, pagesAtOnce: concurrentPages)
-            try await synchronizer.fetchAll { page in
+            try await provider.fetchAll(pagesAtOnce: concurrentPages) { page in
                 await seen.insert(page.entitlements.map(\.packageID))
-                await store.merge(page)
+                await store.merge(page, from: source)
             }
-            await store.completeFullSync(seen: seen.all)
+            await store.completeFullSync(of: source, seen: seen.all)
         }
     }
 
-    /// Fetches only entitlements newer than the ones already known.
+    /// Fetches, for every account, only entitlements newer than the ones already known.
     public func startRefresh() {
-        let known = Set(snapshot.entitlements.map(\.packageID))
-        runSync(SyncProgress(isRunning: true, total: sync.total, isRefresh: true)) { store in
-            try await CatalogSynchronizer(client: store.catalog).fetchNew(knownIDs: known) { page in
-                await store.merge(page)
+        for source in setUpSources {
+            guard let provider = providers[source] else { continue }
+            let known = Set(snapshot.entitlements.filter { $0.source == source }.map(\.packageID))
+            let progress = SyncProgress(isRunning: true, total: syncs[source]?.total ?? 0, isRefresh: true)
+            runSync(of: source, from: progress) { store in
+                try await provider.fetchNew(knownIDs: known) { page in
+                    await store.merge(page, from: source)
+                }
             }
         }
     }
 
-    /// Stops the running sync. What was fetched so far is kept.
+    /// Stops the running syncs. What was fetched so far is kept.
     public func cancelSync() {
-        syncTask?.cancel()
+        syncTasks.values.forEach { $0.cancel() }
     }
 
-    /// Waits for the running sync, update check and artwork fetch, if any. Used by tests.
+    /// Waits for the running syncs, update check and artwork fetch, if any. Used by tests.
     public func waitUntilIdle() async {
         // A finished sync can start an update check, and that in turn a sync.
-        var awaited: Task<Void, Never>?
+        var awaited: [Task<Void, Never>]
         repeat {
-            awaited = syncTask
-            await awaited?.value
+            awaited = Array(syncTasks.values)
+            for task in awaited { await task.value }
             await updateCheckTask?.value
-        } while awaited != syncTask
+        } while Set(awaited) != Set(syncTasks.values)
         await metadataTask?.value
+        await builtInCoverTask?.value
         await persistTask?.value
     }
 
-    /// Runs `work` as the one sync, starting from `progress` (a full sync's when not given).
+    /// Runs `work` as the source's one sync, starting from `progress` (a full sync's when not given).
     private func runSync(
-        _ progress: SyncProgress? = nil, _ work: @escaping @Sendable (LibraryStore) async throws -> Void
+        of source: LibrarySource,
+        from progress: SyncProgress? = nil,
+        _ work: @escaping @Sendable (LibraryStore) async throws -> Void
     ) {
-        guard !sync.isRunning else { return }
-        sync = progress ?? SyncProgress(isRunning: true, fetched: 0, total: sync.total)
-        syncTask = Task { [weak self] in
+        let previous = syncs[source] ?? SyncProgress()
+        guard !previous.isRunning else { return }
+        var started = progress ?? SyncProgress(isRunning: true, fetched: 0, total: previous.total)
+        started.source = source
+        syncs[source] = started
+        syncTasks[source] = Task { [weak self] in
             guard let self else { return }
             var failure = ""
             var isComplete = false
@@ -63,9 +79,9 @@ extension LibraryStore {
             } catch is CancellationError {
                 failure = ""
             } catch {
-                failure = error.localizedDescription
+                failure = FailureMessage.text(for: error)
             }
-            finishSync(failure: failure)
+            finishSync(of: source, failure: failure)
             // Only after a sync that ran to its end, so that canceling one does not start another.
             if isComplete {
                 checkForFileUpdates()
@@ -73,21 +89,23 @@ extension LibraryStore {
         }
     }
 
-    private func finishSync(failure: String) {
-        sync.isRunning = false
-        sync.failure = failure
+    private func finishSync(of source: LibrarySource, failure: String) {
+        syncs[source, default: SyncProgress()].isRunning = false
+        syncs[source, default: SyncProgress()].failure = failure
         let entitlements = snapshot.entitlements
         persist { try await $0.save(entitlements: entitlements) }
     }
 
-    /// Adds a fetched page: known entitlements are updated in place, new ones are added.
-    private func merge(_ page: SyncPage) {
+    /// Adds a page fetched from `source`: known entitlements are updated in place, new ones are added. Each one is
+    /// stamped with `source` and matched only among that source's, so that no store can replace another's.
+    private func merge(_ page: SyncPage, from source: LibrarySource) {
         var positions: [String: Int] = [:]
-        for (index, entitlement) in snapshot.entitlements.enumerated() {
+        for (index, entitlement) in snapshot.entitlements.enumerated() where entitlement.source == source {
             positions[entitlement.packageID] = index
         }
         var added: [Entitlement] = []
-        for entitlement in page.entitlements {
+        for var entitlement in page.entitlements {
+            entitlement.source = source
             if let index = positions[entitlement.packageID] {
                 snapshot.entitlements[index] = entitlement
             } else {
@@ -95,21 +113,26 @@ extension LibraryStore {
             }
         }
         snapshot.entitlements.append(contentsOf: added)
-        if sync.isRefresh {
-            sync.pagesChecked = max(sync.pagesChecked, page.pageNumber)
-            sync.newDownloads += added.count
+        var progress = syncs[source] ?? SyncProgress()
+        // Pages in order give their number; a store without a total shows the pages read instead.
+        progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
+        if progress.isRefresh {
+            progress.newDownloads += added.count
         }
-        sync.fetched = page.fetchedCount
-        sync.total = page.totalCount
+        progress.fetched = page.fetchedCount
+        progress.total = page.totalCount
+        syncs[source] = progress
         rebuildItems()
         enqueueMissingMetadata()
     }
 
-    /// Called when every page has been fetched: drops what Paizo no longer lists.
-    private func completeFullSync(seen: Set<String>) {
-        environment.settings.hasCompletedFullSync = true
-        snapshot.entitlements.removeAll { !seen.contains($0.packageID) }
-        recordListing(seen: seen)
+    /// Called when every page of the source has been fetched: drops what it no longer lists.
+    private func completeFullSync(of source: LibrarySource, seen: Set<String>) {
+        environment.settings.markFullSyncCompleted(for: source)
+        snapshot.entitlements.removeAll { $0.source == source && !seen.contains($0.packageID) }
+        if providers[source]?.supportsFileStatusLookups == true {
+            recordListing(seen: seen)
+        }
         rebuildItems()
     }
 
@@ -127,7 +150,24 @@ extension LibraryStore {
         }
     }
 
+    /// Downloads the covers of the built-in titles that have none stored: each shows the cover of the book it
+    /// supplements (`BuiltInTitles`), which the storefront doesn't give it. A failed download leaves the placeholder
+    /// until the next launch.
+    func downloadMissingBuiltInCovers() {
+        let missing = environment.builtInTitles.map(\.metadata).filter { metadata in
+            !metadata.coverURL.isEmpty && !covers.hasCover(sku: metadata.sku)
+        }
+        guard !missing.isEmpty, builtInCoverTask == nil else { return }
+        let synchronizer = metadataSynchronizer
+        builtInCoverTask = Task { [weak self] in
+            for metadata in missing { await synchronizer.downloadCover(for: metadata) }
+            self?.builtInCoverTask = nil
+            self?.rebuildItems()
+        }
+    }
+
     private func needsMetadata(_ sku: String) -> Bool {
+        guard !BuiltInTitles.contains(sku: sku) else { return false }
         guard let known = snapshot.metadata[sku] else { return true }
         return !known.coverURL.isEmpty && !covers.hasCover(sku: sku)
     }
@@ -137,9 +177,13 @@ extension LibraryStore {
         while !pendingSKUs.isEmpty, !Task.isCancelled {
             let batch = Array(pendingSKUs.prefix(StorefrontClient.batchSize))
             pendingSKUs.removeFirst(batch.count)
-            for metadata in await metadataSynchronizer.fetch(metadataRequests(for: batch)) {
+            let found = await metadataSynchronizer.fetch(metadataRequests(for: batch))
+            for metadata in found {
                 snapshot.metadata[metadata.sku] = metadata
             }
+            // Not described yet: asked for again by the next page or sync.
+            let answered = Set(found.map(\.sku))
+            requestedSKUs.subtract(batch.filter { LibrarySource.isStoreOnlyKey($0) && !answered.contains($0) })
             artwork.done += batch.count
             rebuildItems()
             batchesSinceSave += 1

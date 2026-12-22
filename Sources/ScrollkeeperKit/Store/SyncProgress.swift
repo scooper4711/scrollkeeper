@@ -1,0 +1,34 @@
+import Foundation
+
+/// One store's sync, running or last run, as the status bar shows it.
+public struct SyncProgress: Equatable, Sendable {
+    /// The store being synced.
+    public var source = LibrarySource.paizo
+    public var isRunning = false
+    public var fetched = 0
+    public var total = 0
+    /// Why the last sync stopped early; empty when it did not.
+    public var failure = ""
+    /// A refresh checks pages until one holds nothing new, so it can't tell how far it has to go.
+    public var isRefresh = false
+    public var pagesChecked = 0
+    public var newDownloads = 0
+
+    public var fraction: Double { total > 0 ? min(1, Double(fetched) / Double(total)) : 0 }
+
+    /// What a running refresh has done so far, for the status bar.
+    public var refreshStatus: String {
+        guard pagesChecked > 0 else { return "Checking \(source.label) for new titles…" }
+        let found = newDownloads == 1 ? "1 new download" : "\(newDownloads) new downloads"
+        return "Checking \(source.label) for new titles: \(pagesText) checked, \(found) so far…"
+    }
+
+    /// What a running full sync has done so far, when the store gives no total to show it against.
+    public var listingStatus: String {
+        guard pagesChecked > 0 else { return "Signing in and asking \(source.label) for your library…" }
+        let listed = fetched == 1 ? "1 download" : "\(fetched) downloads"
+        return "Loading your \(source.label) library: \(listed) listed, \(pagesText) read…"
+    }
+
+    private var pagesText: String { pagesChecked == 1 ? "1 page" : "\(pagesChecked) pages" }
+}

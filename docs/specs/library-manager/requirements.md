@@ -25,15 +25,41 @@ once, online or off.
 
 ## 1. Credentials
 
-1.1 The app has a Settings window where the user enters their Paizo account
-    email and password.
+1.1 The accounts use the Tableside Toolkit's shared account settings
+    (tabletop-kit `TablesideAccounts`): on the Mac an Accounts tab in Settings
+    (⌘,), on iPad and iPhone an Accounts sheet opened from "Accounts…" in the
+    Settings menu. The Paizo store is the "Paizo Library Account", apart from
+    paizo.com's Organized Play sign-in. Each account shows whether it is signed
+    in, with Sign In…, Update Password… (Update Application Key…) and Sign Out…. The app
+    never asks for a sign-in at launch.
 1.2 The password is stored in the macOS Keychain, never in a plain file or in
     user defaults.
 1.3 The email and password fields are marked as username and password fields so
     that Password AutoFill from the Passwords app can fill them.
-1.4 Settings offers a "Sign In" action that verifies the credentials against
-    Paizo and reports success or the reason for failure.
-1.5 The user can remove the stored credentials.
+1.4 Sign In… opens the shared sign-in form, which checks the credentials with
+    Paizo before they are kept and stays open with the reason when Paizo
+    refuses them. A new password is checked in a session of its own, so a
+    session already signed in can't pass a wrong one, and a refused or canceled
+    change leaves the account signed in as it was.
+1.5 The user can sign out. Signing out, after a confirmation, removes the
+    stored credentials and also removes the account's library from the device (the
+    library list, covers, descriptions and update checks), so that the next
+    sign-in, with any account, starts a full sync. The user's tags, chosen types
+    and game systems (7.7) and downloaded files are kept, and the confirmation says so.
+    Signing out also ends the Paizo session: its token and cookies are dropped.
+1.5a Signing in to a Paizo Library account with another email than the kept
+    one, without signing out first, replaces the old account as signing out
+    and in would: the old account's titles go and a full sync lists the new
+    one's. A new password for the same email (Update Password…) keeps the
+    library. A new DriveThruRPG application key keeps it too: a key does not
+    say whose account it is.
+
+1.6 Each way signing in or loading the library can fail has its own
+    message, and none leaves a spinner running: a wrong password, no internet
+    connection, Paizo's website not answering or being down, and Paizo's
+    website having changed so that a page or answer can't be read. The last
+    says to try again in a few minutes first, and only then that the website
+    may have changed and to look for a newer version in the App Store.
 
 ## 2. Catalog sync
 
@@ -110,6 +136,9 @@ once, online or off.
     titles, in one step.
 5.4 A downloaded file is kept on disk. Its location is a folder inside the
     user's Library directory by default and can be changed in Settings.
+    Settings names the folder rather than showing its path: the default
+    reads "Scrollkeeper", on this Mac, as the other Tableside Toolkit apps
+    show it; the path is in the help tag.
 5.4a A download folder the user chose is remembered so the app can still reach
      it when it runs in the App Sandbox, and is found again after the user
      moves or renames it. A folder on a disk that isn't connected stays
@@ -168,13 +197,21 @@ once, online or off.
 
 7.1 Each title is classified automatically by game system: Pathfinder First
     Edition, Pathfinder Second Edition, Starfinder First Edition, Starfinder
-    Second Edition, Adventure Card Game, or other.
+    Second Edition, Adventure Card Game, or other. A DriveThruRPG title with a
+    Pathfinder or Starfinder rule system that names an edition is that game.
+    Otherwise it takes its first rule system of another game, such as Savage
+    Worlds, even when its name says Pathfinder. The order in which
+    DriveThruRPG lists the rule systems doesn't change the result.
 7.2 Each title is classified by product type: adventure path, adventure,
     society scenario, quest, bounty, one-shot, Paizo Printables, rulebook,
-    setting, player companion, maps, pawns, cards, fiction, community use, or
-    other. Paizo Printables, a separate catalog of adventure packs, are
+    setting, player companion, maps, pawns, cards, game aids, fiction,
+    community use, or other. Game aids (character sheets, screens, trackers)
+    are given automatically only to character sheets, by name, since the
+    stores give no type the classifier could go by; the user can choose it
+    for the rest (7.7). Paizo Printables, a separate catalog of adventure packs, are
     recognized by their store category or name even though they are
-    adventures.
+    adventures. Paizo's ePub novels are fiction, whatever words their names
+    hold.
 7.3 Adventure path volumes record the campaign name, the volume number and the
     part within the campaign.
 7.4 Society scenarios record their season (or year) and scenario number.
@@ -185,6 +222,17 @@ once, online or off.
     storefront's starting level when it gives one, otherwise from the title or
     summary.
 7.6 The file formats of a title (PDF, ZIP, ePub) are recorded.
+7.7 In a title's details the user can choose its product type and game system
+    in place of the automatic ones. The menus mark the automatic value, and
+    choosing it again goes back to it. The choices are kept on the device,
+    survive a resync and removing the account, and win over the classifier
+    everywhere: sidebar, filters, columns, search and what other apps are
+    told.
+7.8 Besides the games listed, the user can type a game's name. Names that
+    differ only in case or spacing are one game, and a typed name that
+    matches a game in the library takes that game's spelling. The sidebar,
+    the filter menu and the game menu list the known games first, then the
+    library's other games by name, and Other last.
 
 ## 8. Tags
 
@@ -202,19 +250,25 @@ once, online or off.
 9.2 No account data, tokens or credentials are written to logs or committed to
     the repository.
 9.3 The app does not change anything on the Paizo account.
-9.4 Every request names the app, its version and its project page in the user
-    agent, after Safari's, so Paizo can tell the app's traffic apart, measure
-    it and block it if it ever has to.
+9.4 Every request's user agent names the app, its version, its suite and the
+    suite's website (`Scrollkeeper/<version> (Tableside Toolkit;
+    +https://www.tablesidetoolkit.com)`) and no browser, so Paizo and
+    DriveThruRPG can tell the app's traffic apart, measure it and block it if
+    they ever have to.
 
 ## 10. iPad
 
-10.1 The app also runs on iPad (iPadOS 17 or later) with the same catalog
+10.1 The app also runs on iPad (iPadOS 18 or later) with the same catalog
      sync, artwork, grouping, classification, search, filters, three views,
      detail pane and tags as on the Mac.
 10.2 The account is kept in the iPad's Keychain and the sign-in fields support
      Password AutoFill.
-10.3 Downloaded files are kept in the app's Documents folder, so they also
-     appear in the Files app under "On My iPad".
+10.3 Downloaded files, covers and the library list are kept in the Tableside
+     Toolkit's App Group, as on the Mac (app handoff 5 and 6), so Field Guide
+     and Turnkeeper on the same iPad read them without a trip through the
+     Files app. The Files app does not show the App Group; Share (10.4) puts
+     a copy there. The first launch in the group moves the downloads that
+     earlier versions kept in the app's Documents folder (scrollkeeper#52).
 10.4 "Open" shows a downloaded file in a preview inside the app. "Share" hands
      it to the share sheet, which lists every app that accepts the file; this
      takes the place of "Open With" on the Mac.
@@ -226,7 +280,7 @@ once, online or off.
 10.7 Settings are reached from a button in the toolbar.
 10.8 The Mac and the iPad each sync with Paizo on their own; catalog, tags and
      downloads are not shared between devices.
-10.9 The iPad app runs on the iPhone too (iOS 17 or later), one screen at a
+10.9 The iPad app runs on the iPhone too (iOS 18 or later), one screen at a
      time: the scopes, then the library. The bar holds the title, the
      filters, the downloads and a menu with the view (covers or list), Check
      for New Titles and Settings. The columns view needs more width than a
@@ -238,8 +292,9 @@ once, online or off.
 
 11.1 The app is free. No feature depends on a payment.
 11.2 The notice that Paizo's Community Use Policy prescribes is shown, in the
-     policy's own wording, in the README, in the Mac app's About panel, and in
-     the settings of both apps.
+     policy's own wording, in the README, in the Mac app's About panel, in the
+     settings of both apps, and in the window About Scrollkeeper opens from the
+     iPad's menu bar, which otherwise opens an empty window.
 11.3 The Mac app and the README link to a page for optional donations. The
      iPad app does not, because Apple restricts links to outside payment pages.
 11.4 Cover images and product descriptions are shown unmodified. The app icon
@@ -255,30 +310,52 @@ once, online or off.
 
 ## 12. App updates
 
-12.1 The Mac app has a "Check for Updates…" command that asks GitHub for the
-     latest published release and compares its version with the running one.
-12.2 When the running version is the newest, the app says so.
-12.3 When a newer version exists, the app says which and offers to download
-     it. Nothing is downloaded unless the user agrees.
-12.4 On agreement the release's disk image is downloaded to the user's
-     Downloads folder, with progress, and the app then offers to open it. The
-     app does not install the update itself.
-12.5 The app also checks when it opens, unless the user has turned that off in
-     Settings. That check is silent unless a newer version exists: being up to
-     date, or GitHub being unreachable, shows nothing.
-12.6 The iPad app has no update check; it is updated by installing it again.
+12.1 Scrollkeeper is updated through the App Store, on the Mac as on the iPad. It has no update check of its own
+     (the Mac app's "Check for Updates…" and its launch-time check were removed after 2.2.0).
 
 ## 13. Demo mode
 
 13.1 Launched with the argument `-ScrollkeeperDemo`, the app runs against an
      invented library served from inside the app. It is signed in from the
      start, contacts neither Paizo nor the Keychain, and keeps its data in a
-     temporary folder that is empty at every launch.
+     temporary folder that is empty at every launch. Its settings stay in
+     memory, so it leaves no settings file of its own.
 13.2 The demo library covers the product types and both second-edition games,
-     with made-up titles and no artwork.
+     with made-up titles, and each title has a cover drawn for it.
 13.3 Demo downloads take several seconds, so that progress, waiting and
      canceling can be seen and tested.
 13.4 The iPad UI tests run against demo mode.
+13.5 Each demo download is a real PDF of its kind, so the other Tableside
+     Toolkit apps can be tried with it (App Review included): placeholder
+     lorem ipsum under real creature names, with drawn art and art from
+     Paizo's Community Use Package (tabletop-kit's demo library):
+     - maps on a one-inch grid, for Mapsmith;
+     - adventures, scenarios and rulebooks with pictures and stat blocks,
+       for Pluck;
+     - monster pawns, Iconic hero pawns, tokens and Battle Cards, for Pawn
+       Shop, Turnkeeper and Field Guide;
+     - Field Guide's sample sourcebooks, Pathfinder's (Field Guide Sample
+       Monster Core) and Starfinder's (Field Guide Sample Alien Core):
+       placeholder lore for deities, creatures, ancestries and classes, with
+       the creatures' real stat blocks (ORC) and Paizo blog art.
+     Every file from tabletop-kit ends with a page saying it is from the demo
+     library and what it holds (only the prose files say their text is lorem
+     ipsum), and Paizo's Community Use notice.
+13.6 The demo library also has the free titles every library gets (15), and
+     downloads them and their covers (15.5) as a real library does: the only
+     requests the demo sends outside the app.
+13.7 On the Mac, the demo shares its downloads, covers and library list
+     through the Tableside Toolkit's App Group, as a real library does (app
+     handoff 5 and 6), but only when no real library is there, as on a
+     reviewer's new Mac. It marks what it shares as the demo's, and the next
+     launch with a real account removes it before using the folder. A real
+     library is never touched.
+13.8 Without an account, the library window offers to try the demo library,
+     on the Mac, the iPad and the iPhone, so App Review and anyone curious can
+     use the app without signing in. While it is open a banner says so, with
+     Leave Demo, which returns to signing in and leaves none of the demo's
+     own data behind (what it shared through the App Group stays for the
+     other apps, as 13.7 says). The launch argument (13.1) still opens it.
 
 ## 14. Checking for updated files
 
@@ -308,3 +385,89 @@ Paizo than one who has downloaded a little.
 14.9 Settings shows when update dates were last checked.
 14.10 The numbers in this section live in one place in the code
       (`UpdateCheckPolicy`), so they can be tuned together.
+
+## 15. Free titles
+
+Some free Paizo downloads are useful to every library but aren't in Paizo's
+library listing. Field Guide reads two of them for deities' lore.
+
+15.1 Every synced library lists the Divine Mysteries Web Supplement (every
+     deity's stat lines) and the Gods & Magic Web Supplement (divine
+     intercessions) as titles of their own, with their own summaries.
+15.2 They download from their public address, with no sign-in and no request
+     to Paizo's library.
+15.3 They are never stored with what Paizo lists, so a full sync (2) never
+     drops them, and they're never looked up in the store or checked for
+     updates (14).
+15.4 A library that hasn't been read yet still lists nothing.
+15.5 Each shows the cover of the book it supplements, unaltered: Lost Omens
+     Divine Mysteries for the Divine Mysteries Web Supplement, Lost Omens Gods
+     & Magic for the Gods & Magic Web Supplement. A cover is downloaded once;
+     one that fails to download leaves the placeholder until the next
+     launch.
+
+## 16. The Mac App Store build
+16.1 `CHANNEL=appstore scripts/build-app.sh` builds the Mac App Store package from the same sources as the disk image,
+     compiled with `-DAPP_STORE`, using tabletop-kit's `package-appstore.sh`.
+16.2 That build has no Ko-fi link: not in the Help menu nor in About (guideline 3.1.1). The build script fails if the
+     binary still names `ko-fi.com`.
+16.3 Both channels carry a privacy manifest (`PrivacyInfo.xcprivacy`) that declares no tracking and no collected
+     data, and the two required-reason APIs the app uses: user defaults (`CA92.1`) and file timestamps (`C617.1`).
+16.4 Both declare `ITSAppUsesNonExemptEncryption` as false, a copyright line, and the real version; the build number
+     (`BUILD_NUMBER`) is separate from the version: it is the number of commits on main
+     (scripts/version.sh), the same on the Mac and the iPad, so it increases with every merge and every upload.
+     The version is the one in the `VERSION` file, which names the release being worked toward.
+16.5 The entitlements are the sandbox, network client, chosen download folder, its bookmark and the App Group, each
+     with a use to name in review. No build asks for the Downloads folder.
+16.6 `PRIVACY.md` is the privacy policy, linked from the Help menu on the Mac and from About on both platforms.
+
+## 17. DriveThruRPG
+
+17.1 The accounts (1.1) have a DriveThruRPG account beside the Paizo Library one: the user pastes an application
+     key made in their DriveThruRPG account settings, linked from the sign-in form. The key is checked with
+     DriveThruRPG before it is kept, without replacing the key in use, stored in the Keychain (server
+     `api.drivethrurpg.com`) and sent only to `api.drivethrurpg.com`. An empty key is refused without a request.
+     Sign Out deletes the key and the DriveThruRPG titles; covers and summaries go too only when no other account
+     is left.
+17.2 Either account alone loads a library; with both, the two are synced side by side and shown as one. A title
+     bought from both stores is one title with the editions of each, named as Paizo names it.
+17.3 A DriveThruRPG product is tied to Paizo's SKU when DriveThruRPG gives one. A Paizo-published product
+     without one is looked up by name in Paizo's store and tied to a SKU whose name matches. Anything else is a
+     title of its own (`dtrpg-<product id>`), classified from DriveThruRPG's rule system and product type filters.
+17.4 A book the user owns stays classified when DriveThruRPG takes it off sale: details learned while it was on
+     sale are kept on the device (`dtrpgproducts.json`), and a product refused from the start is described from
+     the library listing (cover, short description, filters). A refusal is kept only once some lookup has
+     succeeded since launch, so a blocked client doesn't freeze every book as listing-only.
+17.5 A failed lookup is asked again at the next sync; when DriveThruRPG answers busy, lookups pause for ten
+     minutes.
+17.6 With more than one store set up, the sidebar has a Store section and the filter menu a Store picker; a title
+     from both stores matches either. Every edition then says which store it comes from. The filter is
+     cleared when only one store is left.
+17.7 Quick download prefers paizo.com's edition between equally good ones. A DriveThruRPG copy never renames a
+     Paizo file: its file name always ends in " (DriveThruRPG)", so it doesn't change when Paizo lists a namesake.
+17.8 The status bar shows each running sync with its store's name; a DriveThruRPG full sync, which has no total,
+     counts the downloads listed and the pages read.
+17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy
+     of a demo Paizo rulebook, found by name in the demo's Paizo store.
+
+## 18. MyMiniFactory
+
+18.1 MyMiniFactory's API can't list or download purchases, and its website lets only a browser in (Cloudflare
+     answers any other client with a challenge). So Scrollkeeper never asks MyMiniFactory for anything by itself:
+     the user browses their MyMiniFactory library in a browser inside Scrollkeeper, which they see, and clicks its
+     own Download buttons. Scrollkeeper files what that browser downloaded.
+18.2 Only PDFs are kept: of a zip, the PDFs it holds (not a Mac's `__MACOSX` copies), unpacked into the edition's
+     folder; a PDF as it is. A download with no PDF (miniatures) is removed and the user told so. An entry of a
+     zip whose path would leave the edition's folder is skipped.
+18.3 Each download is one MyMiniFactory edition, kept on the device (`myminifactory.json`); these are the
+     MyMiniFactory part of the library, and stay at the next launch. A download of the same archive replaces the
+     earlier one. The list is the only copy, so one that is there but can't be read (written by a newer version)
+     is a failure the sync reports: no title is dropped and the file is never written over.
+18.4 A download whose file name starts with a Paizo SKU (`PZO14502-E …`, `PZO12001 …`) joins Paizo's title of
+     that PDF (`PZO14502E`, `PZO12001E`); an older SKU with a part number (`PZO9500-6E`) doesn't. Anything else is a title of its own, named after the file without its
+     extension, SKU or trailing "PDF".
+18.5 A MyMiniFactory edition is never downloaded by Scrollkeeper itself: asking for one that isn't on the device
+     says to download it in the MyMiniFactory browser.
+18.6 The first kept download adds MyMiniFactory as a store, as Add MyMiniFactory in Settings does; no secret is
+     stored for it. Removing it forgets its editions and the records, and keeps the files.
+18.7 The filter menu's Store picker offers only the stores that are set up.

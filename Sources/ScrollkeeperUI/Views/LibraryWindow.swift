@@ -1,5 +1,6 @@
 import ScrollkeeperKit
 import SwiftUI
+import TablesideAccounts
 
 enum ViewMode: String, CaseIterable, Identifiable {
     case covers
@@ -33,10 +34,16 @@ struct LibraryWindow: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
     @AppStorage("viewMode") private var viewMode = ViewMode.covers
-    @AppStorage("showInspector") private var showInspector = LibraryWindow.showsInspectorAtFirst
+    #if os(macOS)
+    /// The Mac's details column sits beside the library, so it stays open between launches.
+    @AppStorage("showInspector") private var showInspector = true
+    #else
+    /// The iPad's details open when a title is chosen. Not kept between launches: no title is chosen then, so the
+    /// pane would open empty and, in portrait, cover the library and the sign-in screen (#89).
+    @State private var showInspector = false
+    #endif
     @State private var selection: LibraryTitle.ID?
-    /// An iPhone's details sheet, open while a title is chosen. Not kept between launches like `showInspector`,
-    /// which would open an empty sheet at launch.
+    /// An iPhone's details sheet, open while a title is chosen. Not kept between launches either.
     @State private var showsPhoneDetails = false
 
     /// - Parameter selecting: the title to show in the details at first; used for previews.
@@ -46,16 +53,19 @@ struct LibraryWindow: View {
     /// Raised each time a search or filter change leaves nothing to show while filters are set.
     @State private var filterPulse = 0
     @State private var showSettings = false
+    /// The Accounts sheet on iPad and iPhone; the Mac has them in Settings.
+    @State private var showsAccounts = false
 
     var body: some View {
         @Bindable var store = store
         NavigationSplitView {
-            SidebarView()
+            SidebarView(showsOneColumn: showsOneColumn)
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220)
         } detail: {
             catalog
                 .modifier(SpacePreview(selection: selection))
                 .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
+                .safeAreaInset(edge: .top, spacing: 0) { DemoBanner() }
                 .navigationTitle(title)
             #if os(macOS)
                 .navigationSubtitle(subtitle)
@@ -80,9 +90,15 @@ struct LibraryWindow: View {
             }
             .environment(store)
         }
+        .sheet(isPresented: $showsAccounts) {
+            AccountsSheet { StoreAccountSections() }
+                .environment(store)
+        }
         #endif
         #if os(macOS)
         .modifier(HandoffHandler(selection: $selection))
+        #else
+        .modifier(PadHandoffHandler(selection: $selection))
         #endif
         #if !os(macOS)
         // On the iPad the details cover part of the library, so they open when a title is chosen.
@@ -114,10 +130,8 @@ struct LibraryWindow: View {
 
     // On the iPad the middle of the bar holds the title, so the view picker sits with the buttons.
     #if os(macOS)
-    private static let showsInspectorAtFirst = true
     private static let viewPickerPlacement = ToolbarItemPlacement.principal
     #else
-    private static let showsInspectorAtFirst = false
     private static let viewPickerPlacement = ToolbarItemPlacement.topBarLeading
     private static let viewPickerWidth: CGFloat = 168
     #endif
@@ -129,7 +143,7 @@ struct LibraryWindow: View {
 
     @ViewBuilder private var catalog: some View {
         if store.items.isEmpty {
-            EmptyLibraryView { showSettings = true }
+            EmptyLibraryView { showsAccounts = true }
         } else if store.visibleItems.isEmpty {
             NoResultsView()
         } else {
@@ -217,13 +231,15 @@ struct LibraryWindow: View {
         } label: {
             Label("Check for New Titles", systemImage: "arrow.clockwise")
         }
-        .disabled(store.account == .signedOut || store.sync.isRunning)
-        .help("Check Paizo for titles added since the last sync")
+        .disabled(!store.hasAnyAccount || store.isSyncing)
+        .help("Check your stores for titles added since the last sync")
     }
 
+    /// The iPad and iPhone stand-in for the Mac's Settings window: the accounts, and the other settings.
     private var settingsButton: some View {
-        Button {
-            showSettings = true
+        Menu {
+            Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
+            Button { showSettings = true } label: { Label("Settings…", systemImage: "gearshape") }
         } label: {
             Label("Settings", systemImage: "gearshape")
         }
@@ -236,6 +252,7 @@ struct LibraryWindow: View {
         case let .productLine(line): line.label
         case let .gameSystem(system): system.label
         case let .tag(tag): tag
+        case let .source(source): "From \(source.label)"
         }
     }
 

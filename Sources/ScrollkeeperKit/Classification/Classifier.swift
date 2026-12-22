@@ -23,7 +23,9 @@ public struct Classifier: Sendable {
         let title = TitleNormalizer.plainPunctuation(input.title)
         var result = Classification(
             gameSystem: GameSystemRules.gameSystem(title: title, sku: input.sku, brand: input.metadata.brand),
-            productLine: ProductLineRules.productLine(title: title, categoryPath: input.metadata.categoryPath)
+            productLine: ProductLineRules.productLine(
+                title: title, sku: input.sku, categoryPath: input.metadata.categoryPath
+            )
         )
         result.formats = input.formats
         result.levelRange = LevelRangeParser.parseField(input.metadata.startingLevel)
@@ -97,11 +99,15 @@ public struct Classifier: Sendable {
 
 /// Ordered rules that decide the product type from the title, falling back to the store category.
 enum ProductLineRules {
-    static func productLine(title: String, categoryPath: [String]) -> ProductLine {
+    static func productLine(title: String, sku: String, categoryPath: [String]) -> ProductLine {
         let categories = categoryPath.joined(separator: " / ")
         // Paizo Printables' adventure packs are adventures by name, but a catalog of their own.
         if printables.matches(categories) || printables.matches(title) {
             return .printables
+        }
+        // Paizo's ePub novels (PZOTEB…) are fiction whatever words their names hold: "Hell's Pawns" isn't pawns.
+        if sku.hasPrefix(fictionEbookSKUPrefix) {
+            return .fiction
         }
         if let rule = titleRules.first(where: { $0.pattern.matches(title) }) {
             return rule.line
@@ -121,12 +127,15 @@ enum ProductLineRules {
 
     // Order matters: a numbered adventure path volume wins over words in its campaign name,
     // and accessories named after a campaign (pawns, maps) win over the campaign's line.
+    private static let fictionEbookSKUPrefix = "PZOTEB"
     private static let printables = TextPattern(#"\bPrintables\b"#)
 
     private static let titleRules = [
         Rule(.communityUse, #"Community Use"#),
+        // DriveThruRPG files some character sheets under "Maps & Miniatures".
+        Rule(.gameAids, #"\bCharacter Sheets?\b"#),
         Rule(.adventurePath, #"Adventure Path #\d+"#),
-        Rule(.cards, #"Adventure Card|\bCards\b|\bDeck\b"#),
+        Rule(.cards, #"Adventure Card|\bCards\b|\bCard Packs?\b|\bDeck\b"#),
         Rule(.pawns, #"\bPawns?\b"#),
         Rule(.maps, #"Flip-Mat|Flip-Tiles|Map Pack|Poster Map|Map Folio|Interactive Maps|\bMaps?\b"#),
         Rule(
@@ -137,17 +146,28 @@ enum ProductLineRules {
         Rule(.bounty, #"\bBounty\b"#),
         Rule(.oneShot, #"One-Shot"#),
         Rule(.adventurePath, #"Adventure Path"#),
-        Rule(.adventure, #"\bModule\b|\bAdventure\b|Beginner Box Bash"#),
+        // HarnWorld's books are its setting; DriveThruRPG gives the Master Module no type, and its "Module" isn't an
+        // adventure.
+        Rule(.setting, #"\bH[aâ]rnWorld\b"#),
+        // "Savage Worlds Adventure Edition" is a rulebook: the edition's name, not an adventure.
+        Rule(.adventure, #"\bModule\b|\bAdventure\b(?! Edition)|Beginner Box Bash"#),
         Rule(.fiction, #"Pathfinder Tales|Starfinder Tales|\bePub\b"#),
         Rule(.playerCompanion, #"Player Companion|Pathfinder Companion"#),
         Rule(.setting, #"Campaign Setting|Chronicles|Lost Omens"#),
-        Rule(.rulebook, #"Roleplaying Game|Rulebook|\bCore\b|Bestiary|Alien Archive|Playtest|\bGuide\b"#)
+        // A starter set or quickstart is the game's rules in brief, whatever type the store gives it.
+        Rule(
+            .rulebook,
+            #"Roleplaying Game|Rulebook|\bCore\b|Bestiary|Alien Archive|Playtest|\bGuide\b|Starter Set|Quickstart"#
+        )
     ]
 
     private static let categoryRules = [
         Rule(.rulebook, #"Rulebooks"#),
         Rule(.maps, #"Maps"#),
         Rule(.adventure, #"Adventures"#),
+        // DriveThruRPG's types for player options and monsters are what Paizo sells as rulebooks; they beat a setting
+        // but not maps or adventures, which a product can carry beside them.
+        Rule(.rulebook, #"Player Characters|Enemies & Monsters"#),
         Rule(.setting, #"Setting|Lost Omens"#),
         Rule(.fiction, #"Fiction|Novels"#),
         Rule(.pawns, #"Pawns"#),
@@ -161,17 +181,55 @@ enum GameSystemRules {
         if title.localizedCaseInsensitiveContains("Adventure Card") {
             return .cardGame
         }
-        if let system = systemFromBrand(brand) ?? systemFromSKUPrefix(sku) {
+        if DriveThruProductInfo.isDriveThruKey(sku) {
+            return driveThruGame(title: title, sku: sku, ruleSystems: ruleSystems(in: brand))
+        }
+        return systemFromBrand(brand) ?? systemFromSKUPrefix(sku) ?? systemFromTitle(title, sku: sku) ?? .other
+    }
+
+    /// A DriveThruRPG title's game, whatever order DriveThruRPG lists its rule systems in: a Pathfinder or Starfinder
+    /// rule system with an edition, else the first rule system of another game ("Savage Worlds"), else Paizo's rules
+    /// for the title. A plain "Pathfinder" or "Starfinder" rule system with nothing else to go by takes its edition
+    /// from the title, as a title naming the game does.
+    private static func driveThruGame(title: String, sku: String, ruleSystems: [String]) -> GameSystem {
+        let paizoSystems = ruleSystems.filter(paizoGame.matches)
+        if let system = paizoSystems.lazy.compactMap(systemFromBrand).first {
             return system
         }
+        if let other = ruleSystems.first(where: { !paizoGame.matches($0) }) {
+            return GameSystem.named(other)
+        }
+        if let system = systemFromSKUPrefix(sku) ?? systemFromTitle(title, sku: sku) {
+            return system
+        }
+        if paizoSystems.contains(where: { $0.localizedCaseInsensitiveContains("Starfinder") }) {
+            return isSecondEditionStarfinder(title: title, sku: sku) ? .starfinder2 : .starfinder1
+        }
+        if paizoSystems.isEmpty {
+            return .other
+        }
+        return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
+    }
+
+    private static func systemFromTitle(_ title: String, sku: String) -> GameSystem? {
         if title.localizedCaseInsensitiveContains("Starfinder") {
             return isSecondEditionStarfinder(title: title, sku: sku) ? .starfinder2 : .starfinder1
         }
         if pathfinderTitle.matches(title) {
             return isSecondEditionPathfinder(title: title, sku: sku) ? .pathfinder2 : .pathfinder1
         }
-        return .other
+        return nil
     }
+
+    /// The rule systems DriveThruRPG names for a title, such as "Savage Worlds" or "Pathfinder 2E Core". A Paizo
+    /// title's brand is never a game of its own.
+    private static func ruleSystems(in brand: String) -> [String] {
+        brand.components(separatedBy: DriveThruMapping.ruleSystemSeparator)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+
+    private static let paizoGame = TextPattern(#"Pathfinder|Starfinder"#)
 
     private static func systemFromSKUPrefix(_ sku: String) -> GameSystem? {
         skuPrefixes.first(where: { sku.hasPrefix($0.prefix) })?.system
