@@ -236,7 +236,6 @@ public final class LibraryStore {
         environment.settings.metadataVersion = ProductMetadata.schemaVersion
     }
 
-    /// Rebuilds titles from the snapshot after entitlements, metadata or tags changed.
     /// Gives files downloaded under a placeholder name the name their edition has now (#40).
     func renameFilesSavedUnderPlaceholderNames() {
         let moves = PlaceholderFileRenames.moves(for: items, original: snapshot.entitlements, locator: locator)
@@ -245,6 +244,7 @@ public final class LibraryStore {
         }
     }
 
+    /// Rebuilds titles from the snapshot after entitlements, metadata or tags changed.
     func rebuildItems() {
         items = grouper.makeItems(from: snapshot.adding(environment.builtInTitles), reusing: items)
         refreshDownloadedItems()

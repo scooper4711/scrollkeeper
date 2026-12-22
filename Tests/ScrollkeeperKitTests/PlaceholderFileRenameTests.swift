@@ -48,3 +48,32 @@ import Testing
         #expect(PlaceholderFileRenames.moves(for: [library.item], original: original, locator: library.locator).isEmpty)
     }
 }
+
+/// The store makes the move when it starts, so the promise holds in the app and not only in the helper.
+@MainActor
+@Suite struct PlaceholderFileRenameAtStartTests {
+    private let harness = StoreHarness(records: [Self.placeholderRecord()])
+
+    /// Starfinder Player Core's single file as the library lists it: the junk name, the real product.
+    private static func placeholderRecord() -> [String: Any] {
+        var record = Fixtures.record(id: "sf-single", name: "Accidental duplicate package - disregard",
+                                     sku: "PZO22001E", file: "PZO22001E.pdf")
+        record["Product"] = ["sku": "PZO22001E", "name": "Starfinder Player Core PDF"]
+        return record
+    }
+
+    @Test func startRenamesAFileDownloadedUnderThePlaceholderName() async throws {
+        let first = await harness.makeSyncedStore()
+        let item = try #require(first.items.first { $0.sku == "PZO22001E" })
+        let old = first.locator.folder(for: item).appending(path: "Accidental duplicate package - disregard.pdf")
+        try FileManager.default.createDirectory(at: old.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("book".utf8).write(to: old)
+
+        let store = harness.makeStore()
+        await store.start()
+
+        let edition = try #require(item.editions.first)
+        #expect(store.isDownloaded(store.locator.target(for: edition, in: item)))
+        #expect(!FileManager.default.fileExists(atPath: old.path))
+    }
+}

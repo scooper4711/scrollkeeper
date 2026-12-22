@@ -260,9 +260,10 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
   "Accidental duplicate package - disregard") although their file is the real
   book, before grouping, so both the edition label and the file name use the
   new name. A placeholder takes the name of a properly named edition of the same
-  product with the same file type and number of files, with its update date
-  added ("… Single File (updated 2026-09-21)"): such a placeholder is sometimes
-  the newer upload. Otherwise it is named from the product name, as Paizo names
+  product with the same file type and number of files, with the start of its
+  package ID added ("… Single File (1a2b3c4d)"), as `FileLocator` does for two
+  editions of one name; not its update date, which changes with an update and
+  would move the file's path. Such a placeholder is sometimes the newer upload. Otherwise it is named from the product name, as Paizo names
   editions ("<product> - Single File" for a PDF). A label that already names its
   edition kind doesn't repeat it.
   Only the two products where Stephen met such names are repaired (Starfinder

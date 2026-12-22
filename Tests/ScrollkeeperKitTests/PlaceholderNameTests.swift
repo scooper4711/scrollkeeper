@@ -29,19 +29,34 @@ import Testing
         #expect(item.editions[0].entitlement.displayName == "Starfinder Player Core PDF - Single File")
     }
 
-    @Test func placeholderBesideANamedTwinTakesItsNameAndDate() throws {
-        var test = Fixtures.entitlement("Test", sku: "PZO13007E", file: "PZO13007E.pdf",
-                                        productName: "Pathfinder Lost Omens Draconic Codex PDF")
-        test.dateUpdated = try #require(ISO8601DateFormatter().date(from: "2026-09-21T10:00:00Z"))
-        let named = Fixtures.entitlement(
-            "Pathfinder Lost Omens Draconic Codex PDF - Single File ", sku: "PZO13007E", file: "x-PZO13007E.pdf",
-            productName: "Pathfinder Lost Omens Draconic Codex PDF"
-        )
-        let item = grouper.makeItems(from: CatalogSnapshot(entitlements: [test, named]))[0]
+    @Test func placeholderBesideANamedTwinTakesItsNameAndPackage() {
+        let item = grouper.makeItems(from: CatalogSnapshot(entitlements: codexTwins()))[0]
         let names = item.editions.map(\.entitlement.displayName)
-        #expect(names.contains("Pathfinder Lost Omens Draconic Codex PDF - Single File (updated 2026-09-21)"))
+        #expect(names.contains("Pathfinder Lost Omens Draconic Codex PDF - Single File (pkg-Test)"))
         #expect(names.contains("Pathfinder Lost Omens Draconic Codex PDF - Single File "))
-        #expect(Set(item.editions.map(\.label)) == ["Single File", "Single File (updated 2026-09-21)"])
+        #expect(Set(item.editions.map(\.label)) == ["Single File", "Single File (pkg-Test)"])
+    }
+
+    /// The name is the file's path, so an update from Paizo must not change it (Maud's review).
+    @Test func anUpdateKeepsTheRenamedEditionsPath() throws {
+        let locator = FileLocator(root: URL(filePath: "/Library"))
+        func path(_ entitlements: [Entitlement]) throws -> URL {
+            let item = try #require(grouper.makeItems(from: CatalogSnapshot(entitlements: entitlements)).first)
+            let edition = try #require(item.editions.first { $0.entitlement.packageID == "pkg-Test" })
+            return locator.target(for: edition, in: item).localURL
+        }
+        var updated = codexTwins()
+        updated[0].dateUpdated = Date(timeIntervalSince1970: 2_000_000_000)
+        #expect(try path(updated) == path(codexTwins()))
+    }
+
+    private func codexTwins() -> [Entitlement] {
+        [
+            Fixtures.entitlement("Test", sku: codex, file: "PZO13007E.pdf",
+                                 productName: "Pathfinder Lost Omens Draconic Codex PDF"),
+            Fixtures.entitlement("Pathfinder Lost Omens Draconic Codex PDF - Single File ", sku: codex,
+                                 file: "x-PZO13007E.pdf", productName: "Pathfinder Lost Omens Draconic Codex PDF")
+        ]
     }
 
     @Test func archivesOnlyTakeTheNameOfArchivesWithTheSameNumberOfFiles() {
@@ -58,7 +73,7 @@ import Testing
                                          productName: "Some Book PDF")
         let names = grouper.makeItems(from: CatalogSnapshot(entitlements: [test, named]))[0].editions
             .map(\.entitlement.displayName)
-        #expect(names.contains("Some Book PDF - Single File (package pkg-Test)"))
+        #expect(names.contains("Some Book PDF - Single File (pkg-Test)"))
     }
 
     @Test func placeholderWithoutAProductNameIsLeftAlone() {
