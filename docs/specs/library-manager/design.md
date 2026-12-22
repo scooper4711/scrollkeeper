@@ -265,6 +265,12 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
   the newer upload. Otherwise it is named from the product name, as Paizo names
   editions ("<product> - Single File" for a PDF). A label that already names its
   edition kind doesn't repeat it.
+  Only the two products where Stephen met such names are repaired (Starfinder
+  Player Core, PZO22001E, and Lost Omens: Draconic Codex, PZO13007E;
+  `PlaceholderNames.affectedSKUs`), so no other edition is renamed by a guess.
+  At start, `PlaceholderFileRenames` moves a file downloaded under the
+  placeholder name to the edition's new name in the same folder, unless a file
+  is already there.
 - The title and download folder name are derived from entitlement data only,
   never from storefront metadata, so that paths stay stable when metadata
   arrives later.

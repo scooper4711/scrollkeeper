@@ -4,6 +4,7 @@ import Testing
 
 @Suite struct PlaceholderNameTests {
     private let grouper = EntitlementGrouper()
+    private let codex = "PZO13007E"
 
     @Test(arguments: [
         ("Test", true), (" test ", true), ("Accidental duplicate package - disregard", true),
@@ -44,16 +45,16 @@ import Testing
     }
 
     @Test func archivesOnlyTakeTheNameOfArchivesWithTheSameNumberOfFiles() {
-        var test = Fixtures.entitlement("Test", sku: "S", file: "a.zip", productName: "Some Book PDF")
+        var test = Fixtures.entitlement("Test", sku: codex, file: "a.zip", productName: "Some Book PDF")
         test.assetCount = 21
-        let maps = Fixtures.entitlement("Some Book PDF - Maps", sku: "S", file: "m.zip", productName: "Some Book PDF")
+        let maps = Fixtures.entitlement("Some Book PDF - Maps", sku: codex, file: "m.zip", productName: "Some Book PDF")
         let item = grouper.makeItems(from: CatalogSnapshot(entitlements: [test, maps]))[0]
         #expect(item.editions.map(\.entitlement.displayName).contains("Some Book PDF"))
     }
 
     @Test func undatedTwinsAreToldApartByPackage() {
-        let test = Fixtures.entitlement("Test", sku: "S", file: "a.pdf", productName: "Some Book PDF")
-        let named = Fixtures.entitlement("Some Book PDF - Single File", sku: "S", file: "b.pdf",
+        let test = Fixtures.entitlement("Test", sku: codex, file: "a.pdf", productName: "Some Book PDF")
+        let named = Fixtures.entitlement("Some Book PDF - Single File", sku: codex, file: "b.pdf",
                                          productName: "Some Book PDF")
         let names = grouper.makeItems(from: CatalogSnapshot(entitlements: [test, named]))[0].editions
             .map(\.entitlement.displayName)
@@ -61,7 +62,13 @@ import Testing
     }
 
     @Test func placeholderWithoutAProductNameIsLeftAlone() {
-        let entitlement = Fixtures.entitlement("Test", sku: "S")
+        let entitlement = Fixtures.entitlement("Test", sku: codex)
         #expect(PlaceholderNames.repairing([entitlement]) == [entitlement])
+    }
+
+    /// Only the two products where Stephen met such names are repaired (#40): no other book is renamed by a guess.
+    @Test func placeholdersOfOtherProductsAreLeftAlone() {
+        let test = Fixtures.entitlement("Test", sku: "PZO9999E", file: "a.pdf", productName: "Some Book PDF")
+        #expect(PlaceholderNames.repairing([test]) == [test])
     }
 }

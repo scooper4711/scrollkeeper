@@ -139,6 +139,7 @@ public final class LibraryStore {
         lastUpdateCheck = updateCheckLog.latest
         discardOutdatedMetadata()
         rebuildItems()
+        renameFilesSavedUnderPlaceholderNames()
         importFinderTags()
         restoreAccounts()
         isLoaded = true
@@ -236,6 +237,14 @@ public final class LibraryStore {
     }
 
     /// Rebuilds titles from the snapshot after entitlements, metadata or tags changed.
+    /// Gives files downloaded under a placeholder name the name their edition has now (#40).
+    func renameFilesSavedUnderPlaceholderNames() {
+        let moves = PlaceholderFileRenames.moves(for: items, original: snapshot.entitlements, locator: locator)
+        if PlaceholderFileRenames.perform(moves) > 0 {
+            refreshDownloadedItems()
+        }
+    }
+
     func rebuildItems() {
         items = grouper.makeItems(from: snapshot.adding(environment.builtInTitles), reusing: items)
         refreshDownloadedItems()
