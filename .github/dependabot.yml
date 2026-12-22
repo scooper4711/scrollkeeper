@@ -32,6 +32,10 @@ updates:
       day: monday
     commit-message:
       prefix: chore(ci)
+    # The kit's nightly workflow is pinned to a commit of the kit's main, which no tag points to; it moves with the
+    # kit's owner, not with Dependabot (tabletop-kit#228).
+    ignore:
+      - dependency-name: "scooper4711/tabletop-kit*"
     groups:
       actions-minor-patch:
         update-types:

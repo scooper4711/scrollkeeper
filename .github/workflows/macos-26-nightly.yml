@@ -1,0 +1,21 @@
+# The unit tests on macOS 26 with Xcode 26.6, once a night on main, through the kit's shared workflow
+# (tabletop-kit#228). Pull request CI runs on our own Macs; before an upload, the test job must have passed on the very
+# commit being uploaded: run this by hand on it when the nightly tested another (team-docs/releasing-apps.md).
+name: Unit tests on macOS 26
+
+on:
+  schedule:
+    - cron: '21 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # to find a passing run on this commit
+
+concurrency:
+  group: macos-26-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@742bc8ca607ec7eb22f9aa423b98ae1c234272a3 # main, 2026-12-22
