@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Mac app no longer has Check for Updates… or its check at launch: Scrollkeeper is updated through the App
   Store, as on the iPad.
 
+### Fixed
+
+- Starfinder Player Core and Lost Omens: Draconic Codex no longer show downloads named "Test" or "Accidental
+  duplicate package - disregard": they are named after the book, and a file already downloaded is renamed to match.
+
 ## [2.2.0] - 2026-12-19
 
 ### Added
