@@ -40,21 +40,33 @@ import Testing
     }
 
     @Test func filtersCombine() {
-        #expect(titles { $0.gameSystem = .pathfinder2 } == ["PZOPFB0007E"])
-        #expect(titles { $0.productLine = .fiction } == ["PZO8500E"])
-        #expect(titles { $0.format = "ZIP" } == ["PZO7300E"])
-        #expect(titles { $0.level = 3 } == ["PZOPFB0007E"])
-        #expect(titles { $0.level = 9 }.isEmpty)
-        #expect(titles({ $0.download = .downloaded }, downloaded: ["PZO8500E"]) == ["PZO8500E"])
-        #expect(titles({ $0.download = .notDownloaded }, downloaded: ["PZO8500E"]) == ["PZOPFB0007E", "PZO7300E"])
-        #expect(titles({ $0.download = .any }, downloaded: ["PZO8500E"]).count == 3)
-        #expect(titles({ $0.download = .updateAvailable }, downloaded: ["PZO8500E", "PZO7300E"],
+        #expect(titles { $0.gameSystems = [.pathfinder2] } == ["PZOPFB0007E"])
+        #expect(titles { $0.productLines = [.fiction] } == ["PZO8500E"])
+        #expect(titles { $0.formats = ["ZIP"] } == ["PZO7300E"])
+        #expect(titles { $0.levels = [3] } == ["PZOPFB0007E"])
+        #expect(titles { $0.levels = [9] }.isEmpty)
+        #expect(titles({ $0.downloadStates = [.downloaded] }, downloaded: ["PZO8500E"]) == ["PZO8500E"])
+        #expect(titles({ $0.downloadStates = [.notDownloaded] }, downloaded: ["PZO8500E"])
+            == ["PZOPFB0007E", "PZO7300E"])
+        #expect(titles({ $0.downloadStates = [.updateAvailable] }, downloaded: ["PZO8500E", "PZO7300E"],
                        outdated: ["PZO7300E"]) == ["PZO7300E"])
-        #expect(titles({ $0.download = .updateAvailable }, downloaded: ["PZO8500E"]).isEmpty)
+        #expect(titles({ $0.downloadStates = [.updateAvailable] }, downloaded: ["PZO8500E"]).isEmpty)
         // The use it is meant for: what in a category is still missing.
-        #expect(titles({ $0.scope = .tag("Played"); $0.download = .notDownloaded }, downloaded: ["PZO7300E"])
+        #expect(titles({ $0.scope = .tag("Played"); $0.downloadStates = [.notDownloaded] }, downloaded: ["PZO7300E"])
             == ["PZOPFB0007E"])
-        #expect(titles { $0.scope = .tag("Played"); $0.format = "PDF" } == ["PZOPFB0007E"])
+        #expect(titles { $0.scope = .tag("Played"); $0.formats = ["PDF"] } == ["PZOPFB0007E"])
+    }
+
+    /// #163: any of the values within one filter, and every filter at once.
+    @Test func valuesOfOneFilterWidenItAndOtherFiltersNarrowIt() {
+        #expect(titles { $0.productLines = [.bounty, .maps] } == ["PZOPFB0007E", "PZO7300E"])
+        #expect(titles { $0.gameSystems = [.pathfinder2, .starfinder1] } == ["PZOPFB0007E", "PZO7300E"])
+        #expect(titles { $0.formats = ["ZIP", "EPUB"] } == ["PZO7300E", "PZO8500E"])
+        #expect(titles { $0.levels = [4, 9] } == ["PZOPFB0007E"])
+        #expect(titles { $0.productLines = [.bounty, .maps]; $0.levels = [1, 2, 3] } == ["PZOPFB0007E"])
+        #expect(titles { $0.productLines = [.maps, .fiction]; $0.formats = ["PDF"] }.isEmpty)
+        #expect(titles({ $0.downloadStates = [.notDownloaded, .updateAvailable] },
+                       downloaded: ["PZO7300E", "PZO8500E"], outdated: ["PZO7300E"]) == ["PZOPFB0007E", "PZO7300E"])
     }
 
     @Test func searchNeedsEveryWordAndIgnoresCase() {
@@ -68,19 +80,22 @@ import Testing
     @Test func knowsWhetherFiltersAreSetAndClearsThem() {
         var query = LibraryQuery()
         #expect(!query.hasFilters)
-        query.level = 2
-        query.format = "PDF"
-        query.download = .notDownloaded
-        query.gameSystem = .other
-        query.productLine = .maps
+        query.scope = .downloaded
+        query.searchText = "bounty"
+        #expect(!query.hasFilters)
+        let unfiltered = query
+        query.levels = [2]
+        query.formats = ["PDF"]
+        query.downloadStates = [.notDownloaded]
+        query.gameSystems = [.other]
+        query.productLines = [.maps]
         #expect(query.hasFilters)
         query.clearFilters()
-        #expect(query == LibraryQuery())
+        #expect(query == unfiltered)
     }
 
     @Test func downloadFilterLabelsAreDistinct() {
-        #expect(Set(DownloadFilter.allCases.map(\.label)).count == 4)
-        #expect(DownloadFilter.allCases.allSatisfy { $0.id == $0.rawValue })
+        #expect(Set(DownloadFilter.allCases.map(\.label)).count == 3)
     }
 
     @Test func facetsCountEveryScope() {

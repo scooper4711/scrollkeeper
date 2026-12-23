@@ -172,6 +172,14 @@ once, online or off.
     and by download state: downloaded, not downloaded, or update available. A title counts as
     downloaded when at least one of its files is on disk. "Not downloaded"
     combined with a category shows what in that category is still missing.
+    Each filter takes several values: a title passes it with any one of them,
+    and has to pass every filter that is set. Levels 1, 2 and 3 with Adventure
+    Path finds adventure paths for level 1, 2 or 3. A title without a level is
+    left out once a level is chosen. The filter button opens a panel (a sheet on
+    the iPhone) that stays open while the user chooses: a row for each filter
+    says what is chosen and opens to its values, with Any to clear just that
+    one. While a filter is set, a line above the titles says which are on and
+    offers to clear them, and VoiceOver hears how many on the filter button.
 6.4a When the search and filters match nothing and a filter is set, the empty
     view offers to clear the filters and the filter button pulses briefly.
 6.4b Holding the pointer over a title in the cover or list view shows quick
@@ -233,7 +241,7 @@ once, online or off.
 7.8 Besides the games listed, the user can type a game's name. Names that
     differ only in case or spacing are one game, and a typed name that
     matches a game in the library takes that game's spelling. The sidebar,
-    the filter menu and the game menu list the known games first, then the
+    the filters and the game menu list the known games first, then the
     library's other games by name, and Other last.
 
 ## 8. Tags
@@ -451,7 +459,7 @@ library listing. Field Guide reads two of them for deities' lore.
      succeeded since launch, so a blocked client doesn't freeze every book as listing-only.
 17.5 A failed lookup is asked again at the next sync; when DriveThruRPG answers busy, lookups pause for ten
      minutes.
-17.6 With more than one store set up, the sidebar has a Store section and the filter menu a Store picker; a title
+17.6 With more than one store set up, the sidebar has a Store section and the filters a Store row; a title
      from both stores matches either. Every edition then says which store it comes from. The filter is
      cleared when only one store is left.
 17.7 Quick download prefers paizo.com's edition between equally good ones. A DriveThruRPG copy never renames a
@@ -481,4 +489,4 @@ library listing. Field Guide reads two of them for deities' lore.
      says to download it in the MyMiniFactory browser.
 18.6 The first kept download adds MyMiniFactory as a store, as Add MyMiniFactory in Settings does; no secret is
      stored for it. Removing it forgets its editions and the records, and keeps the files.
-18.7 The filter menu's Store picker offers only the stores that are set up.
+18.7 The filters' Store row offers only the stores that are set up.

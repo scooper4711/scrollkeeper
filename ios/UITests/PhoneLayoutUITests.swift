@@ -31,7 +31,44 @@ final class PhoneLayoutUITests: XCTestCase {
     func testChoosingATitleOpensItsDetails() {
         launchDemo(viewMode: "covers")
         app.staticTexts["Sample Adventure: The Lighthouse"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.links["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// The filters are a sheet here (#163): it stays open between choices, and Done closes it.
+    @MainActor
+    func testTheFiltersAreASheetThatStaysOpen() {
+        launchDemo(viewMode: "list")
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.chooseFilters(["Level 1", "Level 2", "Level 3"], in: "Level")
+        app.keepScreenshot(named: "phone filters open")
+        app.buttons["Done"].tap()
+
+        XCTAssertTrue(app.collectionViews["filter-panel"].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["active-filters"].label, "Level 1, 2, 3")
+        app.keepScreenshot(named: "phone filters closed")
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.buttons["filter-panel-clear"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["active-filters"].waitForNonExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// A large iPhone on its side is wide enough for more columns, but the filters are still a sheet with Done.
+    @MainActor
+    func testTheFiltersAreASheetInLandscapeToo() {
+        launchDemo(viewMode: "list")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.chooseFilters(["Level 1", "Level 2"], in: "Level")
+        app.keepScreenshot(named: "phone landscape filters open")
+        XCTAssertTrue(app.buttons["filter-panel-clear"].isHittable, "Clear Filters is out of reach")
+        app.buttons["Done"].tap()
+
+        XCTAssertTrue(app.collectionViews["filter-panel"].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["active-filters"].label, "Level 1, 2")
     }
 
     /// Back from the library shows the sidebar and stays there, rather than bouncing back to All Titles.
