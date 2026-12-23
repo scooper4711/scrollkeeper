@@ -81,7 +81,8 @@ to `LibraryEnvironment.titleIndexURL(for:)` and returns it; a failed write is
 
 1. A link can arrive while the app is starting, so it first waits for
    `isLoaded` (set by `start()` once the stored catalog and account are read).
-   Signed out → `HandoffError.signedOut`. Unknown SKU → `.titleNotFound`.
+   Unknown SKU → `.titleNotFound`, or `HandoffError.signedOut` when no store has an account. A known title
+   is not asked for its account here: a store that needs one says so when the download fails.
 2. `handoffTarget(for:)` takes the quick action's `open` target unless it is
    outdated, else its `download` target; neither → `.noEdition`.
 3. When the target is missing or outdated it calls `download(_:)` and waits:

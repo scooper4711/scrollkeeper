@@ -152,7 +152,7 @@ public enum HandoffError: Error, Equatable, LocalizedError {
         case let .unknownApp(key):
             "Opening the link failed: \"\(key)\" is not an app Scrollkeeper opens files in."
         case .signedOut:
-            "Opening the title failed: no Paizo account is signed in. Sign in from Settings."
+            "Opening the title failed: no account is signed in. Sign in to the store you bought it from and try again."
         case let .titleNotFound(sku):
             "Opening the title failed: \(sku) is not in your library. Check for new titles and try again."
         case let .noEdition(title):
