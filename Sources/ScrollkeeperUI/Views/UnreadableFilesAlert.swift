@@ -16,7 +16,7 @@ struct UnreadableFilesAlert: ViewModifier {
             }
         } message: {
             Text("""
-            This version of Scrollkeeper can't read your saved \(names). The app hasn't changed them, and you can't \
+            This version of Scrollkeeper can't read your saved \(names). Nothing has been deleted, but you can't \
             change them for now.
 
             First, check the App Store for an update to Scrollkeeper. A newer version may be able to read them.
