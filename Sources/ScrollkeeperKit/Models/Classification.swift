@@ -170,14 +170,35 @@ public struct Classification: Sendable, Equatable {
 /// The type and game system the user chose for a title, each nil while the automatic one stands.
 public struct ClassificationChoice: Codable, Sendable, Equatable {
     public var gameSystem: GameSystem?
-    public var productLine: ProductLine?
+    public var productLine: ProductLine? {
+        didSet { unknownProductLine = nil }
+    }
+    /// A type chosen in a later version, which this one doesn't know: the title keeps its automatic type here, and
+    /// the choice is stored again as it was (#169).
+    private var unknownProductLine: String?
+
+    private enum CodingKeys: String, CodingKey { case gameSystem, productLine }
 
     public init(gameSystem: GameSystem? = nil, productLine: ProductLine? = nil) {
         self.gameSystem = gameSystem
         self.productLine = productLine
     }
 
-    public var isEmpty: Bool { gameSystem == nil && productLine == nil }
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        gameSystem = try container.decodeIfPresent(GameSystem.self, forKey: .gameSystem)
+        let line = try container.decodeIfPresent(String.self, forKey: .productLine)
+        productLine = line.flatMap(ProductLine.init)
+        unknownProductLine = productLine == nil ? line : nil
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(gameSystem, forKey: .gameSystem)
+        try container.encodeIfPresent(productLine?.rawValue ?? unknownProductLine, forKey: .productLine)
+    }
+
+    public var isEmpty: Bool { gameSystem == nil && productLine == nil && unknownProductLine == nil }
 
     /// The automatic classification with the chosen values in its place.
     func applied(to automatic: Classification) -> Classification {

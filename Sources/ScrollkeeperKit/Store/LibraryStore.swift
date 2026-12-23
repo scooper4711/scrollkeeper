@@ -66,6 +66,10 @@ public final class LibraryStore {
     public internal(set) var locator: FileLocator
     /// True once `start()` has loaded the stored catalog and account.
     public internal(set) var isLoaded = false
+    /// The user's own files that are there but can't be read. What they hold can't be changed until they can (#169).
+    public internal(set) var unreadableFiles: Set<UserDataFile> = []
+    /// True while the user should hear about them: at launch, and after a change that was refused.
+    public var showsUnreadableNotice = false
 
     /// The Paizo account.
     public var account: AccountState { account(for: .paizo) }
@@ -135,6 +139,8 @@ public final class LibraryStore {
     /// the end, starts a full sync. Otherwise checks downloaded files for updates.
     public func start() async {
         snapshot = await repository.load()
+        unreadableFiles = await repository.unreadableFiles
+        showsUnreadableNotice = !unreadableFiles.isEmpty
         updateCheckLog = await repository.loadUpdateChecks()
         lastUpdateCheck = updateCheckLog.latest
         discardOutdatedMetadata()

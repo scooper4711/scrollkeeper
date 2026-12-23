@@ -308,6 +308,14 @@ background, so artwork fills in while the catalog is still loading.
 | `updatechecks.json` | when each edition was last checked for an update |
 | `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
 
+`userdata.json` and `choices.json` (`UserDataFile`) hold what no store can give back. `LibraryRepository.load`
+notes the ones that are there but can't be read (`unreadableFiles`), and its saves then throw
+`UnreadableFileError` (requirement 8.5). `LibraryStore.canChange` refuses the change before that, so nothing looks
+stored that isn't, and `UnreadableFilesAlert` tells the user. `startOver` renames the file to
+`userdata-unreadable-1.json` or the next free number. A file is unreadable as a whole, except for an unknown
+product type, which `ClassificationChoice` keeps as text (8.6). Any other new field in a choice would be dropped by
+an older version's save, so adding one is a format change.
+
 `LibraryStore.signOut(from:)` (requirement 1.5) deletes the source's
 credentials. When it was the last account, it cancels every sync, the cover
 fetch, the update checks and the downloads and waits for them, so no late page

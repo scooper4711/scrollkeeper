@@ -78,6 +78,7 @@ struct LibraryWindow: View {
                 .searchable(text: $store.query.searchText, prompt: "Title, author, SKU, series or tag")
                 .inspector(isPresented: showsOneColumn ? $showsPhoneDetails : $showInspector) {
                     TitleDetailView(item: store.item(id: selection))
+                        .modifier(UnreadableFilesAlert(isActive: showsPhoneDetails))
                         .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
                 }
         }
@@ -115,6 +116,7 @@ struct LibraryWindow: View {
             if !isShown { selection = nil }
         }
         #endif
+        .modifier(UnreadableFilesAlert(isActive: !showsPhoneDetails))
         .onChange(of: scenePhase) { _, phase in
             DownloadContinuity.sceneChanged(to: phase, store: store)
         }
