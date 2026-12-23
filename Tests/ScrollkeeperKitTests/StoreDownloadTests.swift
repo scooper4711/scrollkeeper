@@ -65,7 +65,7 @@ import Testing
         store.refreshDownloadedItems()
         #expect(store.isOutdated(target))
         #expect(store.outdatedItemIDs == ["PZO9E"])
-        store.query.download = .updateAvailable
+        store.query.downloadStates = [.updateAvailable]
         #expect(store.visibleItems.map(\.id) == ["PZO9E"])
 
         store.download(target)

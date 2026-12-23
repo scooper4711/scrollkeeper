@@ -65,6 +65,7 @@ struct LibraryWindow: View {
             catalog
                 .modifier(SpacePreview(selection: selection))
                 .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
+                .safeAreaInset(edge: .top, spacing: 0) { ActiveFiltersBar() }
                 .safeAreaInset(edge: .top, spacing: 0) { DemoBanner() }
                 .navigationTitle(title)
             #if os(macOS)
@@ -178,7 +179,7 @@ struct LibraryWindow: View {
     /// An iPhone's bar has room for the title and two buttons; the rest is in a menu. Choosing a title opens its
     /// details there, so it has no Details button.
     @ToolbarContentBuilder private var phoneToolbar: some ToolbarContent {
-        ToolbarItem { FilterMenu(pulse: filterPulse) }
+        ToolbarItem { FilterButton(pulse: filterPulse, showsOneColumn: showsOneColumn) }
         ToolbarItem { DownloadsButton() }
         ToolbarItem {
             Menu {
@@ -209,7 +210,7 @@ struct LibraryWindow: View {
             #endif
             .help("Show the library as covers, a list or columns")
         }
-        ToolbarItem { FilterMenu(pulse: filterPulse) }
+        ToolbarItem { FilterButton(pulse: filterPulse, showsOneColumn: showsOneColumn) }
         ToolbarItem { DownloadsButton() }
         ToolbarItem { refreshButton }
         #if !os(macOS)

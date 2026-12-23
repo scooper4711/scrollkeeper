@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Choose several values in one filter: Adventure Path with levels 1, 2 and 3 shows the adventure paths for any of
+  those levels.
+- The filters open in a panel that stays open while you choose, and a line above your titles says which filters are
+  on, with a button to clear them.
+
 ### Changed
+
 - When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that
   Paizo's website has changed.
 - The Mac app no longer has Check for Updates… or its check at launch: Scrollkeeper is updated through the App

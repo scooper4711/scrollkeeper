@@ -36,7 +36,8 @@ It is free and open source, and it only accesses files that your own account is 
   lite versions) into one title. PDF editions that Paizo delivers as a zip are
   unpacked for you, so you get the chapters rather than an archive.
 - Three ways to browse: cover thumbnails, a list, and a sortable column view.
-- Search, plus filtering by game system, product type, level, format and tag.
+- Search, plus filtering by game system, product type, level, format and tag, with several choices in one filter:
+  adventure paths for level 1, 2 or 3.
 - Automatic classification: adventure paths, stand-alone adventures, society
   scenarios (with season or year), maps, rulebooks, fiction and more.
 - Tags that are written to the downloaded files as Finder tags.

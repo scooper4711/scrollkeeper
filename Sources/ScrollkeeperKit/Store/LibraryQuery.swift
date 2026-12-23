@@ -25,17 +25,13 @@ public struct LibraryDownloads: Equatable, Sendable {
 }
 
 /// Which titles to keep by the state of their downloads.
-public enum DownloadFilter: String, Sendable, CaseIterable, Identifiable {
-    case any
+public enum DownloadFilter: Sendable, CaseIterable {
     case downloaded
     case notDownloaded
     case updateAvailable
 
-    public var id: String { rawValue }
-
     public var label: String {
         switch self {
-        case .any: "Downloaded or Not"
         case .downloaded: "Downloaded"
         case .notDownloaded: "Not Downloaded"
         case .updateAvailable: "Update Available"
@@ -44,7 +40,6 @@ public enum DownloadFilter: String, Sendable, CaseIterable, Identifiable {
 
     func matches(_ item: LibraryTitle, in downloads: LibraryDownloads) -> Bool {
         switch self {
-        case .any: true
         case .downloaded: downloads.downloaded.contains(item.id)
         case .notDownloaded: !downloads.downloaded.contains(item.id)
         case .updateAvailable: downloads.outdated.contains(item.id)
@@ -52,35 +47,43 @@ public enum DownloadFilter: String, Sendable, CaseIterable, Identifiable {
     }
 }
 
-/// What the user is looking for: a sidebar scope, filters and search words.
+/// What the user is looking for: a sidebar scope, filters and search words. A title passes a filter when it has any of
+/// the filter's values, or when the filter has none, and it must pass every filter.
 public struct LibraryQuery: Equatable, Sendable {
     public var scope = LibraryScope.all
     public var searchText = ""
-    public var gameSystem: GameSystem?
-    public var productLine: ProductLine?
-    /// Uppercased file format such as `PDF`; empty for any.
-    public var format = ""
-    /// Keep titles written for this character level.
-    public var level: Int?
-    public var download = DownloadFilter.any
-    /// Keep titles with an edition from this store; a title bought from two stores matches both.
-    public var source: LibrarySource?
+    public var gameSystems: Set<GameSystem> = []
+    public var productLines: Set<ProductLine> = []
+    /// Uppercased file formats such as `PDF`.
+    public var formats: Set<String> = []
+    /// Keep titles written for any of these character levels. A title without a level passes only when this is empty.
+    public var levels: Set<Int> = []
+    public var downloadStates: Set<DownloadFilter> = []
+    /// Keep titles with an edition from any of these stores; a title bought from two stores matches both.
+    public var sources: Set<LibrarySource> = []
 
     public init() {}
 
     /// True when a filter besides the sidebar scope and search text is set.
-    public var hasFilters: Bool {
-        gameSystem != nil || productLine != nil || !format.isEmpty || level != nil || download != .any
-            || source != nil
+    public var hasFilters: Bool { !activeFilters.isEmpty }
+
+    /// What each filter in use asks for, such as "Bounties, Maps" and "Level 1, 2, 3", in the panel's order.
+    public var activeFilters: [String] {
+        [
+            LibrarySource.allCases.filter(sources.contains).map(\.label),
+            GameSystem.sorted(gameSystems).map(\.label),
+            ProductLine.allCases.filter(productLines.contains).map(\.label),
+            formats.sorted(),
+            levels.isEmpty ? [] : ["Level " + levels.sorted().map(String.init).joined(separator: ", ")],
+            DownloadFilter.allCases.filter(downloadStates.contains).map(\.label)
+        ].filter { !$0.isEmpty }.map { $0.joined(separator: ", ") }
     }
 
     public mutating func clearFilters() {
-        source = nil
-        gameSystem = nil
-        productLine = nil
-        format = ""
-        level = nil
-        download = .any
+        var cleared = LibraryQuery()
+        cleared.scope = scope
+        cleared.searchText = searchText
+        self = cleared
     }
 
     public func filter(_ items: [LibraryTitle], downloads: LibraryDownloads) -> [LibraryTitle] {
@@ -105,24 +108,33 @@ public struct LibraryQuery: Equatable, Sendable {
 
     /// Forgets the store filter and a store scope, as when only one store is left.
     public mutating func clearSource() {
-        source = nil
+        sources = []
         if case .source = scope {
             scope = .all
         }
     }
 
     private func matchesFilters(_ item: LibraryTitle, downloads: LibraryDownloads) -> Bool {
-        let classification = item.classification
-        return (gameSystem == nil || classification.gameSystem == gameSystem)
-            && (productLine == nil || classification.productLine == productLine)
-            && (format.isEmpty || classification.formats.contains(format))
-            && (level.map { classification.levelRange?.contains($0) == true } ?? true)
-            && download.matches(item, in: downloads)
-            && (source.map(item.sources.contains) ?? true)
+        gameSystems.allows([item.classification.gameSystem])
+            && productLines.allows([item.classification.productLine])
+            && formats.allows(item.classification.formats)
+            && levels.allows(item.classification.levelRange.map(Array.init) ?? [])
+            && (downloadStates.isEmpty || downloadStates.contains { $0.matches(item, in: downloads) })
+            && sources.allows(item.sources)
+    }
+
+    /// What a filter's row says is chosen, in the words of Field Guide's filters: "Any", "Maps" or "3 Chosen".
+    public static func choiceLabel(_ chosen: [String]) -> String {
+        chosen.count > 1 ? "\(chosen.count) Chosen" : chosen.first ?? "Any"
     }
 }
 
-/// Counts shown beside the sidebar entries, and the values the filter menus offer.
+private extension Set {
+    /// Whether a title with these values passes the filter: it has a chosen one, or nothing is chosen.
+    func allows(_ values: @autoclosure () -> [Element]) -> Bool { isEmpty || !isDisjoint(with: values()) }
+}
+
+/// Counts shown beside the sidebar entries, and the values the filters offer.
 public struct LibraryFacets: Equatable, Sendable {
     public var total = 0
     public var downloaded = 0

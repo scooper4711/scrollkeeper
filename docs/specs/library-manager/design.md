@@ -167,7 +167,7 @@ answers are JSON:API documents) and the suite's user agent.
    minutes.
 
 In the store, `LibrarySource.driveThruRPG` has its own provider, account, credentials and sync; the views read
-`hasAnyAccount`, `showsSourceFilter`, `visibleSyncs` and `isSyncing`. `LibraryQuery.source` and
+`hasAnyAccount`, `showsSourceFilter`, `visibleSyncs` and `isSyncing`. `LibraryQuery.sources` and
 `LibraryScope.source` filter by store, `LibraryTitle.sources` says where a title comes from, and `FileLocator`
 compares a Paizo edition's name only with Paizo's, so a DriveThruRPG copy never renames a Paizo file.
 
@@ -489,6 +489,11 @@ is parked. It signs in and out through `LibraryStore`:
 
 - `LibraryWindow` — `NavigationSplitView`: sidebar of filters, content in the
   chosen view mode, detail pane.
+- `FilterButton`, `FilterPanel` — the filters of `LibraryQuery`, which are sets kept in memory only; an empty set
+  means any. A popover on the Mac and iPad and a sheet on the iPhone, because a menu didn't stay open: on iOS 27.2
+  `menuActionDismissBehavior(.disabled)` made no difference to a toolbar menu with submenus, though it works in
+  Field Guide's filters sheet. `LibraryQuery.choiceLabel` words a row as Field Guide's filters do.
+- `ActiveFiltersBar` — which filters are on (`LibraryQuery.activeFilters`), above the titles while any is.
 - `CoverGridView`, `TitleListView`, `TitleTableView` — the three view modes.
 - `TitleDetailView` — cover, summary, metadata, editions and their files, tags.
 - `SyncStatusBar` — progress bars for catalog and artwork.

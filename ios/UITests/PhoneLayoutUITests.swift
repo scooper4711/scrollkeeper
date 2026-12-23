@@ -34,6 +34,26 @@ final class PhoneLayoutUITests: XCTestCase {
         XCTAssertTrue(app.buttons["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// The filters are a sheet here (#163): it stays open between choices, and Done closes it.
+    @MainActor
+    func testTheFiltersAreASheetThatStaysOpen() {
+        launchDemo(viewMode: "list")
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.chooseFilters(["Level 1", "Level 2", "Level 3"], in: "Level")
+        app.keepScreenshot(named: "phone filters open")
+        app.buttons["Done"].tap()
+
+        XCTAssertTrue(app.collectionViews["filter-panel"].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["active-filters"].label, "Level 1, 2, 3")
+        app.keepScreenshot(named: "phone filters closed")
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.buttons["filter-panel-clear"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["active-filters"].waitForNonExistence(timeout: 5), app.debugDescription)
+    }
+
     /// Back from the library shows the sidebar and stays there, rather than bouncing back to All Titles.
     @MainActor
     func testBackFromTheLibraryStaysOnTheSidebar() {

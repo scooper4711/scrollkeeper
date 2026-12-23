@@ -19,14 +19,16 @@ import Testing
     @Test func titleBoughtFromBothStoresShowsUnderEach() async throws {
         let store = await harness.makeSyncedStore()
         let merged = try #require(store.item(id: "PZO1E"))
-        #expect(merged.sources == [.paizo, .driveThruRPG] && merged.isFromSeveralStores)
+        #expect(merged.sources == [.paizo, .driveThruRPG])
         #expect(store.showsSourceFilter)
         #expect(store.facets.count(for: .source(.driveThruRPG)) == 2)
         #expect(store.facets.count(for: .source(.paizo)) == 2)
 
-        store.query.source = .driveThruRPG
+        store.query.sources = [.driveThruRPG]
         #expect(store.visibleItems.map(\.id).sorted() == ["DT1", "PZO1E"])
-        store.query.source = nil
+        store.query.sources = [.driveThruRPG, .paizo]
+        #expect(store.visibleItems.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
+        store.query.sources = []
         store.query.scope = .source(.paizo)
         #expect(store.visibleItems.map(\.id).sorted() == ["PZO1E", "PZO2E"])
         #expect(store.query.hasFilters == false)
@@ -34,14 +36,14 @@ import Testing
 
     @Test func storeFilterGoesWithTheSecondStore() async throws {
         let store = await harness.makeSyncedStore()
-        store.query.source = .driveThruRPG
+        store.query.sources = [.driveThruRPG]
         store.query.scope = .source(.driveThruRPG)
         #expect(store.query.hasFilters)
 
         try await store.signOut(from: .driveThruRPG)
 
         #expect(!store.showsSourceFilter)
-        #expect(store.query.source == nil && store.query.scope == .all)
+        #expect(store.query.sources.isEmpty && store.query.scope == .all)
     }
 
     @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async throws {

@@ -48,14 +48,89 @@ final class DemoLibraryUITests: XCTestCase {
         tryDemo.tap()
         XCTAssertTrue(app.titleRow("Field Guide Sample Monster Core").exists, "the demo library didn't load")
 
-        app.buttons["Filter"].tap()
-        let driveThru = app.buttons["DriveThruRPG"]
-        XCTAssertTrue(driveThru.waitForExistence(timeout: 10), "the filter menu has no Store choice")
-        driveThru.tap()
+        app.buttons["filter-button"].firstMatch.tap()
+        app.chooseFilters(["DriveThruRPG"], in: "Store")
+        app.closeFiltersOnAnIPad()
 
         XCTAssertTrue(app.titleRow("Sample Third-Party Adventure: The Sunken Vault").exists,
                       "the DriveThruRPG title is missing")
         XCTAssertTrue(app.staticTexts["Sample Player Rulebook"].exists, "the title from both stores is missing")
         XCTAssertFalse(app.staticTexts["Field Guide Sample Monster Core"].exists, "the Store filter kept a Paizo title")
+    }
+
+    func testSeveralChoicesInOneOpeningOfTheFiltersInPortrait() {
+        chooseThreeLevelsAndATypeInOneOpening(.portrait)
+    }
+
+    func testSeveralChoicesInOneOpeningOfTheFiltersInLandscape() {
+        chooseThreeLevelsAndATypeInOneOpening(.landscapeLeft)
+    }
+
+    /// Three levels show the titles for any of them, and a type narrows those (#163). The panel stays open throughout.
+    private func chooseThreeLevelsAndATypeInOneOpening(_ orientation: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = orientation
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-ScrollkeeperDemo", "-viewMode", "list"]
+        app.launch()
+        XCTAssertTrue(app.titleRow("Field Guide Sample Monster Core").exists, "the demo library didn't load")
+        XCTAssertEqual(app.buttons["filter-button"].firstMatch.label, "Filter")
+
+        app.buttons["filter-button"].firstMatch.tap()
+        app.chooseFilters(["Level 1", "Level 2", "Level 3"], in: "Level")
+        app.keepScreenshot(named: "filters open")
+        app.chooseFilters(["Bounties"], in: "Type")
+        app.closeFiltersOnAnIPad()
+
+        XCTAssertEqual(app.buttons["filter-button"].firstMatch.label, "Filter, 2 on")
+        XCTAssertEqual(app.staticTexts["active-filters"].label, "Bounties · Level 1, 2, 3")
+        XCTAssertTrue(app.staticTexts["Sample Bounty #1: The Missing Cat"].exists, "the bounty for level 1 is missing")
+        XCTAssertFalse(app.staticTexts["Field Guide Sample Monster Core"].exists, "a title without a level stayed")
+        app.keepScreenshot(named: "filters closed")
+
+        app.buttons["active-filters-clear"].tap()
+
+        XCTAssertTrue(app.titleRow("Field Guide Sample Monster Core").exists, "Clear Filters left titles out")
+        XCTAssertFalse(app.staticTexts["active-filters"].exists, "the line stayed with no filter on")
+        XCTAssertEqual(app.buttons["filter-button"].firstMatch.label, "Filter")
+    }
+}
+
+extension XCUIApplication {
+    /// Opens one filter in the open panel and checks each value, which must leave the panel open and be selected.
+    func chooseFilters(_ values: [String], in filter: String) {
+        let panel = collectionViews["filter-panel"]
+        XCTAssertTrue(panel.waitForExistence(timeout: 10), "the filters didn't open")
+        panel.buttons[filter].tap()
+        for value in values {
+            let choice = panel.buttons[value]
+            for _ in 0..<8 where !choice.waitForExistence(timeout: 1) || !choice.isHittable {
+                panel.swipeUp(velocity: .slow)
+            }
+            choice.tap()
+            let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: choice)
+            XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "\(value) isn't selected")
+        }
+        XCTAssertTrue(panel.exists, "the filters closed after a choice")
+        for _ in 0..<8 where !panel.buttons[filter].exists || !panel.buttons[filter].isHittable {
+            panel.swipeDown(velocity: .slow)
+        }
+    }
+
+    /// Closes the filters with a tap beside them; an iPhone's sheet has Done.
+    func closeFiltersOnAnIPad() {
+        coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.95)).tap()
+        XCTAssertTrue(collectionViews["filter-panel"].waitForNonExistence(timeout: 10), "the filters stayed open")
+    }
+
+    func keepScreenshot(named name: String) {
+        let picture = XCTAttachment(screenshot: screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        XCTContext.runActivity(named: name) { $0.add(picture) }
+    }
+
+    private func expectation(for predicate: NSPredicate, evaluatedWith element: XCUIElement) -> XCTestExpectation {
+        XCTNSPredicateExpectation(predicate: predicate, object: element)
     }
 }
