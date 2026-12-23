@@ -259,13 +259,16 @@ import Testing
         }
     }
 
-    @Test func theMessageNamesTheStoreOnlyWhenItsAccountIsMissing() {
-        let missing = HandoffError.titleNotFound(sku: "PZO1E", missingAccount: .paizo).errorDescription ?? ""
-        #expect(missing.contains("add your Paizo account"))
-        #expect(!missing.contains("Check for new titles"))
-        let known = HandoffError.titleNotFound(sku: "PZO1E").errorDescription ?? ""
-        #expect(known.contains("Check for new titles"))
-        #expect(!known.contains("account"))
+    /// A Paizo book may also be bought at DriveThruRPG and not be listed yet, so its message says both.
+    @Test(arguments: [
+        (HandoffError.titleNotFound(sku: "S", missingAccount: .paizo),
+         "If you bought it from Paizo, add your Paizo account. Otherwise, check for new titles and try again."),
+        (.titleNotFound(sku: "S", missingAccount: .driveThruRPG),
+         "If you bought it from DriveThruRPG, add your DriveThruRPG account and try again."),
+        (.titleNotFound(sku: "S"), "Check for new titles and try again.")
+    ])
+    func aMissingTitleSaysWhatHelps(error: HandoffError, advice: String) {
+        #expect(error.errorDescription == "Opening the title failed: S is not in your library. " + advice)
     }
 
     private func driveThruRPGOnly() -> StoreHarness {

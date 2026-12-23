@@ -149,8 +149,10 @@ public enum HandoffError: Error, Equatable, LocalizedError {
         case .signedOut:
             "Opening the title failed: no account is signed in. Sign in to the store you bought it from and try again."
         case let .titleNotFound(sku, store?):
+            // DriveThruRPG sells Paizo's books too, so one that is missing may only be new there.
             "Opening the title failed: \(sku) is not in your library. If you bought it from \(store.label), "
-                + "add your \(store.label) account and try again."
+                + "add your \(store.label) account"
+                + (store == .paizo ? ". Otherwise, check for new titles and try again." : " and try again.")
         case let .titleNotFound(sku, nil):
             "Opening the title failed: \(sku) is not in your library. Check for new titles and try again."
         case let .noEdition(title):

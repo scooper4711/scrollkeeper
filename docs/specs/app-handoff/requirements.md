@@ -55,7 +55,9 @@ does the same for any title with a PDF.
     visible.
 2.7 When the request cannot be met, Scrollkeeper says why in an alert: the
     title is not in the library (and no store's account is signed in, or the
-    title's own store has no account, which it then names), it has no edition
+    title's own store has no account, which it then names; for a Paizo title,
+    which DriveThruRPG may sell too, it also says to check for new titles),
+    it has no edition
     to download, the download failed, the requesting app is not installed, or
     the download holds no file the requesting app can open. When the
     requesting app is not installed, the alert offers its page in the Mac App
