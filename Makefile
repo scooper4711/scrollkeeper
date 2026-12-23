@@ -28,6 +28,7 @@ dmg: app
 
 # Builds the Mac App Store package, build/appstore/Scrollkeeper.pkg (see scripts/build-app.sh for the variables).
 appstore:
+	swift package resolve
 	CHANNEL=appstore scripts/build-app.sh
 
 # Rewrites the demo library's PDFs from tabletop-kit's DemoLibraryTool (checkouts beside this one).
@@ -38,9 +39,12 @@ demo-pdfs:
 icon:
 	swift scripts/make-icon.swift
 
-# Builds the iPad app and starts it in a simulator. IPAD_SIMULATOR names the simulator.
+# Builds the iPad app and starts it in a simulator, with tabletop-kit's script. Its header lists the settings, such as
+# IPAD_SIMULATOR, which names the simulator.
 ipad-simulator:
-	scripts/run-ipad-simulator.sh
+	swift package resolve
+	.build/checkouts/tabletop-kit/scripts/run-ipad-simulator.sh ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad \
+		CODE_SIGNING_ALLOWED=NO
 
 # Builds the iPad app and installs it on a connected iPad. IPAD names the iPad.
 ipad-install:
@@ -50,17 +54,16 @@ ipad-install:
 # lists the settings, such as IPAD_SIMULATOR and ONLY. The result bundle is ios/build/UITests.xcresult.
 UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
 
-ipad-uitest: $(UITESTS)
-	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
-
-# The kit's checkout, for its scripts.
-$(UITESTS):
+# Resolves the package every time: after a kit bump, .build would still have the old kit's script.
+ipad-uitest:
 	swift package resolve
+	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
 .PHONY: ipad-archive testflight
 ipad-archive:
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/archive-ios.sh ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad build/ipad
 
 # Uploads the newest build (the .ipa from ipad-archive or the .pkg from appstore) to TestFlight, with this release's
@@ -71,6 +74,7 @@ TESTFLIGHT_BUILD ?= $(shell ls -t build/ipad/export/*.ipa build/appstore/*.pkg 2
 testflight:
 	@test -f "$(TESTFLIGHT_NOTES)" || { echo "testflight failed: $(TESTFLIGHT_NOTES) not found; set TABLESIDE_STORE"; exit 1; }
 	@test -n "$(TESTFLIGHT_BUILD)" || { echo "testflight failed: no build; run make ipad-archive or make appstore"; exit 1; }
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/testflight.sh io.github.scooper4711.Scrollkeeper "$(TESTFLIGHT_BUILD)" "$(TESTFLIGHT_NOTES)"
 
 clean:
