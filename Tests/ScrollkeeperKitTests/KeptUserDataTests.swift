@@ -34,6 +34,18 @@ import Testing
         #expect(try harness.text(of: "choices.json") == "{\(laterChoice),\"PZO2E\":{\"productLine\":\"fiction\"}}")
     }
 
+    /// A key this version doesn't know is read as a game's name, and must be stored as the same text.
+    @Test func aGameFromALaterVersionIsStoredUnchangedWhenAnotherTitleChanges() async throws {
+        let laterGame = #""PZO1E":{"gameSystem":"starfinder3"}"#
+        try harness.write(Data("{\(laterGame)}".utf8), to: "choices.json")
+        let store = await harness.makeSyncedStore()
+
+        store.setProductLine(.fiction, for: "PZO2E")
+        await store.waitUntilIdle()
+
+        #expect(try harness.text(of: "choices.json") == "{\(laterGame),\"PZO2E\":{\"productLine\":\"fiction\"}}")
+    }
+
     @Test func aTypeFromALaterVersionStaysWhenTheGameChangesAndGoesWhenATypeIsChosen() async throws {
         try harness.write(laterChoices, to: "choices.json")
         let store = await harness.makeSyncedStore()
