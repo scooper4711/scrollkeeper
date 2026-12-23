@@ -25,16 +25,21 @@ extension LibraryStore {
         }
     }
 
-    /// Fetches, for every account, only entitlements newer than the ones already known.
+    /// Fetches, for every account, only entitlements newer than the ones already known. A library that isn't known
+    /// to the end is listed in full instead: a refresh stops at the first known page, so it would miss the rest.
     public func startRefresh() {
         for source in setUpSources {
-            guard let provider = providers[source] else { continue }
+            guard let provider = providers[source], environment.settings.hasCompletedFullSync(for: source) else {
+                startFullSync(of: source)
+                continue
+            }
             let known = Set(snapshot.entitlements.filter { $0.source == source }.map(\.packageID))
             let progress = SyncProgress(isRunning: true, total: syncs[source]?.total ?? 0, isRefresh: true)
             runSync(of: source, from: progress) { store in
                 try await provider.fetchNew(knownIDs: known) { page in
                     await store.merge(page, from: source)
                 }
+                store.environment.settings.markFullSyncCompleted(for: source)
             }
         }
     }
@@ -112,8 +117,13 @@ extension LibraryStore {
                 added.append(entitlement)
             }
         }
-        snapshot.entitlements.append(contentsOf: added)
         var progress = syncs[source] ?? SyncProgress()
+        if progress.isRefresh, !added.isEmpty {
+            // Until the refresh reaches its end, older new titles may be missing below these. Noted before these can
+            // be saved, because nothing runs at the end of a check when the system ends the app (#177).
+            environment.settings.forgetFullSync(for: source)
+        }
+        snapshot.entitlements.append(contentsOf: added)
         // Pages in order give their number; a store without a total shows the pages read instead.
         progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
         if progress.isRefresh {

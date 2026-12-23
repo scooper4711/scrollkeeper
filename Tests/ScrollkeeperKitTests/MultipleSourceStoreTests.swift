@@ -90,7 +90,7 @@ import TablesideAccounts
         #expect(store.account == .signedOut)
         #expect(store.items.map(\.id) == ["DT1"])
         #expect(harness.credentials.load() == nil)
-        #expect(!harness.environment.settings.hasCompletedFullSync)
+        #expect(!harness.environment.settings.hasCompletedFullSync(for: .paizo))
     }
 
     @Test func signingInToTheSecondStoreStoresTheKeyAndSyncs() async throws {

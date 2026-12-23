@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   example after going back to an older version. The app tells you, leaves the file as it is, and lets you start over.
 - Asking for a title from another Tableside Toolkit app works without a Paizo account, for your DriveThruRPG titles
   and the free ones.
+- New titles no longer stay missing when Check for New Titles is cut off partway, for example by a lost connection. The
+  next check finds the rest.
 
 ## [2.2.0] - 2026-12-19
 
