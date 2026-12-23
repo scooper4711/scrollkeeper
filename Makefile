@@ -46,9 +46,16 @@ ipad-simulator:
 ipad-install:
 	scripts/install-ipad.sh
 
-# Runs the iPad UI tests in a simulator, against the app's built-in demo library.
-ipad-uitest:
-	scripts/run-ipad-uitests.sh
+# Runs the iPad UI tests in a simulator, against the app's built-in demo library, with tabletop-kit's script. Its header
+# lists the settings, such as IPAD_SIMULATOR and ONLY. The result bundle is ios/build/UITests.xcresult.
+UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
+
+ipad-uitest: $(UITESTS)
+	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
+
+# The kit's checkout, for its scripts.
+$(UITESTS):
+	swift package resolve
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
