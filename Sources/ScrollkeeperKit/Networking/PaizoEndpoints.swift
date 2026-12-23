@@ -19,16 +19,24 @@ public struct PaizoEndpoints: Sendable, Equatable {
         appID: "rpb6179oxtn7up8olq2q0d8kt0iamgc"
     )
 
-    /// The store's library page publishes the app address and id; use them when present.
+    /// The store's library page publishes the app address and id; use them when present. Library requests carry the
+    /// customer's token, so an address that isn't Paizo's own is not taken: the known one stays.
     public func applying(libraryPageHTML html: String) -> PaizoEndpoints {
         var updated = self
-        if let address = Self.appURLPattern.captures(in: html).last, let url = URL(string: address) {
+        if let address = Self.appURLPattern.captures(in: html).last, let url = URL(string: address),
+           Self.isPaizos(url) {
             updated.app = url
         }
         if let identifier = Self.appIDPattern.captures(in: html).last {
             updated.appID = identifier
         }
         return updated
+    }
+
+    /// True for paizo.com and its subdomains, with nothing before or after the host.
+    private static func isPaizos(_ url: URL) -> Bool {
+        guard let host = url.host()?.lowercased(), url.user() == nil, url.port == nil else { return false }
+        return host == "paizo.com" || host.hasSuffix(".paizo.com")
     }
 
     func storeURL(_ path: String, query: [URLQueryItem] = []) -> URL {
