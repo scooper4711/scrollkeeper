@@ -79,6 +79,7 @@ final class DemoLibraryUITests: XCTestCase {
         app.buttons["filter-button"].firstMatch.tap()
         app.chooseFilters(["Level 1", "Level 2", "Level 3"], in: "Level")
         app.keepScreenshot(named: "filters open")
+        XCTAssertTrue(app.buttons["filter-panel-clear"].isHittable, "Clear Filters is out of reach")
         app.chooseFilters(["Bounties"], in: "Type")
         app.closeFiltersOnAnIPad()
 
@@ -104,7 +105,9 @@ extension XCUIApplication {
         panel.buttons[filter].tap()
         for value in values {
             let choice = panel.buttons[value]
-            for _ in 0..<8 where !choice.waitForExistence(timeout: 1) || !choice.isHittable {
+            // A row behind Clear Filters counts as hittable, but a tap there misses it.
+            let bottom = buttons["filter-panel-clear"].frame.minY
+            for _ in 0..<8 where !choice.waitForExistence(timeout: 1) || choice.frame.maxY > bottom {
                 panel.swipeUp(velocity: .slow)
             }
             choice.tap()

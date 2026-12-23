@@ -498,7 +498,8 @@ is parked. It signs in and out through `LibraryStore`:
 - `LibraryWindow` — `NavigationSplitView`: sidebar of filters, content in the
   chosen view mode, detail pane.
 - `FilterButton`, `FilterPanel` — the filters of `LibraryQuery`, which are sets kept in memory only; an empty set
-  means any. A popover on the Mac and iPad and a sheet on the iPhone, because a menu didn't stay open: on iOS 27.2
+  means any. A popover on the Mac and iPad, which shrinks on a low screen, and a sheet on the iPhone, also on
+  its side, where the opened filter scrolls to the top, because a menu didn't stay open: on iOS 27.2
   `menuActionDismissBehavior(.disabled)` made no difference to a toolbar menu with submenus, though it works in
   Field Guide's filters sheet. `LibraryQuery.choiceLabel` words a row as Field Guide's filters do.
 - `ActiveFiltersBar` — which filters are on (`LibraryQuery.activeFilters`), above the titles while any is.

@@ -32,6 +32,7 @@ struct LibraryWindow: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.verticalSizeClass) private var heightClass
     #endif
     @AppStorage("viewMode") private var viewMode = ViewMode.covers
     #if os(macOS)
@@ -170,6 +171,15 @@ struct LibraryWindow: View {
         #endif
     }
 
+    /// A large iPhone on its side shows more than one column, but is too low for the filters' popover.
+    private var showsFiltersAsSheet: Bool {
+        #if os(iOS)
+        showsOneColumn || heightClass == .compact
+        #else
+        false
+        #endif
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if showsOneColumn {
             phoneToolbar
@@ -181,7 +191,7 @@ struct LibraryWindow: View {
     /// An iPhone's bar has room for the title and two buttons; the rest is in a menu. Choosing a title opens its
     /// details there, so it has no Details button.
     @ToolbarContentBuilder private var phoneToolbar: some ToolbarContent {
-        ToolbarItem { FilterButton(pulse: filterPulse, showsOneColumn: showsOneColumn) }
+        ToolbarItem { FilterButton(pulse: filterPulse, showsSheet: showsFiltersAsSheet) }
         ToolbarItem { DownloadsButton() }
         ToolbarItem {
             Menu {
@@ -212,7 +222,7 @@ struct LibraryWindow: View {
             #endif
             .help("Show the library as covers, a list or columns")
         }
-        ToolbarItem { FilterButton(pulse: filterPulse, showsOneColumn: showsOneColumn) }
+        ToolbarItem { FilterButton(pulse: filterPulse, showsSheet: showsFiltersAsSheet) }
         ToolbarItem { DownloadsButton() }
         ToolbarItem { refreshButton }
         #if !os(macOS)

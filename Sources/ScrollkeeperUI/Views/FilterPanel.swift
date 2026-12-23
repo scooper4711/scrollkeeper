@@ -7,8 +7,8 @@ struct FilterButton: View {
     @Environment(LibraryStore.self) private var store
     /// Changes when the button should draw attention to itself.
     let pulse: Int
-    /// Whether the window shows one column at a time, as on an iPhone, where the panel is a sheet.
-    let showsOneColumn: Bool
+    /// Whether the panel is a sheet, as on an iPhone, rather than a popover.
+    let showsSheet: Bool
     @State private var showsPanel = false
 
     var body: some View {
@@ -31,13 +31,17 @@ struct FilterButton: View {
         .accessibilityLabel(spokenName)
         .accessibilityIdentifier("filter-button")
         .help("Filter by store, game, type, format, level or download state")
-        .popover(isPresented: $showsPanel, arrowEdge: .bottom) {
-            if showsOneColumn {
-                FilterSheet().environment(store)
-            } else {
-                FilterPanel().frame(width: 320, height: 640).environment(store)
-            }
+        // A sheet of its own: a large iPhone on its side keeps a popover, squeezed to a strip.
+        .sheet(isPresented: isShowing(asSheet: true)) { FilterSheet().environment(store) }
+        .popover(isPresented: isShowing(asSheet: false), arrowEdge: .bottom) {
+            // An ideal height, so a low screen or window can shrink the panel and its list scrolls.
+            FilterPanel().frame(width: 320).frame(idealHeight: 640, maxHeight: 640).environment(store)
         }
+    }
+
+    /// Whether the panel is open in this form, the sheet or the popover.
+    private func isShowing(asSheet: Bool) -> Binding<Bool> {
+        Binding { showsPanel && showsSheet == asSheet } set: { showsPanel = $0 }
     }
 }
 
@@ -62,10 +66,32 @@ private struct FilterSheet: View {
 struct FilterPanel: View {
     @Environment(LibraryStore.self) private var store
     @State private var openFilter: String?
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var heightClass
+    #endif
 
     var body: some View {
+        ScrollViewReader { reader in
+            filters.onChange(of: openFilter) {
+                // An iPhone on its side is so low that the values of a filter would open out of sight.
+                if isLow, let openFilter {
+                    withAnimation { reader.scrollTo(openFilter, anchor: .top) }
+                }
+            }
+        }
+    }
+
+    private var isLow: Bool {
+        #if os(iOS)
+        heightClass == .compact
+        #else
+        false
+        #endif
+    }
+
+    private var filters: some View {
         @Bindable var store = store
-        List {
+        return List {
             if store.showsSourceFilter {
                 FilterValues(name: "Store", values: store.setUpSources, chosen: $store.query.sources,
                              openFilter: $openFilter) { $0.label }
@@ -123,6 +149,7 @@ private struct FilterValues<Value: Hashable>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .id(name)
         .accessibilityLabel(name)
         .accessibilityValue(LibraryQuery.choiceLabel(chosen.map(label)))
         .accessibilityHint(isOpen ? "Hides the choices" : "Shows the choices")
