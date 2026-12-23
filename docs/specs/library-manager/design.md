@@ -284,6 +284,8 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
 - **Refresh**: pages in order, stopping at the first page that contains no
   unknown entitlement. Each `SyncPage` carries its page number, and the store
   keeps `SyncProgress.pagesChecked` and `newDownloads` for the status bar.
+  Its first new entitlement clears the source's `hasCompletedFullSync(for:)`, and its end sets it again, so after one
+  that was cut off, even by the system ending the app, the next sync or launch is a full one (requirement 2.10). An older version reads the same key and does a full sync at launch.
 - Each page is tried twice. A token reported as expired is renewed once, and a
   download request that fails with a server error is repeated once with a
   renewed token.

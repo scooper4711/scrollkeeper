@@ -130,14 +130,14 @@ import TablesideAccounts
         let interrupted = await harness.makeSyncedStore()
         #expect(interrupted.items.count == 1)
         #expect(!interrupted.sync.failure.isEmpty)
-        #expect(!harness.environment.settings.hasCompletedFullSync)
+        #expect(!harness.environment.settings.hasCompletedFullSync(for: .paizo))
 
         repaired.set()
         let relaunched = await harness.makeSyncedStore()
 
         #expect(relaunched.items.count == 2)
         #expect(relaunched.sync.failure.isEmpty)
-        #expect(harness.environment.settings.hasCompletedFullSync)
+        #expect(harness.environment.settings.hasCompletedFullSync(for: .paizo))
     }
 
     @Test func canceledSyncEndsQuietly() async {
@@ -226,7 +226,7 @@ import TablesideAccounts
         #expect(signedIn.credentials.load() == nil)
         #expect(store.items.isEmpty)
         #expect(covers.storedFileNames().isEmpty)
-        #expect(!signedIn.environment.settings.hasCompletedFullSync)
+        #expect(!signedIn.environment.settings.hasCompletedFullSync(for: .paizo))
         let reopened = signedIn.makeStore()
         await reopened.start()
         #expect(reopened.items.isEmpty)
@@ -266,6 +266,6 @@ import TablesideAccounts
 
         #expect(store.account == .signedIn(email: FakePaizo.account.email))
         #expect(store.items.count == 2)
-        #expect(signedIn.environment.settings.hasCompletedFullSync)
+        #expect(signedIn.environment.settings.hasCompletedFullSync(for: .paizo))
     }
 }

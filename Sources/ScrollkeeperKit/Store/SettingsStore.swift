@@ -55,13 +55,8 @@ public struct SettingsStore: Sendable {
         nonmutating set { defaults.set(newValue, forKey: Self.downloadDirectoryBookmarkKey) }
     }
 
-    /// Whether Paizo's library has been listed to the end (`hasCompletedFullSync(for:)`).
-    public var hasCompletedFullSync: Bool {
-        get { hasCompletedFullSync(for: .paizo) }
-        nonmutating set { defaults.set(newValue, forKey: Self.completedFullSyncKey(for: .paizo)) }
-    }
-
-    /// False until a full sync of the source has run to the end, so an interrupted first sync is started again.
+    /// Whether the source's library is known to the end: false until a full sync has finished, and again from a
+    /// refresh's first new title until its end (#177). The next sync, or the next launch, then lists it in full.
     public func hasCompletedFullSync(for source: LibrarySource) -> Bool {
         defaults.object(forKey: Self.completedFullSyncKey(for: source)) as? Bool ?? false
     }
@@ -70,7 +65,7 @@ public struct SettingsStore: Sendable {
         defaults.set(true, forKey: Self.completedFullSyncKey(for: source))
     }
 
-    /// Makes the next sign-in to the source start with a full sync.
+    /// Makes the source's next sync a full one, at sign-in, at launch or when the user asks for new titles.
     public func forgetFullSync(for source: LibrarySource) {
         defaults.removeObject(forKey: Self.completedFullSyncKey(for: source))
     }
