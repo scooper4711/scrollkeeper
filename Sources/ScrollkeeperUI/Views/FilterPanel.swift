@@ -82,6 +82,8 @@ struct FilterPanel: View {
                          openFilter: $openFilter) { $0.label }
         }
         .listStyle(.plain)
+        // An iPhone can cut the list right between two rows, which hides that it goes on.
+        .scrollIndicatorsFlash(trigger: openFilter)
         .accessibilityIdentifier("filter-panel")
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button("Clear Filters") { store.query.clearFilters() }
