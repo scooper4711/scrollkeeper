@@ -32,7 +32,7 @@ let package = Package(
         .testTarget(
             name: "ScrollkeeperKitTests",
             dependencies: [
-                "ScrollkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
+                "ScrollkeeperKit", "ScrollkeeperUI", .product(name: "TablesideShared", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 // To build archives Finder's `ditto` can't, such as one with an entry outside its folder.
                 .product(name: "ZIPFoundation", package: "ZIPFoundation")
