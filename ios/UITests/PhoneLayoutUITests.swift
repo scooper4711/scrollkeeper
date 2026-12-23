@@ -31,7 +31,7 @@ final class PhoneLayoutUITests: XCTestCase {
     func testChoosingATitleOpensItsDetails() {
         launchDemo(viewMode: "covers")
         app.staticTexts["Sample Adventure: The Lighthouse"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.links["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
     /// The filters are a sheet here (#163): it stays open between choices, and Done closes it.

@@ -35,7 +35,7 @@ struct FilterButton: View {
             if showsOneColumn {
                 FilterSheet().environment(store)
             } else {
-                FilterPanel().frame(width: 320, height: 480).environment(store)
+                FilterPanel().frame(width: 320, height: 640).environment(store)
             }
         }
     }
