@@ -52,6 +52,10 @@ Match the code around your change, and:
 
 `make lint` (SwiftLint, strict) must be clean.
 
+A module holds at most 5,000 lines of code, comments and blank lines not counted, or its own ceiling in
+`code-lines.tsv`; CI fails one that is over. After a build, `ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb`
+shows each one's size. A module may import only what `Package.swift` lists for it, and what those modules depend on.
+
 ### Tests
 
 - New behavior gets tests; a bug fix gets a test that would have caught it.

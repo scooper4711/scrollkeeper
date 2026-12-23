@@ -37,6 +37,12 @@ jobs:
           command -v swiftlint >/dev/null || brew install swiftlint
           swiftlint --strict --quiet
 
+      # A module over 5,000 lines of code fails, or one past its own ceiling in code-lines.tsv.
+      - name: Check the size of each module
+        run: |
+          swift package resolve
+          ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb
+
       - name: Test with coverage gate
         run: scripts/coverage.sh
 
