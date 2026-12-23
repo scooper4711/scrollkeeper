@@ -66,7 +66,7 @@ import TablesideAccounts
         let storage = InMemorySettingsStorage()
         let settings = SettingsStore(storage: storage)
 
-        settings.hasCompletedFullSync = true
+        settings.markFullSyncCompleted(for: .paizo)
         #expect(settings.hasCompletedFullSync(for: .paizo))
         #expect(storage.object(forKey: "hasCompletedFullSync") as? Bool == true)
         #expect(!settings.hasCompletedFullSync(for: .driveThruRPG))
@@ -74,7 +74,7 @@ import TablesideAccounts
         settings.markFullSyncCompleted(for: .driveThruRPG)
         settings.forgetFullSync(for: .paizo)
         #expect(settings.hasCompletedFullSync(for: .driveThruRPG))
-        #expect(!settings.hasCompletedFullSync)
+        #expect(!settings.hasCompletedFullSync(for: .paizo))
     }
 
     @Test func eachSourceHasItsOwnCredentialStore() throws {

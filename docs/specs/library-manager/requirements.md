@@ -81,6 +81,8 @@ once, online or off.
 2.8 The user can cancel a running sync. What was already fetched is kept.
 2.9 A failed page is retried; if it still fails, the sync reports the error and
     keeps what was fetched.
+2.10 A refresh that ends early after finding new entitlements leaves older new
+    ones unlisted. The next refresh, or the next launch, then does a full sync.
 
 ## 3. Artwork and summaries
 
