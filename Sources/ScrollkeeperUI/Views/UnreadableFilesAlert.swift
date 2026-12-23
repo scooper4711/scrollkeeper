@@ -9,7 +9,8 @@ struct UnreadableFilesAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert("Scrollkeeper Can't Read Part of Your Library", isPresented: isShown) {
-            Button("OK") {}
+            // As the cancel button, or iOS adds a Cancel that does the same.
+            Button("OK", role: .cancel) {}
                 .keyboardShortcut(.defaultAction)
             Button("Start Over", role: .destructive) {
                 Task { await store.startOver() }
