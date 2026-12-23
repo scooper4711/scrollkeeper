@@ -29,7 +29,7 @@ extension LibraryStore {
     }
 
     private func setChoice(_ choice: ClassificationChoice, for item: LibraryTitle) {
-        guard choice != item.choice else { return }
+        guard choice != item.choice, canChange(.choices) else { return }
         snapshot.choices[item.id] = choice.isEmpty ? nil : choice
         rebuildItems()
         let choices = snapshot.choices

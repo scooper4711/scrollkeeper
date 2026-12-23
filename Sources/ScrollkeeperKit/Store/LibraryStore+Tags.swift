@@ -17,6 +17,7 @@ extension LibraryStore {
 
     /// Stores the tags and writes them to the title's downloaded files as Finder tags.
     private func setTags(_ tags: [String], for item: LibraryTitle) {
+        guard canChange(.tags) else { return }
         snapshot.tags[item.id] = tags.isEmpty ? nil : tags
         for file in locator.localFiles(for: item) {
             try? tagger.setTags(tags, on: file)
@@ -27,6 +28,7 @@ extension LibraryStore {
 
     /// Picks up Finder tags that were added to downloaded files outside the app.
     func importFinderTags() {
+        guard !unreadableFiles.contains(.tags) else { return }
         var changed = false
         for item in items where downloadedItemIDs.contains(item.id) {
             let onFiles = locator.localFiles(for: item).flatMap(tagger.tags)
