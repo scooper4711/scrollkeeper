@@ -5,7 +5,7 @@ extension LibraryStore {
     /// is missing or out of date. The download goes through the normal queue.
     public func handoffFiles(for request: HandoffRequest) async throws(HandoffError) -> [URL] {
         await waitUntilLoaded()
-        guard account != .signedOut else { throw .signedOut }
+        guard hasAnyAccount || item(id: request.sku) != nil else { throw .signedOut }
         guard let item = item(id: request.sku) else { throw .titleNotFound(sku: request.sku) }
         guard let target = handoffTarget(for: item) else { throw .noEdition(title: item.title) }
         if !isDownloaded(target) || isOutdated(target) {

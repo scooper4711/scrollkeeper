@@ -54,7 +54,8 @@ does the same for any title with a PDF.
 2.6 While a download runs, Scrollkeeper shows the title, so its progress is
     visible.
 2.7 When the request cannot be met, Scrollkeeper says why in an alert: the
-    account is signed out, the title is not in the library, it has no edition
+    title is not in the library (and no store's account is signed in, when
+    that is so), it has no edition
     to download, the download failed, the requesting app is not installed, or
     the download holds no file the requesting app can open. When the
     requesting app is not installed, the alert offers its page in the Mac App

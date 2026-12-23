@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   duplicate package - disregard": they are named after the book, and a file already downloaded is renamed to match.
 - Your tags, and the types and games you chose, are no longer lost when Scrollkeeper can't read their file, for
   example after going back to an older version. The app tells you, leaves the file as it is, and lets you start over.
+- Asking for a title from another Tableside Toolkit app works without a Paizo account, for your DriveThruRPG titles
+  and the free ones.
 
 ## [2.2.0] - 2026-12-19
 
