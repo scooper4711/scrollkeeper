@@ -57,6 +57,7 @@ import Testing
 
     @Test(arguments: [
         HandoffError.unrecognizedLink, .unknownApp("x"), .signedOut, .titleNotFound(sku: "S"),
+        .titleNotFound(sku: "S", missingAccount: .paizo),
         .noEdition(title: "T"), .downloadFailed(title: "T", reason: "R"), .cancelled(title: "T"),
         .noAcceptedFiles(title: "T", app: "A"), .appNotInstalled(.pluck), .openFailed(app: .pluck, reason: "R"),
         .noCatalog,
@@ -228,11 +229,46 @@ import Testing
         #expect(try await store.handoffFiles(for: request(sku)).count == 1)
     }
 
-    @Test func anUnknownTitleIsNotFoundWithAnyAccount() async {
+    /// #174: checking for new titles can't help when the title's own store has no account here.
+    @Test func aPaizoTitleWithOnlyADriveThruRPGAccountNamesPaizo() async {
         let store = await driveThruRPGOnly().makeSyncedStore()
-        await #expect(throws: HandoffError.titleNotFound(sku: "NOPE")) {
-            try await store.handoffFiles(for: request("NOPE"))
+        await #expect(throws: HandoffError.titleNotFound(sku: "PZO1E", missingAccount: .paizo)) {
+            try await store.handoffFiles(for: request("PZO1E"))
         }
+    }
+
+    @Test func aDriveThruRPGTitleWithOnlyAPaizoAccountNamesDriveThruRPG() async {
+        let store = await harness.makeSyncedStore()
+        await #expect(throws: HandoffError.titleNotFound(sku: "dtrpg-1", missingAccount: .driveThruRPG)) {
+            try await store.handoffFiles(for: request("dtrpg-1"))
+        }
+    }
+
+    @Test func aMissingDriveThruRPGTitleNamesNoStoreWhenItHasAnAccount() async {
+        let store = await driveThruRPGOnly().makeSyncedStore()
+        await #expect(throws: HandoffError.titleNotFound(sku: "dtrpg-1")) {
+            try await store.handoffFiles(for: request("dtrpg-1"))
+        }
+    }
+
+    /// No account can be added for MyMiniFactory, so the message doesn't ask for one.
+    @Test func aMissingMyMiniFactoryTitleNamesNoStore() async {
+        let store = await harness.makeSyncedStore()
+        await #expect(throws: HandoffError.titleNotFound(sku: "mmf-1")) {
+            try await store.handoffFiles(for: request("mmf-1"))
+        }
+    }
+
+    /// A Paizo book may also be bought at DriveThruRPG and not be listed yet, so its message says both.
+    @Test(arguments: [
+        (HandoffError.titleNotFound(sku: "S", missingAccount: .paizo),
+         "If you bought it from Paizo, add your Paizo account. Otherwise, check for new titles and try again."),
+        (.titleNotFound(sku: "S", missingAccount: .driveThruRPG),
+         "If you bought it from DriveThruRPG, add your DriveThruRPG account and try again."),
+        (.titleNotFound(sku: "S"), "Check for new titles and try again.")
+    ])
+    func aMissingTitleSaysWhatHelps(error: HandoffError, advice: String) {
+        #expect(error.errorDescription == "Opening the title failed: S is not in your library. " + advice)
     }
 
     private func driveThruRPGOnly() -> StoreHarness {
