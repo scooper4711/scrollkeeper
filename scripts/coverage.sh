@@ -8,7 +8,9 @@ set -eu
 THRESHOLD="${COVERAGE_THRESHOLD:-80}"
 cd "$(dirname "$0")/.."
 
-swift test --enable-code-coverage --quiet
+# The import check fails the build when a target imports a module that neither Package.swift lists for it nor
+# one of its listed dependencies brings along.
+swift test --explicit-target-dependency-import-check error --enable-code-coverage --quiet
 
 BIN_PATH="$(swift build --show-bin-path)"
 PROFILE="$BIN_PATH/codecov/default.profdata"
