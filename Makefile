@@ -50,12 +50,10 @@ ipad-install:
 # lists the settings, such as IPAD_SIMULATOR and ONLY. The result bundle is ios/build/UITests.xcresult.
 UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
 
-ipad-uitest: $(UITESTS)
-	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
-
-# The kit's checkout, for its scripts.
-$(UITESTS):
+# Resolves the package every time: after a kit bump, .build would still have the old kit's script.
+ipad-uitest:
 	swift package resolve
+	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
