@@ -250,6 +250,15 @@ once, online or off.
     a tag changes and when a file finishes downloading.
 8.4 Finder tags added to a downloaded file outside the app are picked up as
     tags on the title when the app loads the catalog.
+8.5 When the file with the tags, or the one with the chosen types and games
+    (7.7), is there but can't be read, it is never written over: not at
+    launch, and not by a change, which is refused. The user is told at launch
+    and at each refused change, and can start over. That renames the file,
+    never deletes it, and begins an empty one. A missing file is an empty
+    one.
+8.6 A type chosen in a later version, which this one doesn't know, leaves the
+    other choices readable. The title keeps its automatic type, and the
+    choice is stored again unchanged until the user chooses another type.
 
 ## 9. Quality
 

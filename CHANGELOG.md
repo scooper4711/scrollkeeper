@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Starfinder Player Core and Lost Omens: Draconic Codex no longer show downloads named "Test" or "Accidental
   duplicate package - disregard": they are named after the book, and a file already downloaded is renamed to match.
+- Your tags, and the types and games you chose, are no longer lost when Scrollkeeper can't read their file, for
+  example after going back to an older version. The app tells you, leaves the file as it is, and lets you start over.
 
 ## [2.2.0] - 2026-12-19
 

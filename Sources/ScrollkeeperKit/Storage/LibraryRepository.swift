@@ -1,20 +1,35 @@
 import Foundation
 
+/// The files with what the user entered, which no store can give back.
+public enum UserDataFile: String, CaseIterable, Sendable {
+    case tags = "userdata.json"
+    case choices = "choices.json"
+}
+
+/// A save was refused because the stored file is there but couldn't be read (#169).
+struct UnreadableFileError: Error {
+    let operation: String
+    let file: UserDataFile
+}
+
 /// Reads and writes the catalog as JSON files in the app's data directory.
 public actor LibraryRepository {
     private let directory: URL
+    /// The files `load` found but couldn't read. They are never written over, or what the user entered would be gone.
+    public private(set) var unreadableFiles: Set<UserDataFile> = []
 
     public init(directory: URL) {
         self.directory = directory
     }
 
-    /// The stored catalog. Files that are missing or unreadable give empty parts.
+    /// The stored catalog. Files that are missing or unreadable give empty parts; `unreadableFiles` then names the
+    /// user's own.
     public func load() -> CatalogSnapshot {
         CatalogSnapshot(
             entitlements: read("catalog.json") ?? [],
             metadata: read("metadata.json") ?? [:],
-            tags: read("userdata.json") ?? [:],
-            choices: read("choices.json") ?? [:]
+            tags: readUserData(.tags),
+            choices: readUserData(.choices)
         )
     }
 
@@ -36,11 +51,22 @@ public actor LibraryRepository {
     }
 
     public func save(tags: [String: [String]]) throws {
-        try write(tags, to: "userdata.json")
+        try write(tags, to: .tags)
     }
 
     public func save(choices: [String: ClassificationChoice]) throws {
-        try write(choices, to: "choices.json")
+        try write(choices, to: .choices)
+    }
+
+    /// Renames an unreadable file to a free name beside it, so that a new one can be written. It is never deleted.
+    public func setAside(_ file: UserDataFile) throws {
+        let url = directory.appending(path: file.rawValue)
+        let name = url.deletingPathExtension().lastPathComponent
+        let free = (1...).lazy.map { self.directory.appending(path: "\(name)-unreadable-\($0).json") }
+            .first { !FileManager.default.fileExists(atPath: $0.path) }
+        guard let free else { return }
+        try FileManager.default.moveItem(at: url, to: free)
+        unreadableFiles.remove(file)
     }
 
     /// Deletes what was fetched from the account: the catalog, the metadata and the update checks.
@@ -55,6 +81,22 @@ public actor LibraryRepository {
     }
 
     private static let accountFileNames = ["catalog.json", "metadata.json", "updatechecks.json"]
+
+    private func readUserData<Value: Decodable>(_ file: UserDataFile) -> [String: Value] {
+        let stored: [String: Value]? = read(file.rawValue)
+        let isThere = FileManager.default.fileExists(atPath: directory.appending(path: file.rawValue).path)
+        if stored == nil, isThere {
+            unreadableFiles.insert(file)
+        }
+        return stored ?? [:]
+    }
+
+    private func write(_ value: some Encodable, to file: UserDataFile) throws {
+        guard !unreadableFiles.contains(file) else {
+            throw UnreadableFileError(operation: "Saving", file: file)
+        }
+        try write(value, to: file.rawValue)
+    }
 
     private func read<Value: Decodable>(_ name: String) -> Value? {
         guard let data = try? Data(contentsOf: directory.appending(path: name)) else { return nil }

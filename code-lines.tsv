@@ -1,1 +1,1 @@
-ScrollkeeperKit	6009	Over the limit when the check arrived
+ScrollkeeperKit	6077	Over the limit when the check arrived (6009). Raised by 68 for #169, a fix that keeps the tags and choices a user can't get back; #170 is the first cut to bring it down
