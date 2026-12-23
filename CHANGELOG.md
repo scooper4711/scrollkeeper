@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Your tags, and the types and games you chose, are no longer lost when Scrollkeeper can't read their file, for
   example after going back to an older version. The app tells you, leaves the file as it is, and lets you start over.
 - Asking for a title from another Tableside Toolkit app works without a Paizo account, for your DriveThruRPG titles
-  and the free ones.
+  and the free ones. When the title isn't in your library and its store has no account here, the message says which
+  account to add.
 - New titles no longer stay missing when Check for New Titles is cut off partway, for example by a lost connection. The
   next check finds the rest.
 

@@ -21,13 +21,6 @@ struct TextPattern: Sendable {
         }
     }
 
-    /// The first capture group of every match.
-    func allFirstCaptures(in text: String) -> [String] {
-        regex.matches(in: text, range: fullRange(of: text)).compactMap { match in
-            Range(match.range(at: 1), in: text).map { String(text[$0]) }
-        }
-    }
-
     func removingMatches(in text: String) -> String {
         replacingMatches(in: text, with: "")
     }

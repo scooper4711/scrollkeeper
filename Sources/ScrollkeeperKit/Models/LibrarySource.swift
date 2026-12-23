@@ -41,9 +41,13 @@ public enum LibrarySource: String, Codable, CaseIterable, Sendable {
 }
 
 extension LibrarySource {
+    /// The store a title key is from. DriveThruRPG sells Paizo's books too, and those have Paizo's keys.
+    init(titleKey: String) {
+        self = DriveThruProductInfo.isDriveThruKey(titleKey) ? .driveThruRPG
+            : MyMiniFactoryMapping.isMyMiniFactoryKey(titleKey) ? .myMiniFactory : .paizo
+    }
+
     /// True for a title key only a store other than Paizo knows (`dtrpg-…`, `mmf-…`): the Paizo store isn't asked
     /// about it, and only its own store describes it.
-    public static func isStoreOnlyKey(_ key: String) -> Bool {
-        DriveThruProductInfo.isDriveThruKey(key) || MyMiniFactoryMapping.isMyMiniFactoryKey(key)
-    }
+    public static func isStoreOnlyKey(_ key: String) -> Bool { LibrarySource(titleKey: key) != .paizo }
 }
