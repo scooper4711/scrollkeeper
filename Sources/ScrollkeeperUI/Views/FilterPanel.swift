@@ -31,6 +31,8 @@ struct FilterButton: View {
         .accessibilityLabel(spokenName)
         .accessibilityIdentifier("filter-button")
         .help("Filter by store, game, type, format, level or download state")
+        // An iPad window made narrow changes the form: close, rather than leave a button that seems dead.
+        .onChange(of: showsSheet) { showsPanel = false }
         // A sheet of its own: a large iPhone on its side keeps a popover, squeezed to a strip.
         .sheet(isPresented: isShowing(asSheet: true)) { FilterSheet().environment(store) }
         .popover(isPresented: isShowing(asSheet: false), arrowEdge: .bottom) {
