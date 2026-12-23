@@ -219,6 +219,33 @@ import Testing
         }
     }
 
+    /// #172: with only a DriveThruRPG account, its titles and the free ones are asked for as with Paizo's.
+    @Test(arguments: ["DT1", BuiltInTitles.webSupplementSKU])
+    func aTitleInTheLibraryNeedsNoPaizoAccount(sku: String) async throws {
+        let store = await driveThruRPGOnly().makeSyncedStore()
+        #expect(store.account == .signedOut)
+
+        #expect(try await store.handoffFiles(for: request(sku)).count == 1)
+    }
+
+    @Test func anUnknownTitleIsNotFoundWithAnyAccount() async {
+        let store = await driveThruRPGOnly().makeSyncedStore()
+        await #expect(throws: HandoffError.titleNotFound(sku: "NOPE")) {
+            try await store.handoffFiles(for: request("NOPE"))
+        }
+    }
+
+    private func driveThruRPGOnly() -> StoreHarness {
+        let harness = StoreHarness(account: nil)
+        let book = FakeProvider.entitlement("Third Party Book", sku: "DT1")
+        harness.otherProviders[.driveThruRPG] = FakeProvider(library: [book])
+        harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore(.applicationKey(FakeProvider.acceptedKey))
+        harness.builtInTitles = BuiltInTitles.all
+        harness.paizo.http.on(FakeProvider.downloadHost, text: "%PDF-fake")
+        harness.paizo.http.on(BuiltInTitles.webSupplement.entitlement.filePath, text: "%PDF-free")
+        return harness
+    }
+
     @Test func refusesWhenSignedOut() async {
         let store = StoreHarness(account: nil).makeStore()
         await store.start()
