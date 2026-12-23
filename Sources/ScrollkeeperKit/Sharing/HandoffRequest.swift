@@ -37,14 +37,8 @@ public enum HandoffApp: String, CaseIterable, Sendable {
         }
     }
 
-    /// The scheme of the links that tell the app how its request is going (`HandoffStatus`).
-    public var statusScheme: String {
-        switch self {
-        case .mapsmith: "mapsmith"
-        case .pluck: "pluck"
-        case .fieldguide: "fieldguide"
-        }
-    }
+    /// The scheme of the links that tell the app how its request is going (`HandoffStatus`): the same as its app key.
+    public var statusScheme: String { rawValue }
 
     /// Whether the app's list of titles (`TitleIndex`) includes the title: Mapsmith lists maps only, so
     /// it doesn't offer rulebooks whose PDFs it could open but has no use for.
@@ -130,7 +124,8 @@ public enum HandoffError: Error, Equatable, LocalizedError {
     case unrecognizedLink
     case unknownApp(String)
     case signedOut
-    case titleNotFound(sku: String)
+    /// `missingAccount` is the title's store when it has no account here, and so may be why.
+    case titleNotFound(sku: String, missingAccount: LibrarySource? = nil)
     case noEdition(title: String)
     case downloadFailed(title: String, reason: String)
     case cancelled(title: String)
@@ -153,7 +148,12 @@ public enum HandoffError: Error, Equatable, LocalizedError {
             "Opening the link failed: \"\(key)\" is not an app Scrollkeeper opens files in."
         case .signedOut:
             "Opening the title failed: no account is signed in. Sign in to the store you bought it from and try again."
-        case let .titleNotFound(sku):
+        case let .titleNotFound(sku, store?):
+            // DriveThruRPG sells Paizo's books too, so one that is missing may only be new there.
+            "Opening the title failed: \(sku) is not in your library. If you bought it from \(store.label), "
+                + "add your \(store.label) account"
+                + (store == .paizo ? ". Otherwise, check for new titles and try again." : " and try again.")
+        case let .titleNotFound(sku, nil):
             "Opening the title failed: \(sku) is not in your library. Check for new titles and try again."
         case let .noEdition(title):
             "Opening \(title) failed: it has no edition that can be downloaded here."

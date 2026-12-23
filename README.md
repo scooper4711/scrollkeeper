@@ -5,7 +5,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=scooper4711_scrollkeeper&metric=coverage)](https://sonarcloud.io/summary/new_code?id=scooper4711_scrollkeeper)
 [![GitHub Release](https://img.shields.io/github/v/release/scooper4711/scrollkeeper)](https://github.com/scooper4711/scrollkeeper/releases)
 [![GitHub Downloads](https://img.shields.io/github/downloads/scooper4711/scrollkeeper/total)](https://github.com/scooper4711/scrollkeeper/releases)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20iPadOS%2017%2B%20%7C%20iOS%2017%2B-informational)](#requirements)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2015%2B%20%7C%20iPadOS%2018%2B%20%7C%20iOS%2018%2B-informational)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Have you bought Paizo PDFs for years and now can't find the one you need? On paizo.com your purchases are one
@@ -41,7 +41,6 @@ It is free and open source, and it only accesses files that your own account is 
 - Automatic classification: adventure paths, stand-alone adventures, society
   scenarios (with season or year), maps, rulebooks, fiction and more.
 - Tags that are written to the downloaded files as Finder tags.
-- Checks for a newer version on request and offers to download it (Mac).
 - Download or open a title straight from the grid or list by pointing at it.
   Downloads run five at a time, with a list to watch and cancel them.
 - Downloaded files are kept on disk and can be opened straight from the app,
@@ -54,22 +53,12 @@ It is free and open source, and it only accesses files that your own account is 
 
 macOS 15 or later, iPadOS 18 or later, or iOS 18 or later on the iPhone.
 
-## Installing a release
+## Installing
 
-Download the disk image from the
-[releases page](https://github.com/scooper4711/scrollkeeper/releases), open it
-and drag Scrollkeeper to Applications.
+Get Scrollkeeper from the [App Store](https://apps.apple.com/app/id6832744760), for the Mac, the iPad and the
+iPhone. Updates come from there too.
 
-Releases are signed with the Developer ID and notarized by Apple, so macOS opens
-them like any other app. Older releases aren't, and macOS blocks them the first
-time:
-
-1. Open Scrollkeeper once. macOS says it cannot be opened; click Done.
-2. Open System Settings › Privacy & Security and scroll down to the message
-   about Scrollkeeper.
-3. Click Open Anyway and confirm.
-
-After that it opens normally.
+The disk images on the [releases page](https://github.com/scooper4711/scrollkeeper/releases) end with version 2.0.1.
 
 ## Tableside Toolkit
 

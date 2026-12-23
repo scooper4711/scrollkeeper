@@ -28,6 +28,9 @@ Launch with `-ScrollkeeperDemo` (`open build/Scrollkeeper.app --args -Scrollkeep
 titles, without a Paizo account. `make ipad-simulator` runs the iPad app and `make ipad-uitest` its interface tests.
 Never commit credentials, cookies or anything from a real account, in code, tests or screenshots.
 
+Scrollkeeper for Android follows the same rules for sorting, grouping and naming titles, and tests them against
+`Tests/RuleCases/rules.json`. `RuleCaseTests` says how to add a case or record a changed rule.
+
 Other apps rely on Scrollkeeper's hand-off links (`scrollkeeper://`) and title lists, described in
 `docs/specs/app-handoff/`. A change to them must keep working with the apps already released.
 

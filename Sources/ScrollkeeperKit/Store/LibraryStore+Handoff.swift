@@ -5,8 +5,7 @@ extension LibraryStore {
     /// is missing or out of date. The download goes through the normal queue.
     public func handoffFiles(for request: HandoffRequest) async throws(HandoffError) -> [URL] {
         await waitUntilLoaded()
-        guard hasAnyAccount || item(id: request.sku) != nil else { throw .signedOut }
-        guard let item = item(id: request.sku) else { throw .titleNotFound(sku: request.sku) }
+        guard let item = item(id: request.sku) else { throw reasonForMissing(request.sku) }
         guard let target = handoffTarget(for: item) else { throw .noEdition(title: item.title) }
         if !isDownloaded(target) || isOutdated(target) {
             download(target)
@@ -16,6 +15,14 @@ extension LibraryStore {
         let files = request.app.filesToSend(from: files(in: target))
         guard !files.isEmpty else { throw .noAcceptedFiles(title: item.title, app: request.app.name) }
         return files
+    }
+
+    /// Names the title's store when its account is what's missing. Not MyMiniFactory: no account can be added for it.
+    private func reasonForMissing(_ sku: String) -> HandoffError {
+        guard hasAnyAccount else { return .signedOut }
+        let store = LibrarySource(titleKey: sku)
+        let lacksAccount = store != .myMiniFactory && account(for: store) == .signedOut
+        return .titleNotFound(sku: sku, missingAccount: lacksAccount ? store : nil)
     }
 
     /// Writes the list of titles `app` can open and returns where it is, for handing to the app.

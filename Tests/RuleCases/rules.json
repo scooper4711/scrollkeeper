@@ -1,0 +1,3597 @@
+{
+  "classify" : [
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 175,
+        "part" : "1 of 3",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Quest for the Frozen Flame"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path #175: Broken Tusk Moon (Quest for the Frozen Flame 1 of 3)"
+      },
+      "name" : "type: Pathfinder Adventure Path #175: Broken Tusk Moon (Quest for the Frozen Flame 1 of 3)"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "War for the Crown"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path: War for the Crown Player's Guide"
+      },
+      "name" : "type: Pathfinder Adventure Path: War for the Crown Player's Guide"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventure",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Module: Cradle of Night"
+      },
+      "name" : "type: Pathfinder Module: Cradle of Night"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventure",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Starfinder Adventure: Redshift Rally"
+      },
+      "name" : "type: Starfinder Adventure: Redshift Rally"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 25,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 3,
+        "series" : "Season 3"
+      },
+      "input" : {
+        "title" : "Pathfinder Society Scenario #3-25: Storming the Diamond Gate"
+      },
+      "name" : "type: Pathfinder Society Scenario #3-25: Storming the Diamond Gate"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 99,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 5,
+        "series" : "Season 5"
+      },
+      "input" : {
+        "title" : "Starfinder Society Special #5-99: Battle for the Bulwark"
+      },
+      "name" : "type: Starfinder Society Special #5-99: Battle for the Bulwark"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Starfinder Second Edition Playtest Scenario 2: It Came from the Vast!"
+      },
+      "name" : "type: Starfinder Second Edition Playtest Scenario 2: It Came from the Vast!"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 16,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 2,
+        "series" : "Season 2"
+      },
+      "input" : {
+        "title" : "Starfinder Scenario #2-16: A Scoured Home"
+      },
+      "name" : "type: Starfinder Scenario #2-16: A Scoured Home"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Special: Race for the Runecarved Key"
+      },
+      "name" : "type: Pathfinder Special: Race for the Runecarved Key"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 17,
+        "part" : "",
+        "productLine" : "quest",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Quest (Series 2) #17: Escorting a Mirage"
+      },
+      "name" : "type: Pathfinder Quest (Series 2) #17: Escorting a Mirage"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 7,
+        "part" : "",
+        "productLine" : "bounty",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Bounty #7: Cleanup Duty"
+      },
+      "name" : "type: Pathfinder Bounty #7: Cleanup Duty"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 1,
+        "part" : "",
+        "productLine" : "oneShot",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Starfinder One-Shot #1: Band on the Run"
+      },
+      "name" : "type: Starfinder One-Shot #1: Band on the Run"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Flip-Mat Classics: Haunted Dungeon"
+      },
+      "name" : "type: Pathfinder Flip-Mat Classics: Haunted Dungeon"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Campaign Setting: Strange Aeons Poster Map Folio"
+      },
+      "name" : "type: Pathfinder Campaign Setting: Strange Aeons Poster Map Folio"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path: Iron Gods Interactive Maps"
+      },
+      "name" : "type: Pathfinder Adventure Path: Iron Gods Interactive Maps"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "pawns",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Pawns: Hell's Vengeance Pawn Collection"
+      },
+      "name" : "type: Pathfinder Pawns: Hell's Vengeance Pawn Collection"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "cards",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Spell Cards: Arcane"
+      },
+      "name" : "type: Pathfinder Spell Cards: Arcane"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "fiction",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Tales: Faithful Servants"
+      },
+      "name" : "type: Pathfinder Tales: Faithful Servants"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "playerCompanion",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Player Companion: Blood of the Elements"
+      },
+      "name" : "type: Pathfinder Player Companion: Blood of the Elements"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "setting",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Lost Omens World Guide"
+      },
+      "name" : "type: Pathfinder Lost Omens World Guide"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Roleplaying Game: Mythic Adventures (OGL)"
+      },
+      "name" : "type: Pathfinder Roleplaying Game: Mythic Adventures (OGL)"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "communityUse",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Community Use Package: World Map"
+      },
+      "name" : "type: Community Use Package: World Map"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Godsrain Audiobook"
+      },
+      "name" : "type: Godsrain Audiobook"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 8,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 7,
+        "series" : "Season 7"
+      },
+      "input" : {
+        "sku" : "PZOPSS0708E",
+        "title" : "Pathfinder Society Scenario #7-08: The Haunted Corridor"
+      },
+      "name" : "game: Pathfinder Society Scenario #7-08: The Haunted Corridor [PZOPSS0708E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 18,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 3,
+        "series" : "Year 3"
+      },
+      "input" : {
+        "sku" : "PZOPFS0318E",
+        "title" : "Pathfinder Society Scenario #3-18: Delightful Disaster"
+      },
+      "name" : "game: Pathfinder Society Scenario #3-18: Delightful Disaster [PZOPFS0318E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 21,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 1,
+        "series" : "Season 1"
+      },
+      "input" : {
+        "sku" : "PZOSFS0121E",
+        "title" : "Starfinder Society Scenario #1-21: Breaching the Wreck"
+      },
+      "name" : "game: Starfinder Society Scenario #1-21: Breaching the Wreck [PZOSFS0121E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 5,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 2,
+        "series" : "Year 2"
+      },
+      "input" : {
+        "sku" : "PZO260205E",
+        "title" : "Starfinder Society Scenario #2-05: File Corrupted"
+      },
+      "name" : "game: Starfinder Society Scenario #2-05: File Corrupted [PZO260205E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Starfinder Flip-Mat: Cantina (S2)"
+      },
+      "name" : "game: Starfinder Flip-Mat: Cantina (S2) [no SKU, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "brand" : "Starfinder",
+        "sku" : "PZO7107E",
+        "title" : "Starfinder Pact Worlds"
+      },
+      "name" : "game: Starfinder Pact Worlds [PZO7107E, Starfinder]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "brand" : "Starfinder 1E",
+        "sku" : "PZO7108E",
+        "title" : "Starfinder Armory"
+      },
+      "name" : "game: Starfinder Armory [PZO7108E, Starfinder 1E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 6,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 8,
+        "series" : "Year 8"
+      },
+      "input" : {
+        "brand" : "Pathfinder Society 2E",
+        "sku" : "PZO160806E",
+        "title" : "Pathfinder Society Scenario #8-06: Falling Sparks"
+      },
+      "name" : "game: Pathfinder Society Scenario #8-06: Falling Sparks [PZO160806E, Pathfinder Society 2E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 6,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 8,
+        "series" : "Season 8"
+      },
+      "input" : {
+        "brand" : "Pathfinder Society 1E",
+        "sku" : "X",
+        "title" : "Pathfinder Society Scenario #8-06: Falling Sparks"
+      },
+      "name" : "game: Pathfinder Society Scenario #8-06: Falling Sparks [X, Pathfinder Society 1E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "brand" : "Pathfinder 2E Remaster",
+        "sku" : "PZO12001E",
+        "title" : "Pathfinder Player Core"
+      },
+      "name" : "game: Pathfinder Player Core [PZO12001E, Pathfinder 2E Remaster]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 1,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 1,
+        "series" : "Year 1"
+      },
+      "input" : {
+        "brand" : "Starfinder Society 2E",
+        "sku" : "X",
+        "title" : "Starfinder Society Scenario #1-01"
+      },
+      "name" : "game: Starfinder Society Scenario #1-01 [X, Starfinder Society 2E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "brand" : "Pathfinder 2E",
+        "sku" : "PZO2111E",
+        "title" : "Pathfinder Dark Archive"
+      },
+      "name" : "game: Pathfinder Dark Archive [PZO2111E, Pathfinder 2E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "brand" : "Starfinder 2E",
+        "sku" : "X",
+        "title" : "Starfinder Galactic Ancestries"
+      },
+      "name" : "game: Starfinder Galactic Ancestries [X, Starfinder 2E]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 169,
+        "part" : "1 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Strength of Thousands"
+      },
+      "input" : {
+        "sku" : "PZO90169E",
+        "title" : "Pathfinder Adventure Path #169: Kindled Magic (Strength of Thousands 1 of 6)"
+      },
+      "name" : "game: Pathfinder Adventure Path #169: Kindled Magic (Strength of Thousands 1 of 6) [PZO90169E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 36,
+        "part" : "6 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Kingmaker"
+      },
+      "input" : {
+        "sku" : "PZO9036E",
+        "title" : "Pathfinder Adventure Path #36: Sound of a Thousand Screams (Kingmaker 6 of 6)"
+      },
+      "name" : "game: Pathfinder Adventure Path #36: Sound of a Thousand Screams (Kingmaker 6 of 6) [PZO9036E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZO12007E",
+        "title" : "Pathfinder NPC Core"
+      },
+      "name" : "game: Pathfinder NPC Core [PZO12007E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 7,
+        "part" : "",
+        "productLine" : "bounty",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZOPFB0007E",
+        "title" : "Pathfinder Bounty #7: Cleanup Duty"
+      },
+      "name" : "game: Pathfinder Bounty #7: Cleanup Duty [PZOPFB0007E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventure",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZO9500-1E",
+        "title" : "GameMastery Module D-1: Crown of the Kobold King (OGL)"
+      },
+      "name" : "game: GameMastery Module D-1: Crown of the Kobold King (OGL) [PZO9500-1E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "cardGame",
+        "gameSystemLabel" : "Adventure Card Game",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "cards",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZO6000E",
+        "title" : "Pathfinder Adventure Card Game: Rise of the Runelords Errata Cards"
+      },
+      "name" : "game: Pathfinder Adventure Card Game: Rise of the Runelords Errata Cards [PZO6000E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZO8510E",
+        "title" : "Liar's Blade"
+      },
+      "name" : "game: Liar's Blade [PZO8510E, no brand]"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "fiction",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "sku" : "PZOTEB0007E",
+        "title" : "Hell's Pawns"
+      },
+      "name" : "an ePub novel is fiction, whatever its name says"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "gameAids",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Maps & Miniatures"
+        ],
+        "sku" : "dtrpg-217835",
+        "title" : "Star Trek Adventures FREE character sheets"
+      },
+      "name" : "character sheets, filed under maps"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Setting Guides",
+          "Player Characters",
+          "Enemies & Monsters"
+        ],
+        "sku" : "dtrpg-218524",
+        "title" : "Klingon Armada Unity"
+      },
+      "name" : "player options and monsters beat a setting"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventure",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Campaigns, Adventures & Modules",
+          "Enemies & Monsters"
+        ],
+        "sku" : "dtrpg-1",
+        "title" : "Lair of the Beast"
+      },
+      "name" : "an adventure with monsters stays an adventure"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Maps & Miniatures",
+          "Enemies & Monsters"
+        ],
+        "sku" : "dtrpg-1",
+        "title" : "Lair of the Beast"
+      },
+      "name" : "maps with monsters stay maps"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Cards, Props, & Visual Aids"
+        ],
+        "sku" : "dtrpg-521508",
+        "title" : "Vaesen Nordic Horror Roleplaying Starter Set"
+      },
+      "name" : "a starter set is a rulebook"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "cards",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Pets & Vehicles",
+          "Campaigns, Adventures & Modules",
+          "Gear & Equipment"
+        ],
+        "sku" : "dtrpg-128668",
+        "title" : "Federation Commander: Klingon Ship Card Pack #1"
+      },
+      "name" : "a card pack is cards"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "All-in-One Rulebooks"
+        ],
+        "sku" : "dtrpg-261539",
+        "title" : "Savage Worlds Adventure Edition"
+      },
+      "name" : "an Adventure Edition is a rulebook"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "printables",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Pathfinder",
+          "Adventures",
+          "Paizo Printables PDFs"
+        ],
+        "sku" : "PZO14501E",
+        "title" : "Hellfire Crisis Adventure Pack 1"
+      },
+      "name" : "Paizo Printables by category"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 3,
+        "part" : "",
+        "productLine" : "printables",
+        "season" : 1,
+        "series" : "Hellfire Crisis"
+      },
+      "input" : {
+        "categoryPath" : [
+          "Paizo Printables PDFs"
+        ],
+        "name" : "Pathfinder Printables Hellfire Crisis (Season 1) Adventure Pack 3",
+        "sku" : "PZO14503E",
+        "title" : "Hellfire Crisis Adventure Pack 3"
+      },
+      "name" : "Paizo Printables: the season comes from the store name"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "printables",
+        "season" : 2,
+        "series" : "Over the Waves"
+      },
+      "input" : {
+        "categoryPath" : [
+          "Paizo Printables PDFs"
+        ],
+        "name" : "Pathfinder Printables Over the Waves (Season 2) BONUS Adventure Pack",
+        "sku" : "PZO14507E",
+        "title" : "Over the Waves BONUS Adventure Pack"
+      },
+      "name" : "Paizo Printables: a bonus pack has no number"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 1,
+        "part" : "",
+        "productLine" : "printables",
+        "season" : 2,
+        "series" : "Over the Waves"
+      },
+      "input" : {
+        "title" : "Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1"
+      },
+      "name" : "Paizo Printables without a store name"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder2",
+        "gameSystemLabel" : "Starfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "rulebook",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "categoryPath" : [
+          "Starfinder",
+          "Rulebooks",
+          "Digital Editions"
+        ],
+        "sku" : "PZO22005E",
+        "title" : "Starfinder Galactic Ancestries"
+      },
+      "name" : "the store category decides when the title does not"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 81,
+        "part" : "3 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Mummy's Mask"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path #81: Shifting Sands (Mummy’s Mask 3 of 6)"
+      },
+      "name" : "campaign, volume and part, with a curly apostrophe"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 144,
+        "part" : "6 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Sample Campaign"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path #144: The Last Test (Sample Campaign 6 of 6)"
+      },
+      "name" : "volume 144 is first edition"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 145,
+        "part" : "1 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Sample Campaign"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path #145: The First Test (Sample Campaign 1 of 6)"
+      },
+      "name" : "volume 145 is second edition"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Hell's Destiny Adventure Path"
+      },
+      "name" : "an Adventure Path without volume or campaign"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 11,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 7,
+        "series" : "Season 7"
+      },
+      "input" : {
+        "sku" : "PZOPSS0711E",
+        "title" : "Pathfinder Society Scenario #7–11: Ancients' Anguish"
+      },
+      "name" : "season and number with an en dash"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 13,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 4,
+        "series" : "Year 4"
+      },
+      "input" : {
+        "sku" : "PZOPFS0413E",
+        "title" : "Pathfinder Society Scenario #4-13: Fortress of the Nail"
+      },
+      "name" : "a second edition season is a year"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "starfinder1",
+        "gameSystemLabel" : "Starfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 12,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 1,
+        "series" : "Season 1"
+      },
+      "input" : {
+        "sku" : "PZOSFS0112E",
+        "title" : "Starfinder Society Scenario 1-12: Take the Bait"
+      },
+      "name" : "season and number without a number sign"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Society Intro: Year of Boundless Wonder"
+      },
+      "name" : "a scenario without a number"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 16,
+        "part" : "",
+        "productLine" : "bounty",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Bounty #16: Boom Town Betrayal"
+      },
+      "name" : "a bounty number"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "quest",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Pathfinder Society Quest: Fane of Fangs (PFRPG)"
+      },
+      "name" : "a quest without a number"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "10–14",
+        "levelRange" : [
+          10,
+          14
+        ],
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "startingLevel" : "10-14",
+        "summary" : "An adventure for 1st-level characters.",
+        "title" : "Pathfinder Adventure Path #125: Tower of the Drowned Dead"
+      },
+      "name" : "the starting level beats the summary"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "5–8",
+        "levelRange" : [
+          5,
+          8
+        ],
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventure",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "summary" : "An adventure for 1st-level characters.",
+        "title" : "Pathfinder Module: Sample Dungeon for Levels 5-8"
+      },
+      "name" : "the title beats the summary"
+    },
+    {
+      "expected" : {
+        "formats" : [
+          "PDF",
+          "ZIP"
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "1–2",
+        "levelRange" : [
+          1,
+          2
+        ],
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "formats" : [
+          "PDF",
+          "ZIP"
+        ],
+        "summary" : "A Starfinder Society Scenario designed for 1st- through 2nd-level characters.",
+        "title" : "Scenario"
+      },
+      "name" : "the level from the summary"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "maps",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "PATHFINDER FLIP-MAT: SAMPLE TAVERN"
+      },
+      "name" : "upper case: PATHFINDER FLIP-MAT"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : ""
+      },
+      "name" : "nothing known at all"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "setting",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "HarnWorld Master Module, 3rd Edition"
+      },
+      "name" : "non-ASCII: HarnWorld without its accent"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "setting",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "HârnWorld Master Module"
+      },
+      "name" : "non-ASCII: HârnWorld"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "setting",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "HÂRNWORLD MASTER MODULE"
+      },
+      "name" : "non-ASCII: HÂRNWORLD in capitals"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "other",
+        "gameSystemLabel" : "Other",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : null,
+        "part" : "",
+        "productLine" : "other",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "title" : "Mapé of the Sample Coast"
+      },
+      "name" : "non-ASCII: a letter with an accent right after Map is part of the word"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 151,
+        "part" : "1 of 6",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : "Ægir's Öde"
+      },
+      "input" : {
+        "title" : "Pathfinder Adventure Path #151: Épreuve (Ægir’s Öde 1 of 6)"
+      },
+      "name" : "non-ASCII: campaign name"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder2",
+        "gameSystemLabel" : "Pathfinder 2E",
+        "levelLabel" : "",
+        "levelRange" : null,
+        "number" : 2,
+        "part" : "",
+        "productLine" : "societyScenario",
+        "season" : 5,
+        "series" : "Year 5"
+      },
+      "input" : {
+        "sku" : "PZOPFS0502E",
+        "title" : "Pathfinder Society Scenario #5—02: Sample Åsgard"
+      },
+      "name" : "non-ASCII: an em dash between season and number"
+    }
+  ],
+  "dates" : [
+    {
+      "expected" : "2026-09-02T20:52:57Z",
+      "input" : {
+        "library" : "Wed Sep 02 2026 20:52:57 GMT+0000 (Coordinated Universal Time)"
+      },
+      "name" : "library: Wed Sep 02 2026 20:52:57 GMT+0000 (Coordinated Universal Time)"
+    },
+    {
+      "expected" : "2026-09-02T20:52:57Z",
+      "input" : {
+        "library" : "Wed Sep 02 2026 22:52:57 GMT+0200 (centraleuropeisk sommartid)"
+      },
+      "name" : "library: Wed Sep 02 2026 22:52:57 GMT+0200 (centraleuropeisk sommartid)"
+    },
+    {
+      "expected" : "2024-11-08T09:45:21Z",
+      "input" : {
+        "library" : "2024-11-08 09:45:21"
+      },
+      "name" : "library: 2024-11-08 09:45:21"
+    },
+    {
+      "expected" : "2022-08-25T15:22:00Z",
+      "input" : {
+        "library" : "8/25/2022 15:22"
+      },
+      "name" : "library: 8/25/2022 15:22"
+    },
+    {
+      "expected" : "2024-02-29T00:05:00Z",
+      "input" : {
+        "library" : "2/29/2024 0:05"
+      },
+      "name" : "library: 2/29/2024 0:05"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "library" : "2/29/2023 00:05"
+      },
+      "name" : "library: 2/29/2023 00:05"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "library" : "yesterday"
+      },
+      "name" : "library: yesterday"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "library" : ""
+      },
+      "name" : "library: empty"
+    },
+    {
+      "expected" : "2024-06-26T12:00:00Z",
+      "input" : {
+        "releaseDay" : "6/26/2024 7:00:00 AM"
+      },
+      "name" : "releaseDay: 6/26/2024 7:00:00 AM"
+    },
+    {
+      "expected" : "2024-11-20T12:00:00Z",
+      "input" : {
+        "releaseDay" : "11/20/2024 8:00:00 AM"
+      },
+      "name" : "releaseDay: 11/20/2024 8:00:00 AM"
+    },
+    {
+      "expected" : "2011-08-04T12:00:00Z",
+      "input" : {
+        "releaseDay" : "8/4/2011"
+      },
+      "name" : "releaseDay: 8/4/2011"
+    },
+    {
+      "expected" : "2024-12-31T12:00:00Z",
+      "input" : {
+        "releaseDay" : " 12/31/2024 "
+      },
+      "name" : "releaseDay:  12/31/2024 "
+    },
+    {
+      "expected" : "2024-12-31T12:00:00Z",
+      "input" : {
+        "releaseDay" : "1/1/2025 3:00:00 AM"
+      },
+      "name" : "releaseDay: 1/1/2025 3:00:00 AM"
+    },
+    {
+      "expected" : "2024-06-30T12:00:00Z",
+      "input" : {
+        "releaseDay" : "7/1/2024 6:59:59 AM"
+      },
+      "name" : "releaseDay: 7/1/2024 6:59:59 AM"
+    },
+    {
+      "expected" : "2024-07-01T12:00:00Z",
+      "input" : {
+        "releaseDay" : "7/1/2024 12:00:00 PM"
+      },
+      "name" : "releaseDay: 7/1/2024 12:00:00 PM"
+    },
+    {
+      "expected" : "2024-06-30T12:00:00Z",
+      "input" : {
+        "releaseDay" : "7/1/2024 12:00:00 AM"
+      },
+      "name" : "releaseDay: 7/1/2024 12:00:00 AM"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "releaseDay" : ""
+      },
+      "name" : "releaseDay: empty"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "releaseDay" : "soon"
+      },
+      "name" : "releaseDay: soon"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "releaseDay" : "2024-06-26"
+      },
+      "name" : "releaseDay: 2024-06-26"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "releaseDay" : "13/45/2024"
+      },
+      "name" : "releaseDay: 13/45/2024"
+    }
+  ],
+  "group" : [
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder NPC Core PDF - Single File",
+              "id" : "b",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Pathfinder NPC Core PDF - File per Chapter",
+              "id" : "a",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "filePerChapter",
+              "label" : "File per Chapter"
+            }
+          ],
+          "formats" : [
+            "PDF",
+            "ZIP"
+          ],
+          "id" : "PZO12007E",
+          "sku" : "PZO12007E",
+          "title" : "Pathfinder NPC Core"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Flip-Mat: Carnival PDF",
+              "id" : "c",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO30100E",
+          "sku" : "PZO30100E",
+          "title" : "Pathfinder Flip-Mat: Carnival"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder NPC Core PDF - File per Chapter",
+            "fileName" : "c.zip",
+            "packageID" : "a",
+            "productName" : "Pathfinder NPC Core PDF",
+            "providedBySKU" : "PZO12007E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder NPC Core PDF - Single File",
+            "fileName" : "book.pdf",
+            "packageID" : "b",
+            "productName" : "Pathfinder NPC Core PDF",
+            "providedBySKU" : "PZO12007E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder Flip-Mat: Carnival PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "c",
+            "providedBySKU" : "PZO30100E"
+          }
+        ]
+      },
+      "name" : "editions of one product, and a second title"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Sample Z ePub",
+              "id" : "c",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "epub",
+              "label" : "ePub"
+            },
+            {
+              "displayName" : "Sample Z PDF",
+              "id" : "a",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "EPUB",
+            "PDF"
+          ],
+          "id" : "PZO3E",
+          "sku" : "PZO3E",
+          "title" : "Sample Z"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Sample A PDF",
+              "id" : "b",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "Sample A"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Z PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "a",
+            "providedBySKU" : "PZO3E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample A PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "b",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Z ePub",
+            "fileName" : "z.epub",
+            "packageID" : "c",
+            "providedBySKU" : "PZO3E"
+          }
+        ]
+      },
+      "name" : "titles keep the order of their first package"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Society Scenario #6-15: Lost and Forgotten",
+              "id" : "z0",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ0E",
+          "sku" : "PZOZ0E",
+          "title" : "Pathfinder Society Scenario #6-15: Lost and Forgotten"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Starfinder One-Shot #1: Band on the Run",
+              "id" : "z1",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ1E",
+          "sku" : "PZOZ1E",
+          "title" : "Starfinder One-Shot #1: Band on the Run"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Hell's Destiny Adventure Path - Single File",
+              "id" : "z2",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ2E",
+          "sku" : "PZOZ2E",
+          "title" : "Pathfinder Hell's Destiny Adventure Path"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Community Use Package: Runes",
+              "id" : "z3",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ3E",
+          "sku" : "PZOZ3E",
+          "title" : "Community Use Package: Runes"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Flip-Mat: Coastline - JPGs",
+              "id" : "z4",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ4E",
+          "sku" : "PZOZ4E",
+          "title" : "Pathfinder Flip-Mat: Coastline - JPGs"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Roleplaying Game Compatible Logos (Download)",
+              "id" : "z5",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ5E",
+          "sku" : "PZOZ5E",
+          "title" : "Pathfinder Roleplaying Game Compatible Logos"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Godsrain Audiobook",
+              "id" : "z6",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZOZ6E",
+          "sku" : "PZOZ6E",
+          "title" : "Godsrain Audiobook"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Flip-Mat: Coastline PDF",
+              "id" : "z7",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZOZ7E",
+          "sku" : "PZOZ7E",
+          "title" : "Pathfinder Flip-Mat: Coastline"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Society Scenario #6-15: Lost and Forgotten",
+            "fileName" : "s.zip",
+            "packageID" : "z0",
+            "providedBySKU" : "PZOZ0E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Starfinder One-Shot #1: Band on the Run",
+            "fileName" : "o.zip",
+            "packageID" : "z1",
+            "providedBySKU" : "PZOZ1E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Hell's Destiny Adventure Path - Single File",
+            "fileName" : "h.zip",
+            "packageID" : "z2",
+            "providedBySKU" : "PZOZ2E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Community Use Package: Runes",
+            "fileName" : "r.zip",
+            "packageID" : "z3",
+            "providedBySKU" : "PZOZ3E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Flip-Mat: Coastline - JPGs",
+            "fileName" : "j.zip",
+            "packageID" : "z4",
+            "providedBySKU" : "PZOZ4E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Roleplaying Game Compatible Logos (Download)",
+            "fileName" : "l.zip",
+            "packageID" : "z5",
+            "providedBySKU" : "PZOZ5E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Godsrain Audiobook",
+            "fileName" : "a.zip",
+            "packageID" : "z6",
+            "providedBySKU" : "PZOZ6E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder Flip-Mat: Coastline PDF",
+            "fileName" : "c.pdf",
+            "packageID" : "z7",
+            "providedBySKU" : "PZOZ7E"
+          }
+        ]
+      },
+      "name" : "which zips are unpacked, and which are saved elsewhere"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Book PDF - Single File",
+              "id" : "k0",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Book PDF - Single FIle",
+              "id" : "k1",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Book PDF (Single-File)",
+              "id" : "k2",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Book PDF - Singel File",
+              "id" : "k3",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Book PDF - File per Chatper",
+              "id" : "k4",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "filePerChapter",
+              "label" : "File per Chapter"
+            },
+            {
+              "displayName" : "Book PDF - File Per Chapter",
+              "id" : "k5",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "filePerChapter",
+              "label" : "File per Chapter"
+            },
+            {
+              "displayName" : "Book PDF - Lite Single File",
+              "id" : "k6",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "liteSingleFile",
+              "label" : "Lite Single File"
+            },
+            {
+              "displayName" : "Book PDF - Lite File per Chapter",
+              "id" : "k7",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "liteFilePerChapter",
+              "label" : "Lite File per Chapter"
+            },
+            {
+              "displayName" : "Book ePub",
+              "id" : "k8",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "epub",
+              "label" : "ePub"
+            },
+            {
+              "displayName" : "Book PDF",
+              "id" : "k9",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "EPUB",
+            "PDF",
+            "ZIP"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "Book"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF - Single File",
+            "fileName" : "a.pdf",
+            "packageID" : "k0",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF - Single FIle",
+            "fileName" : "b.pdf",
+            "packageID" : "k1",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF (Single-File)",
+            "fileName" : "c.pdf",
+            "packageID" : "k2",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF - Singel File",
+            "fileName" : "d.pdf",
+            "packageID" : "k3",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Book PDF - File per Chatper",
+            "fileName" : "e.zip",
+            "packageID" : "k4",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Book PDF - File Per Chapter",
+            "fileName" : "f.zip",
+            "packageID" : "k5",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF - Lite Single File",
+            "fileName" : "g.pdf",
+            "packageID" : "k6",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Book PDF - Lite File per Chapter",
+            "fileName" : "h.zip",
+            "packageID" : "k7",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book ePub",
+            "fileName" : "i.EPUB",
+            "packageID" : "k8",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Book PDF",
+            "fileName" : "j.pdf",
+            "packageID" : "k9",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "spelling variants of the edition kinds"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Mystery Package",
+              "id" : "mystery",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Unavailable"
+            }
+          ],
+          "formats" : [
+
+          ],
+          "id" : "mystery",
+          "sku" : "",
+          "title" : "Mystery Package"
+        },
+        {
+          "editions" : [
+            {
+              "displayName" : "Mystery Package",
+              "id" : "mystery2",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Unavailable"
+            }
+          ],
+          "formats" : [
+
+          ],
+          "id" : "mystery2",
+          "sku" : "",
+          "title" : "Mystery Package"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Mystery Package",
+            "packageID" : "mystery",
+            "providedBySKU" : "undefined"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Mystery Package",
+            "packageID" : "mystery2"
+          }
+        ]
+      },
+      "name" : "a package without a usable SKU is a title of its own"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Sample Scenario",
+              "id" : "p",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO160714E",
+          "sku" : "PZO160714E",
+          "title" : "Sample Scenario"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Scenario",
+            "fileName" : "book.pdf",
+            "packageID" : "p",
+            "productSKUs" : [
+              "",
+              "PZO160714E"
+            ],
+            "providedBySKU" : "undefined"
+          }
+        ]
+      },
+      "name" : "the SKU from the package’s products"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Dark Archive Remastered PDF - File per Chapter",
+              "id" : "d0",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "filePerChapter",
+              "label" : "Remastered – File per Chapter"
+            },
+            {
+              "displayName" : "Pathfinder Dark Archive (S2) - JPGs",
+              "id" : "d2",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "(S2) - JPGs"
+            },
+            {
+              "displayName" : "Pathfinder Dark-Archive PDF - Assembled Maps",
+              "id" : "d4",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Assembled Maps"
+            },
+            {
+              "displayName" : "Pathfinder Dark Archive (Download) - JPGs",
+              "id" : "d3",
+              "isSavedElsewhere" : true,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "JPGs"
+            },
+            {
+              "displayName" : "Lost Page from the Dark Archive - 11 PDF",
+              "id" : "d1",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Lost Page from the Dark Archive - 11"
+            }
+          ],
+          "formats" : [
+            "PDF",
+            "ZIP"
+          ],
+          "id" : "PZO2111E",
+          "sku" : "PZO2111E",
+          "title" : "Pathfinder Dark Archive"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Dark Archive Remastered PDF - File per Chapter",
+            "fileName" : "a.zip",
+            "packageID" : "d0",
+            "productName" : "Pathfinder Dark Archive PDF",
+            "providedBySKU" : "PZO2111E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Lost Page from the Dark Archive - 11 PDF",
+            "fileName" : "b.pdf",
+            "packageID" : "d1",
+            "productName" : "Pathfinder Dark Archive PDF",
+            "providedBySKU" : "PZO2111E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Dark Archive (S2) - JPGs",
+            "fileName" : "c.zip",
+            "packageID" : "d2",
+            "productName" : "Pathfinder Dark Archive PDF",
+            "providedBySKU" : "PZO2111E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Pathfinder Dark Archive (Download) - JPGs",
+            "fileName" : "d.zip",
+            "packageID" : "d3",
+            "productName" : "Pathfinder Dark Archive PDF",
+            "providedBySKU" : "PZO2111E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder Dark-Archive PDF - Assembled Maps",
+            "fileName" : "e.pdf",
+            "packageID" : "d4",
+            "productName" : "Pathfinder Dark Archive PDF",
+            "providedBySKU" : "PZO2111E"
+          }
+        ]
+      },
+      "name" : "labels say what is different"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Society Scenario #5-19: Demonic Afterparty",
+              "id" : "t",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZOPSS0519E",
+          "sku" : "PZOPSS0519E",
+          "title" : "Pathfinder Society Scenario #5-19: Demonic Afterparty"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder Society Scenario #5-19: Demonic Afterparty",
+            "fileName" : "book.pdf",
+            "packageID" : "t",
+            "productName" : "Pathfinder Society Scenario #5-19: Demonic Afterpa",
+            "providedBySKU" : "PZOPSS0519E"
+          }
+        ]
+      },
+      "name" : "a product name cut off at 50 characters is completed"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Something else",
+              "id" : "t",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Something else"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Something else",
+            "fileName" : "book.pdf",
+            "packageID" : "t",
+            "productName" : "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "a cut-off name that nothing completes stays"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "PDF",
+              "id" : "u",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "Untitled"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "u",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "no name at all"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Starfinder Player Core PDF - Single File",
+              "id" : "acc",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Starfinder Player Core PDF - File per Chapter",
+              "id" : "ch",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "filePerChapter",
+              "label" : "File per Chapter"
+            }
+          ],
+          "formats" : [
+            "PDF",
+            "ZIP"
+          ],
+          "id" : "PZO22001E",
+          "sku" : "PZO22001E",
+          "title" : "Starfinder Player Core"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Accidental duplicate package - disregard",
+            "fileName" : "PZO22001E.pdf",
+            "packageID" : "acc",
+            "productName" : "Starfinder Player Core PDF",
+            "providedBySKU" : "PZO22001E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Starfinder Player Core PDF - File per Chapter",
+            "fileName" : "c.zip",
+            "packageID" : "ch",
+            "productName" : "Starfinder Player Core PDF",
+            "providedBySKU" : "PZO22001E"
+          }
+        ]
+      },
+      "name" : "placeholder: a lone single file is named after the product"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Pathfinder Lost Omens Draconic Codex PDF - Single File ",
+              "id" : "twin",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "Pathfinder Lost Omens Draconic Codex PDF - Single File (01234567)",
+              "id" : "0123456789ab",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File (01234567)"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO13007E",
+          "sku" : "PZO13007E",
+          "title" : "Pathfinder Lost Omens Draconic Codex"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Test",
+            "fileName" : "PZO13007E.pdf",
+            "packageID" : "0123456789ab",
+            "productName" : "Pathfinder Lost Omens Draconic Codex PDF",
+            "providedBySKU" : "PZO13007E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Pathfinder Lost Omens Draconic Codex PDF - Single File ",
+            "fileName" : "x-PZO13007E.pdf",
+            "packageID" : "twin",
+            "productName" : "Pathfinder Lost Omens Draconic Codex PDF",
+            "providedBySKU" : "PZO13007E"
+          }
+        ]
+      },
+      "name" : "placeholder: beside a named twin, told apart by its package"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Some Book PDF - Maps",
+              "id" : "maps",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "other",
+              "label" : "Maps"
+            },
+            {
+              "displayName" : "Some Book PDF",
+              "id" : "test",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : true,
+              "kind" : "other",
+              "label" : "ZIP"
+            }
+          ],
+          "formats" : [
+            "ZIP"
+          ],
+          "id" : "PZO13007E",
+          "sku" : "PZO13007E",
+          "title" : "Some Book"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 21,
+            "displayName" : "Test",
+            "fileName" : "a.zip",
+            "packageID" : "test",
+            "productName" : "Some Book PDF",
+            "providedBySKU" : "PZO13007E"
+          },
+          {
+            "assetCount" : 3,
+            "displayName" : "Some Book PDF - Maps",
+            "fileName" : "m.zip",
+            "packageID" : "maps",
+            "productName" : "Some Book PDF",
+            "providedBySKU" : "PZO13007E"
+          }
+        ]
+      },
+      "name" : "placeholder: a zip with another number of files is not a twin"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Test",
+              "id" : "test",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Test"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO9999E",
+          "sku" : "PZO9999E",
+          "title" : "Some Book"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Test",
+            "fileName" : "a.pdf",
+            "packageID" : "test",
+            "productName" : "Some Book PDF",
+            "providedBySKU" : "PZO9999E"
+          }
+        ]
+      },
+      "name" : "placeholder: any other product is left alone"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "HÂRNWORLD’S EDGE PDF - Single File",
+              "id" : "h2",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "singleFile",
+              "label" : "Single File"
+            },
+            {
+              "displayName" : "HârnWorld’s Edge PDF - Maps",
+              "id" : "h1",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Maps"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "HârnWorld's Edge"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "HârnWorld’s Edge PDF - Maps",
+            "fileName" : "book.pdf",
+            "packageID" : "h1",
+            "productName" : "HârnWorld's Edge PDF",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "HÂRNWORLD’S EDGE PDF - Single File",
+            "fileName" : "book.pdf",
+            "packageID" : "h2",
+            "productName" : "HârnWorld's Edge PDF",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "non-ASCII: the title and the label are compared without punctuation"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Sample Book Zest PDF",
+              "id" : "l2",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Zest"
+            },
+            {
+              "displayName" : "Sample Book apple PDF",
+              "id" : "l3",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "apple"
+            },
+            {
+              "displayName" : "Sample Book Élan PDF",
+              "id" : "l1",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Élan"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "Sample Book"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Book Élan PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "l1",
+            "productName" : "Sample Book PDF",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Book Zest PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "l2",
+            "productName" : "Sample Book PDF",
+            "providedBySKU" : "PZO1E"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Book apple PDF",
+            "fileName" : "book.pdf",
+            "packageID" : "l3",
+            "productName" : "Sample Book PDF",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "non-ASCII: editions sort by label, accents after z"
+    },
+    {
+      "expected" : [
+        {
+          "editions" : [
+            {
+              "displayName" : "Sample Rules PDF",
+              "id" : "pz",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "PDF"
+            },
+            {
+              "displayName" : "Rules",
+              "id" : "dtrpg-1-0",
+              "isSavedElsewhere" : false,
+              "isUnpackedArchive" : false,
+              "kind" : "other",
+              "label" : "Rules"
+            }
+          ],
+          "formats" : [
+            "PDF"
+          ],
+          "id" : "PZO1E",
+          "sku" : "PZO1E",
+          "title" : "Sample Rules"
+        }
+      ],
+      "input" : {
+        "entitlements" : [
+          {
+            "assetCount" : 1,
+            "displayName" : "Rules",
+            "fileName" : "dt.pdf",
+            "packageID" : "dtrpg-1-0",
+            "providedBySKU" : "PZO1E",
+            "source" : "driveThruRPG"
+          },
+          {
+            "assetCount" : 1,
+            "displayName" : "Sample Rules PDF",
+            "fileName" : "pz.pdf",
+            "packageID" : "pz",
+            "productName" : "Sample Rules PDF",
+            "providedBySKU" : "PZO1E"
+          }
+        ]
+      },
+      "name" : "two stores: Paizo’s names win (DriveThruRPG comes later on Android)"
+    }
+  ],
+  "levelRange" : [
+    {
+      "expected" : [
+        10,
+        14
+      ],
+      "input" : {
+        "field" : "10-14"
+      },
+      "name" : "field: 10-14"
+    },
+    {
+      "expected" : [
+        5,
+        5
+      ],
+      "input" : {
+        "field" : "5"
+      },
+      "name" : "field: 5"
+    },
+    {
+      "expected" : [
+        1,
+        4
+      ],
+      "input" : {
+        "field" : " 1 – 4 "
+      },
+      "name" : "field:  1 – 4 "
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : ""
+      },
+      "name" : "field: empty"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "Any"
+      },
+      "name" : "field: Any"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "1-2-3"
+      },
+      "name" : "field: 1-2-3"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "40"
+      },
+      "name" : "field: 40"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "9-3"
+      },
+      "name" : "field: 9-3"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "0"
+      },
+      "name" : "field: 0"
+    },
+    {
+      "expected" : [
+        25,
+        25
+      ],
+      "input" : {
+        "field" : "25"
+      },
+      "name" : "field: 25"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "field" : "26"
+      },
+      "name" : "field: 26"
+    },
+    {
+      "expected" : [
+        1,
+        25
+      ],
+      "input" : {
+        "field" : "1-25"
+      },
+      "name" : "field: 1-25"
+    },
+    {
+      "expected" : [
+        5,
+        5
+      ],
+      "input" : {
+        "field" : "5-"
+      },
+      "name" : "field: 5-"
+    },
+    {
+      "expected" : [
+        5,
+        5
+      ],
+      "input" : {
+        "field" : "-5"
+      },
+      "name" : "field: -5"
+    },
+    {
+      "expected" : [
+        9,
+        12
+      ],
+      "input" : {
+        "text" : "designed for 9th- through 12th-level characters"
+      },
+      "name" : "text: designed for 9th- through 12th-level characters"
+    },
+    {
+      "expected" : [
+        5,
+        6
+      ],
+      "input" : {
+        "text" : "A Pathfinder Society adventure for 5th-6th level characters, playable in 2-3 hours."
+      },
+      "name" : "text: A Pathfinder Society adventure for 5th-6th level characters, playable in 2-3 hours."
+    },
+    {
+      "expected" : [
+        1,
+        4
+      ],
+      "input" : {
+        "text" : "An adventure for 1st to 4th level characters"
+      },
+      "name" : "text: An adventure for 1st to 4th level characters"
+    },
+    {
+      "expected" : [
+        5,
+        8
+      ],
+      "input" : {
+        "text" : "Pathfinder Society Scenario for Levels 5-8"
+      },
+      "name" : "text: Pathfinder Society Scenario for Levels 5-8"
+    },
+    {
+      "expected" : [
+        1,
+        5
+      ],
+      "input" : {
+        "text" : "Tier 1–5"
+      },
+      "name" : "text: Tier 1–5"
+    },
+    {
+      "expected" : [
+        5,
+        5
+      ],
+      "input" : {
+        "text" : "a deadly dungeon for 5th-level characters"
+      },
+      "name" : "text: a deadly dungeon for 5th-level characters"
+    },
+    {
+      "expected" : [
+        1,
+        1
+      ],
+      "input" : {
+        "text" : "written for four 1st-level characters"
+      },
+      "name" : "text: written for four 1st-level characters"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "A 224-page rulebook"
+      },
+      "name" : "text: A 224-page rulebook"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "levels 30-40"
+      },
+      "name" : "text: levels 30-40"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "for 99th-level characters"
+      },
+      "name" : "text: for 99th-level characters"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "levels 8-3"
+      },
+      "name" : "text: levels 8-3"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "for two or three 4th-level heroes"
+      },
+      "name" : "text: for two or three 4th-level heroes"
+    },
+    {
+      "expected" : [
+        1,
+        3
+      ],
+      "input" : {
+        "text" : "for 1st– to 3rd–level characters"
+      },
+      "name" : "text: for 1st– to 3rd–level characters"
+    },
+    {
+      "expected" : [
+        3,
+        7
+      ],
+      "input" : {
+        "text" : "LEVELS 3 THROUGH 7"
+      },
+      "name" : "text: LEVELS 3 THROUGH 7"
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : ""
+      },
+      "name" : "text: empty"
+    }
+  ],
+  "normalizeTitle" : [
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder NPC Core",
+        "comparisonKey" : "pathfindernpccorepdffileperchapter"
+      },
+      "input" : {
+        "title" : "Pathfinder NPC Core PDF - File per Chapter"
+      },
+      "name" : "Pathfinder NPC Core PDF - File per Chapter"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder NPC Core",
+        "comparisonKey" : "pathfindernpccorepdfsingelfile"
+      },
+      "input" : {
+        "title" : "Pathfinder NPC Core PDF - Singel File"
+      },
+      "name" : "Pathfinder NPC Core PDF - Singel File"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Starfinder Galactic Ancestries",
+        "comparisonKey" : "pzo22005estarfindergalacticancestriesfileperchapterpdf"
+      },
+      "input" : {
+        "title" : "PZO22005E Starfinder Galactic Ancestries File-Per-Chapter PDF"
+      },
+      "name" : "PZO22005E Starfinder Galactic Ancestries File-Per-Chapter PDF"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder Adventure: Troubles in Grayce",
+        "comparisonKey" : "pzo14009epathfinderadventuretroublesingraycepdf"
+      },
+      "input" : {
+        "title" : "PZO14009E - Pathfinder Adventure: Troubles in Grayce PDF"
+      },
+      "name" : "PZO14009E - Pathfinder Adventure: Troubles in Grayce PDF"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder Tales: The Ironroot Deception",
+        "comparisonKey" : "pathfindertalestheironrootdeceptionepubdownload"
+      },
+      "input" : {
+        "title" : "Pathfinder Tales: The Ironroot Deception ePub (Download)"
+      },
+      "name" : "Pathfinder Tales: The Ironroot Deception ePub (Download)"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "The Crusader Road",
+        "comparisonKey" : "thecrusaderroadepubpdf"
+      },
+      "input" : {
+        "title" : "The Crusader Road ePub/PDF"
+      },
+      "name" : "The Crusader Road ePub/PDF"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Starfinder Adventure: Tales from the Vast",
+        "comparisonKey" : "starfinderadventuretalesfromthevastpdffileperchapter"
+      },
+      "input" : {
+        "title" : "Starfinder Adventure: Tales from the Vast PDF (File-Per-Chapter)"
+      },
+      "name" : "Starfinder Adventure: Tales from the Vast PDF (File-Per-Chapter)"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder Flip-Mat: Boarding School",
+        "comparisonKey" : "pathfinderflipmatboardingschoolpdf"
+      },
+      "input" : {
+        "title" : "Pathfinder Flip-Mat: Boarding School - PDF"
+      },
+      "name" : "Pathfinder Flip-Mat: Boarding School - PDF"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Mummy's Mask",
+        "comparisonKey" : "mummysmaskpdfs"
+      },
+      "input" : {
+        "title" : "Mummy’s Mask PDFs"
+      },
+      "name" : "Mummy’s Mask PDFs"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder Society Scenario #3-25: Storming the Gate",
+        "comparisonKey" : "pathfindersocietyscenario325stormingthegate"
+      },
+      "input" : {
+        "title" : "Pathfinder Society Scenario #3-25: Storming the Gate"
+      },
+      "name" : "Pathfinder Society Scenario #3-25: Storming the Gate"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1",
+        "comparisonKey" : "pzo14505epathfinderprintablesoverthewavesseason2adventurepack1pathfinderprintablesoverthewavesseason2adventurepack1"
+      },
+      "input" : {
+        "title" : "PZO14505E Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1 Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1"
+      },
+      "name" : "PZO14505E Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1 Pathfinder Printables Over the Waves (Season 2) Adventure Pack 1"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Pathfinder",
+        "comparisonKey" : "pathfinderpathfinder"
+      },
+      "input" : {
+        "title" : "Pathfinder Pathfinder"
+      },
+      "name" : "Pathfinder Pathfinder"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Irrisen - Land of Winter!",
+        "comparisonKey" : "irrisenlandofwinter"
+      },
+      "input" : {
+        "title" : "Irrisen - Land of Winter!"
+      },
+      "name" : "punctuation and case"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "",
+        "comparisonKey" : "pdf"
+      },
+      "input" : {
+        "title" : "PDF"
+      },
+      "name" : "only a suffix"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "",
+        "comparisonKey" : ""
+      },
+      "input" : {
+        "title" : ""
+      },
+      "name" : "empty"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Sample Book",
+        "comparisonKey" : "samplebookpdf"
+      },
+      "input" : {
+        "title" : "  Sample Book PDF  "
+      },
+      "name" : "spaces around it"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Sample Book",
+        "comparisonKey" : "samplebookpdf"
+      },
+      "input" : {
+        "title" : "Sample Book PDF"
+      },
+      "name" : "a no-break space before the suffix"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "HârnWorld Master Module",
+        "comparisonKey" : "hârnworldmastermodulepdf"
+      },
+      "input" : {
+        "title" : "HârnWorld Master Module PDF"
+      },
+      "name" : "non-ASCII: HârnWorld"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "HârnWorld Master Module",
+        "comparisonKey" : "hârnworldmastermodulepdf"
+      },
+      "input" : {
+        "title" : "HârnWorld Master Module PDF"
+      },
+      "name" : "non-ASCII: a separate combining accent"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Ægir Øst Straße",
+        "comparisonKey" : "ægirøststraßeepub"
+      },
+      "input" : {
+        "title" : "Ægir Øst Straße ePub"
+      },
+      "name" : "non-ASCII: Æ, Ø and ß"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "İzmir Nights",
+        "comparisonKey" : "i̇zmirnightspdf"
+      },
+      "input" : {
+        "title" : "İzmir Nights PDF"
+      },
+      "name" : "non-ASCII: a capital I with a dot"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "ΟΔΟΣ",
+        "comparisonKey" : "οδοσpdf"
+      },
+      "input" : {
+        "title" : "ΟΔΟΣ PDF"
+      },
+      "name" : "non-ASCII: a capital sigma at the end of a word"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Book ٣ ½ ②",
+        "comparisonKey" : "book٣½②pdf"
+      },
+      "input" : {
+        "title" : "Book ٣ ½ ② PDF"
+      },
+      "name" : "non-ASCII: digits that are not 0 to 9"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "パスファインダー",
+        "comparisonKey" : "パスファインダーpdfsinglefile"
+      },
+      "input" : {
+        "title" : "パスファインダー PDF - Single File"
+      },
+      "name" : "non-ASCII: Japanese"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "“Sample” Hero's Guide - Lite",
+        "comparisonKey" : "sampleherosguidelitepdf"
+      },
+      "input" : {
+        "title" : "“Sample” Hero’s Guide — Lite PDF"
+      },
+      "name" : "curly quotes stay, curly apostrophes do not"
+    },
+    {
+      "expected" : {
+        "baseTitle" : "Sample Pack",
+        "comparisonKey" : "samplepacksamplepackpdf"
+      },
+      "input" : {
+        "title" : "Sample Pack Sample Pack PDF"
+      },
+      "name" : "a name twice, after its suffixes"
+    }
+  ],
+  "sortKey" : [
+    {
+      "expected" : "bounty #000010",
+      "input" : {
+        "title" : "Bounty #10"
+      },
+      "name" : "digits are padded to six"
+    },
+    {
+      "expected" : "bounty #000002",
+      "input" : {
+        "title" : "Bounty #2"
+      },
+      "name" : "one digit"
+    },
+    {
+      "expected" : "bounty #000001",
+      "input" : {
+        "title" : "bounty #1"
+      },
+      "name" : "lower case already"
+    },
+    {
+      "expected" : "year 1234567",
+      "input" : {
+        "title" : "Year 1234567"
+      },
+      "name" : "more than six digits"
+    },
+    {
+      "expected" : "scenario #000003-000025: part 000002",
+      "input" : {
+        "title" : "Scenario #3-25: Part 2"
+      },
+      "name" : "several runs"
+    },
+    {
+      "expected" : "scenario #000003-000005",
+      "input" : {
+        "title" : "Scenario #03-05"
+      },
+      "name" : "leading zeros"
+    },
+    {
+      "expected" : "sample book",
+      "input" : {
+        "title" : "Sample Book"
+      },
+      "name" : "no digits"
+    },
+    {
+      "expected" : "",
+      "input" : {
+        "title" : ""
+      },
+      "name" : "empty"
+    },
+    {
+      "expected" : "hârnworld 000002",
+      "input" : {
+        "title" : "HÂRNWORLD 2"
+      },
+      "name" : "non-ASCII: HârnWorld"
+    },
+    {
+      "expected" : "hârnworld 000002",
+      "input" : {
+        "title" : "HÂRNWORLD 2"
+      },
+      "name" : "non-ASCII: a separate combining accent"
+    },
+    {
+      "expected" : "i̇zmir 000007",
+      "input" : {
+        "title" : "İZMIR 7"
+      },
+      "name" : "non-ASCII: a capital I with a dot"
+    },
+    {
+      "expected" : "οδοσ 000003",
+      "input" : {
+        "title" : "ΟΔΟΣ 3"
+      },
+      "name" : "non-ASCII: a capital sigma at the end of a word"
+    },
+    {
+      "expected" : "book ٣ ² ５",
+      "input" : {
+        "title" : "Book ٣ ² ５"
+      },
+      "name" : "non-ASCII: other digits are not padded"
+    },
+    {
+      "expected" : "book 5́ 000006",
+      "input" : {
+        "title" : "Book 5́ 6"
+      },
+      "name" : "non-ASCII: a digit with a combining mark is not a digit"
+    }
+  ]
+}
