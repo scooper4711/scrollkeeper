@@ -29,13 +29,13 @@ import TablesideAccounts
         paizo.installSignIn()
         paizo.http.on(
             "https://store.paizo.com/library/",
-            text: #"const appUrl = "https://library.example"; const appId = "abc123";"#
+            text: #"const appUrl = "https://library.paizo.com"; const appId = "abc123";"#
         )
         let session = makeSession()
         try await session.signIn(with: FakePaizo.account)
 
         let endpoints = await session.currentEndpoints()
-        #expect(endpoints.app.absoluteString == "https://library.example")
+        #expect(endpoints.app.absoluteString == "https://library.paizo.com")
         #expect(endpoints.appID == "abc123")
     }
 

@@ -69,7 +69,9 @@ documented API, so every step is isolated behind a small client type.
    `/login.php`.
 3. `GET /customer/current.jwt?app_client_id=<appId>` returns a JSON Web Token
    that identifies the customer to the library app. The app id is published in
-   the HTML of `/library/`.
+   the HTML of `/library/`, with the library app's address. The address is taken
+   only when it is `https` on `paizo.com` or a subdomain of it, without a user
+   name or a port; otherwise the known one stays.
 
 The token behaves in ways that shaped `PaizoSession`:
 
