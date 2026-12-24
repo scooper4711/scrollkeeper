@@ -65,8 +65,11 @@ public struct DriveThruProvider: LibraryProvider {
         await products.metadata(forKeys: keys)
     }
 
-    public func forgetLibrary() async {
+    public func endSession() async {
         await session.forget()
+    }
+
+    public func forgetLibrary() async {
         await products.forget()
     }
 }

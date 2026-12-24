@@ -52,7 +52,7 @@ import TablesideAccounts
 
     /// Why signing in failed; empty when it didn't.
     private func failureMessage(password: String = FakePaizo.account.password) async -> String {
-        let store = harness.makeStore()
+        let store = await harness.makeSyncedStore()
         do {
             try await store.signIn(to: .paizo, with: Credentials(email: FakePaizo.account.email, password: password))
             return ""

@@ -124,6 +124,8 @@ public enum HandoffError: Error, Equatable, LocalizedError {
     case unrecognizedLink
     case unknownApp(String)
     case signedOut
+    /// The title is listed but not on the device, and its store has no account to download it with.
+    case signedOutOfStore(title: String, store: LibrarySource)
     /// `missingAccount` is the title's store when it has no account here, and so may be why.
     case titleNotFound(sku: String, missingAccount: LibrarySource? = nil)
     case noEdition(title: String)
@@ -148,6 +150,9 @@ public enum HandoffError: Error, Equatable, LocalizedError {
             "Opening the link failed: \"\(key)\" is not an app Scrollkeeper opens files in."
         case .signedOut:
             "Opening the title failed: no account is signed in. Sign in to the store you bought it from and try again."
+        case let .signedOutOfStore(title, store):
+            "Opening \(title) failed: it isn't on this device, and you are signed out of \(store.label). Sign in "
+                + "under Accounts and try again."
         case let .titleNotFound(sku, store?):
             // DriveThruRPG sells Paizo's books too, so one that is missing may only be new there.
             "Opening the title failed: \(sku) is not in your library. If you bought it from \(store.label), "

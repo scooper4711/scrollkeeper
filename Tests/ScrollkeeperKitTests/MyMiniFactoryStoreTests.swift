@@ -109,7 +109,7 @@ import TablesideAccounts
         #expect(store.downloads[target.id] == .failed(message))
     }
 
-    @Test func removingMyMiniFactoryForgetsItsTitlesButKeepsTheFiles() async throws {
+    @Test func removingMyMiniFactoryKeepsItsTitlesAndTheFiles() async throws {
         let store = await harness.makeSyncedStore()
         await store.addMyMiniFactory()
         let file = try downloaded("Sample Adventure Pack 1.zip", files: Self.pack)
@@ -122,11 +122,11 @@ import TablesideAccounts
         try await store.signOut(from: .myMiniFactory)
 
         #expect(store.account(for: .myMiniFactory) == .signedOut)
-        #expect(store.item(id: "mmf-100001") == nil)
+        #expect(store.item(id: "mmf-100001") != nil)
         #expect(store.item(id: "PZO1E") != nil)
         #expect(FileManager.default.fileExists(atPath: target.localURL.path))
         let records = MyMiniFactoryRecords(directory: harness.environment.dataDirectory)
-        #expect(try await records.all().isEmpty)
+        #expect(try await records.all().count == 1)
     }
 
     @Test func anUnreadableListKeepsTheTitlesAndTheFile() async throws {

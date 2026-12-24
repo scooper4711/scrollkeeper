@@ -78,7 +78,8 @@ extension LibraryStore {
         _ work: @escaping @Sendable (LibraryStore) async throws -> Void
     ) {
         let previous = syncs[source] ?? SyncProgress()
-        guard !previous.isRunning else { return }
+        // While a change of account isn't finished, nothing may be added to the old account's list.
+        guard !previous.isRunning, isListOfItsAccount(source) else { return }
         var started = progress ?? SyncProgress(isRunning: true, fetched: 0, total: previous.total)
         started.source = source
         syncs[source] = started
@@ -157,7 +158,7 @@ extension LibraryStore {
 
     /// Queues storefront lookups for titles that have no metadata or whose cover is missing.
     func enqueueMissingMetadata() {
-        let missing = Set(items.map(\.sku)).filter { sku in
+        let missing = Set(items.filter(isLookedUp).map(\.sku)).filter { sku in
             !sku.isEmpty && !requestedSKUs.contains(sku) && needsMetadata(sku)
         }
         guard !missing.isEmpty else { return }
@@ -167,6 +168,18 @@ extension LibraryStore {
         if metadataTask == nil {
             metadataTask = Task { [weak self] in await self?.drainMetadataQueue() }
         }
+    }
+
+    /// Takes the titles of signed-out stores out of the line. They are asked for again once their store has an account.
+    func forgetSignedOutLookups() {
+        let signedOut = Set(items.filter { !isLookedUp($0) }.map(\.sku))
+        pendingSKUs.removeAll(where: signedOut.contains)
+        requestedSKUs.subtract(signedOut)
+    }
+
+    /// True when one of the stores the title came from has an account. Nothing is looked up for the others.
+    private func isLookedUp(_ item: LibraryTitle) -> Bool {
+        item.editions.contains { account(for: $0.entitlement.source) != .signedOut }
     }
 
     /// Downloads the covers of the built-in titles that have none stored: each shows the cover of the book it

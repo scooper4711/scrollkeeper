@@ -135,7 +135,7 @@ import Testing
                                          timing: clock.timing)
         _ = try await provider.session.token()
 
-        await provider.forgetLibrary()
+        await provider.endSession()
         _ = try await provider.session.token()
 
         #expect(http.count(of: "auth_key") == 2)

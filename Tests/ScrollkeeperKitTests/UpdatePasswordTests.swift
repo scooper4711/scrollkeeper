@@ -60,6 +60,7 @@ import Testing
 
     @Test func credentialsThatCannotBeKeptAreNotUsed() async {
         let store = makeStore(keepingIn: FailingCredentialStore())
+        await store.start()
 
         await #expect(throws: SignInFailure.self) {
             try await store.signIn(to: .paizo, with: FakePaizo.account)
@@ -70,6 +71,7 @@ import Testing
 
     @Test func signOutThatCannotRemoveTheAccountKeepsIt() async {
         let store = makeStore(keepingIn: FailingCredentialStore())
+        await store.start()
         store.accounts[.paizo] = .signedIn(email: FakePaizo.account.email)
 
         await #expect(throws: FailingCredentialStore.Failure.self) {

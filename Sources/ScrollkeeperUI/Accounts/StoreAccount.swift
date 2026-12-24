@@ -21,9 +21,9 @@ final class StoreAccount: AccountProvider {
         self.kind = kind
         self.footnote = footnote
         signOutMessage = """
-        Your \(source == .paizo ? "email address and password" : "application key") and your \(source.label) \
-        titles are removed from this device; the covers and summaries go too when no other account is left. Your \
-        tags, the types and games you chose, and the files you downloaded stay.
+        Your \(source == .paizo ? "email address and password are" : "application key is") removed from this device. \
+        The files you downloaded, your tags, and the types and games you chose stay. The list of your \
+        \(source.label) titles stays too, until another account signs in.
         """
     }
 

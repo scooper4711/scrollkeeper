@@ -189,7 +189,7 @@ import TablesideAccounts
     }
 
     @Test func rejectedSignInExplainsAndStoresNothing() async {
-        let store = harness.makeStore()
+        let store = await harness.makeSyncedStore()
         let rejected = SignInFailure(message: "Signing in failed: Paizo did not accept the email and password.")
 
         await #expect(throws: rejected) {
@@ -201,7 +201,7 @@ import TablesideAccounts
     }
 
     @Test func incompleteAccountIsNotSent() async {
-        let store = harness.makeStore()
+        let store = await harness.makeSyncedStore()
         let incomplete = SignInFailure(
             message: "Enter both the email address and the password of your Paizo Library account."
         )
@@ -213,7 +213,7 @@ import TablesideAccounts
         #expect(harness.paizo.http.requests.isEmpty)
     }
 
-    @Test func signOutForgetsTheAccountAndItsLibrary() async throws {
+    @Test func signOutForgetsTheAccountAndKeepsItsLibrary() async throws {
         let signedIn = StoreHarness()
         let store = await signedIn.makeSyncedStore()
         let covers = CoverStore(directory: signedIn.environment.coversDirectory)
@@ -224,12 +224,13 @@ import TablesideAccounts
 
         #expect(store.account == .signedOut)
         #expect(signedIn.credentials.load() == nil)
-        #expect(store.items.isEmpty)
-        #expect(covers.storedFileNames().isEmpty)
+        #expect(store.items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
+        #expect(covers.hasCover(sku: "PZO1E"))
         #expect(!signedIn.environment.settings.hasCompletedFullSync(for: .paizo))
         let reopened = signedIn.makeStore()
         await reopened.start()
-        #expect(reopened.items.isEmpty)
+        #expect(reopened.items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
+        #expect(reopened.account == .signedOut)
     }
 
     @Test func signOutKeepsTheTags() async throws {

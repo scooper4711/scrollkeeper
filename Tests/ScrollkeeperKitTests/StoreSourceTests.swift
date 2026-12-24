@@ -34,7 +34,7 @@ import Testing
         #expect(store.query.hasFilters == false)
     }
 
-    @Test func storeFilterGoesWithTheSecondStore() async throws {
+    @Test func storeFilterStaysWhileTheListHasASecondStoresTitles() async throws {
         let store = await harness.makeSyncedStore()
         store.query.sources = [.driveThruRPG]
         store.query.scope = .source(.driveThruRPG)
@@ -42,23 +42,19 @@ import Testing
 
         try await store.signOut(from: .driveThruRPG)
 
-        #expect(!store.showsSourceFilter)
-        #expect(store.query.sources.isEmpty && store.query.scope == .all)
+        #expect(store.listedSources == [.paizo, .driveThruRPG])
+        #expect(store.query.sources == [.driveThruRPG] && store.query.scope == .source(.driveThruRPG))
     }
 
-    @Test func removingAStoreForgetsTheDescriptionsOnlyItsTitlesUsed() async throws {
+    @Test func signingOutOfAnEmptyStoreTakesItsFilterAway() async throws {
+        harness.otherProviders[.driveThruRPG] = FakeProvider(library: [])
         let store = await harness.makeSyncedStore()
-        store.snapshot.metadata["DT1"] = ProductMetadata(sku: "DT1")
-        #expect(store.snapshot.metadata["PZO1E"] != nil)
+        store.query.sources = [.driveThruRPG]
 
         try await store.signOut(from: .driveThruRPG)
 
-        #expect(store.snapshot.metadata["DT1"] == nil)
-        #expect(store.snapshot.metadata["PZO1E"] != nil, "a title bought from Paizo too keeps its description")
-        await store.waitUntilIdle()
-        let saved = await LibraryRepository(directory: harness.directory.url.appending(path: "data")).load()
-        #expect(saved.metadata["DT1"] == nil && saved.metadata["PZO1E"] != nil)
-        #expect(!store.requestedSKUs.contains("DT1"))
+        #expect(!store.showsSourceFilter)
+        #expect(store.query.sources.isEmpty)
     }
 
     @Test func storeAddedAgainInTheSameLaunchIsDescribedAgain() async throws {

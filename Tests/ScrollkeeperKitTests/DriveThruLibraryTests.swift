@@ -171,7 +171,7 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
         #expect(try String(contentsOf: target.localURL, encoding: .utf8) == "%PDF-dtrpg")
     }
 
-    @Test func signingOutForgetsTheKeptProductDetails() async throws {
+    @Test func signingOutKeepsTheTitlesAndTheirProductDetails() async throws {
         let product = FakeDriveThru.product(sku: "", name: "V")
         let harness = signedInHarness(items: [thirdParty], products: ["370048": product])
         let store = await harness.makeSyncedStore()
@@ -180,8 +180,8 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
 
         try await store.signOut(from: .driveThruRPG)
 
-        #expect(!FileManager.default.fileExists(atPath: kept.path))
-        #expect(store.item(id: "dtrpg-370048") == nil)
+        #expect(FileManager.default.fileExists(atPath: kept.path))
+        #expect(store.item(id: "dtrpg-370048") != nil)
         #expect(store.item(id: "PZO1E") != nil)
     }
 

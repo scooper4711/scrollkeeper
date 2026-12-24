@@ -6,8 +6,11 @@ extension LibraryStore {
     public func handoffFiles(for request: HandoffRequest) async throws(HandoffError) -> [URL] {
         await waitUntilLoaded()
         guard let item = item(id: request.sku) else { throw reasonForMissing(request.sku) }
-        guard let target = handoffTarget(for: item) else { throw .noEdition(title: item.title) }
-        if !isDownloaded(target) || isOutdated(target) {
+        guard let target = handoffTarget(for: item) else {
+            guard let store = quickActions(for: item).signIn else { throw .noEdition(title: item.title) }
+            throw .signedOutOfStore(title: item.title, store: store)
+        }
+        if !isDownloaded(target) || (isOutdated(target) && canDownload(target)) {
             download(target)
             await waitForDownload(of: target)
             try checkDownloadFinished(target, of: item)
@@ -51,9 +54,10 @@ extension LibraryStore {
         return actions.isUpdate ? actions.download : actions.open ?? actions.download
     }
 
-    /// A link can arrive while the app is still starting; it waits for the catalog to be read.
-    private func waitUntilLoaded() async {
-        while !isLoaded {
+    /// A link, or a sign-in, can arrive while the app is still starting; it waits for the catalog to be read, or until
+    /// it is canceled.
+    func waitUntilLoaded() async {
+        while !isLoaded, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(20))
         }
     }

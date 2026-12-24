@@ -95,7 +95,7 @@ struct FilterPanel: View {
         @Bindable var store = store
         return List {
             if store.showsSourceFilter {
-                FilterValues(name: "Store", values: store.setUpSources, chosen: $store.query.sources,
+                FilterValues(name: "Store", values: store.listedSources, chosen: $store.query.sources,
                              openFilter: $openFilter) { $0.label }
             }
             FilterValues(name: "Game", values: store.allGameSystems, chosen: $store.query.gameSystems,
