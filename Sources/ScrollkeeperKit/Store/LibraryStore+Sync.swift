@@ -2,8 +2,9 @@ import Foundation
 
 extension LibraryStore {
     /// Fetches every entitlement of every account. Entitlements a store no longer lists are dropped when its
-    /// sync completes.
+    /// sync completes. Only for a button: what the app does by itself uses `startFullSync(of:)`.
     public func startFullSync() {
+        noteUserRequest()
         setUpSources.forEach(startFullSync(of:))
     }
 

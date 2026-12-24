@@ -53,6 +53,23 @@ import Testing
         }
     }
 
+    /// Load Library and Reload Entire Library.
+    @Test func eachLoadOfTheWholeLibrarySendsItOnceMoreUntilPaizoAnswers() async {
+        loseAnswers()
+        let store = await harness.makeSyncedStore()
+        for press in 1...3 {
+            store.startFullSync()
+            await store.waitUntilIdle()
+            #expect(signIns == 2 + press)
+        }
+
+        harness.paizo.installSignedInStore()
+        store.startFullSync()
+        await store.waitUntilIdle()
+        #expect(store.visibleSyncs.isEmpty)
+        #expect(!store.items.isEmpty)
+    }
+
     @Test func resumingByItselfSendsItAtMostTwiceAndATapOnceMore() async {
         let store = await harness.makeSyncedStore()
         let targets = await interruptedDownloads(in: store)
@@ -74,7 +91,7 @@ import Testing
     @Test func afterwardTheLibrarySaysPaizoDidNotAnswer() async {
         loseAnswers()
         let store = await harness.makeSyncedStore()
-        store.startFullSync()
+        store.startFullSync(of: .paizo)
         await store.waitUntilIdle()
 
         #expect(signIns == 2)
@@ -87,13 +104,13 @@ import Testing
         harness.paizo.http.on("GET https://store.paizo.com/login.php", text: "", status: 503)
         let store = await harness.makeSyncedStore()
         for _ in 1...3 {
-            store.startFullSync()
+            store.startFullSync(of: .paizo)
             await store.waitUntilIdle()
         }
         #expect(signIns == 0)
 
         harness.paizo.installSignedInStore()
-        store.startFullSync()
+        store.startFullSync(of: .paizo)
         await store.waitUntilIdle()
         #expect(store.visibleSyncs.isEmpty)
         #expect(!store.items.isEmpty)

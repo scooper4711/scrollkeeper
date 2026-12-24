@@ -68,7 +68,8 @@ once, online or off.
     error status are not refusals, but Paizo may have refused the password
     without the app hearing of it: after two sign-ins without an answer in one
     run, the app sends it once more only when the user asks for something
-    (Check for New Titles, a download, Retry or Resume).
+    (Load Library, Reload Entire Library, Check for New Titles, a download,
+    Retry or Resume).
 
 ## 2. Catalog sync
 
