@@ -21,6 +21,15 @@ import Testing
         #expect(signIns == 2)
     }
 
+    /// The count isn't stored, so each launch may send it twice again.
+    @Test func threeLaunchesSendItTwiceEach() async {
+        loseAnswers()
+        for launch in 1...3 {
+            _ = await harness.makeSyncedStore()
+            #expect(signIns == 2 * launch)
+        }
+    }
+
     @Test func lookingAtDownloadedTitlesSendsItAtMostTwice() async throws {
         try await downloadEverything()
         loseAnswers()
