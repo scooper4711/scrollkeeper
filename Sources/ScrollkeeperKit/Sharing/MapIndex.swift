@@ -62,7 +62,7 @@ extension LibraryStore {
     /// Writes the map index when its entries differ from those last written. Nothing is written
     /// before a catalog exists, so requesting apps can tell "not synced yet" from "no maps".
     func writeMapIndexIfChanged() {
-        guard !items.isEmpty else { return }
+        guard !items.isEmpty || hasForgottenTitles else { return }
         let entries = MapIndex.entries(from: items, downloaded: downloadedItemIDs.subtracting(outdatedItemIDs))
         guard entries != writtenMapEntries else { return }
         writtenMapEntries = entries

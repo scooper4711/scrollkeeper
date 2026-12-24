@@ -18,6 +18,8 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
     private var listed: [Entitlement]
     private var lookups: [String] = []
     private var gate: Gate?
+    private var isCutOff = false
+    private var kept: [Set<String>] = []
 
     init(source: LibrarySource = .driveThruRPG, library: [Entitlement], maximumConcurrentDownloads: Int = 2) {
         self.source = source
@@ -37,6 +39,19 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
         set { lock.withLock { gate = newValue } }
     }
 
+    /// When true, a listing gives one title and then loses its connection.
+    var cutsListingsOff: Bool {
+        get { lock.withLock { isCutOff } }
+        set { lock.withLock { isCutOff = newValue } }
+    }
+
+    /// The title keys each `forgetLibrary(keeping:)` spared.
+    var keptWhenForgetting: [Set<String>] { lock.withLock { kept } }
+
+    func forgetLibrary(keeping titleKeys: Set<String>) async {
+        lock.withLock { kept.append(titleKeys) }
+    }
+
     /// The package identifiers the store was asked about, which it should never be.
     var fileStatusLookups: [String] { lock.withLock { lookups } }
 
@@ -52,6 +67,11 @@ final class FakeProvider: LibraryProvider, @unchecked Sendable {
         await listingGate?.wait()
         try Task.checkCancellation()
         let all = library
+        if cutsListingsOff {
+            await onPage(SyncPage(entitlements: Array(all.prefix(1)), fetchedCount: 1, totalCount: all.count,
+                                  pageNumber: 1))
+            throw URLError(.networkConnectionLost)
+        }
         await onPage(SyncPage(entitlements: all, fetchedCount: all.count, totalCount: all.count, pageNumber: 1))
     }
 

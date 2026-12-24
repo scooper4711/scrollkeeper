@@ -9,7 +9,7 @@ public struct LibraryOwners: Sendable {
 
     public static let fileName = "libraryOwners.json"
 
-    private var file: URL
+    private let file: URL
     private var owners: [String: String]
 
     /// Reads the stored owners. A file that can't be read counts as missing.
@@ -45,18 +45,16 @@ public struct LibraryOwners: Sendable {
     public mutating func setOwner(_ owner: String, of store: String) throws {
         var changed = owners
         changed[store] = owner
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let data = try encoder.encode(changed)
-        try FileManager.default.createDirectory(
-            at: file.deletingLastPathComponent(), withIntermediateDirectories: true
-        )
-        try data.write(to: file, options: .atomic)
+        try AccountRecord.write(changed, to: file)
         owners = changed
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        // A backup with it does no harm: the next launch compares it with the account again.
-        try? file.setResourceValues(values)
+    }
+
+    /// Forgets every owner, once no list is left.
+    public mutating func removeAll() throws {
+        if FileManager.default.fileExists(atPath: file.path) {
+            try FileManager.default.removeItem(at: file)
+        }
+        owners = [:]
     }
 
     #if os(macOS)
@@ -68,4 +66,10 @@ public struct LibraryOwners: Sendable {
     /// What the user reads when another account has signed in but the list before can't be replaced.
     public static let listNotReplaced = "Loading your library failed: the list of the account before can't be "
         + "replaced on this device. Check that there is free space, then " + restart
+
+    /// What the user reads when an earlier account's files can't all be removed.
+    public static let filesNotRemoved = "Some of the files couldn't be removed and are still there."
+
+    /// What the user reads when the library, or a file chosen with it, is still there.
+    public static let libraryNotRemoved = "Removing the library failed: some of it is still on this device. Try again."
 }

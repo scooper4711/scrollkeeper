@@ -49,6 +49,12 @@ public struct SettingsStore: Sendable {
         SignInRefusals(storage: defaults, key: source.rawValue + "RefusedSignIn")
     }
 
+    /// Whether the user hasn't read yet that an earlier account's downloads are still there (#185).
+    public var tellsOfFormerFiles: Bool {
+        get { defaults.object(forKey: Self.tellsOfFormerFilesKey) as? Bool ?? false }
+        nonmutating set { defaults.set(newValue, forKey: Self.tellsOfFormerFilesKey) }
+    }
+
     /// The `ProductMetadata.schemaVersion` the stored metadata was fetched with.
     public var metadataVersion: Int {
         get { defaults.object(forKey: Self.metadataVersionKey) as? Int ?? 0 }
@@ -61,5 +67,6 @@ public struct SettingsStore: Sendable {
     private static func completedFullSyncKey(for source: LibrarySource) -> String {
         source == .paizo ? "hasCompletedFullSync" : "hasCompletedFullSync-" + source.rawValue
     }
+    private static let tellsOfFormerFilesKey = "tellsOfFormerFiles"
     private static let metadataVersionKey = "metadataVersion"
 }

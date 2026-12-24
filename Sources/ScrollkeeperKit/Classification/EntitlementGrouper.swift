@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// The data titles are built from.
 public struct CatalogSnapshot: Sendable, Equatable {

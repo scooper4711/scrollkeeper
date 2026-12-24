@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Reads product metadata from the public Paizo storefront. No sign-in is needed.
 public actor StorefrontClient {

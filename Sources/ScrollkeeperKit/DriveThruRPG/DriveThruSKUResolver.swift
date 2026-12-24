@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Finds Paizo's SKU of a DriveThruRPG product, so that it is classified, and grouped, as the same book from
 /// paizo.com is.

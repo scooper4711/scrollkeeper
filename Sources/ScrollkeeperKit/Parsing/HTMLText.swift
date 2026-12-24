@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Plain text from a product description written in HTML: tags dropped, entities read, blank space tidied.
 enum HTMLText {

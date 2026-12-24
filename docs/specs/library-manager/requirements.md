@@ -62,7 +62,28 @@ once, online or off.
     behind it. A new password while signed in (Update Password…) starts none.
     A DriveThruRPG application key does not say whose account it is: a key
     entered after Sign Out, or another than the kept one, starts a full sync,
-    which drops what it doesn't list when it has run to its end.
+    which drops what it doesn't list when it has run to its end. When it then
+    has no download in common with the titles before, it is another account.
+    Until one is found, the titles before stay and nothing is added to them.
+1.5c After another account's list has been loaded to its end, the app offers to
+    remove the downloaded files the earlier account left and the library
+    doesn't have, and says how many and how large they are. It says so once,
+    below the titles; closing that keeps the files, and the offer stays under
+    Accounts. Nothing is removed without a question that names the number and
+    size and says that some may no longer be available from the store. Never
+    offered: a file that changed since, one the library has or would put in
+    the same place, a free title's, or one the app didn't download.
+1.5d Remove Library from This Device, under Accounts, is for giving a device
+    away. It signs out of every store and removes the list, covers and
+    descriptions. Two boxes, off to begin with, add the tags with the chosen
+    types and game systems, and the downloaded files the app knows of, with
+    their number and size. The button names the files when they go too. On the
+    Mac, tags stay in Finder on files that are kept, and the sheet says so; on
+    iPad and iPhone it says that removed files are deleted for good. Files the
+    app didn't download stay, and so does the download folder. The lists for
+    the other Toolkit apps name no removed title. When something can't be
+    removed, the app says so and it can be asked again. The demo doesn't have
+    it.
 
 1.6 Each way signing in or loading the library can fail has its own
     message, and none leaves a spinner running: a wrong password, no internet

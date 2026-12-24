@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Reads the author from a product summary: `Written by Kate Baker.` or a line `by Tim Hitchcock`.
 enum AuthorParser {

@@ -76,11 +76,11 @@ struct SignedOutBanner: View {
     var body: some View {
         let stores = store.signedOutSources.map(\.label)
         if !stores.isEmpty {
-            HStack {
+            NoticeLayout {
                 Label("Signed out of \(stores.formatted(.list(type: .and))). Your downloaded files still open.",
                       systemImage: "person.crop.circle.badge.questionmark")
                     .font(.callout)
-                Spacer()
+            } buttons: {
                 #if os(macOS)
                 SettingsLink { Text("Accounts…") }
                 #else

@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import TablesideShared
 import Testing

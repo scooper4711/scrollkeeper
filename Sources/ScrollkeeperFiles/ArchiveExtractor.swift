@@ -1,10 +1,14 @@
 import Foundation
-import ScrollkeeperFiles
 import ZIPFoundation
 
 public struct ArchiveError: Error, Equatable, LocalizedError {
     public let archiveName: String
     public let detail: String
+
+    public init(archiveName: String, detail: String) {
+        self.archiveName = archiveName
+        self.detail = detail
+    }
 
     public var errorDescription: String? {
         "Unpacking \(archiveName) failed: \(detail)"
@@ -20,12 +24,9 @@ public struct ArchiveExtractor: Sendable {
         keeps = nil
     }
 
-    private init(keeping keeps: @escaping @Sendable (String) -> Bool) {
+    public init(keeping keeps: @escaping @Sendable (String) -> Bool) {
         self.keeps = keeps
     }
-
-    /// Unpacks only the PDFs, as for a MyMiniFactory download, whose zips hold miniatures beside them.
-    public static let pdfsOnly = ArchiveExtractor(keeping: PDFArchive.isKeptPDF)
 
     /// Unpacks `archive` into `directory`, replacing it. The directory only appears once the
     /// whole archive has been unpacked. Paizo prefixes file names with an upload identifier

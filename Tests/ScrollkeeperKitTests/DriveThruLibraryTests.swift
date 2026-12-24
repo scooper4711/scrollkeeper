@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import Testing
 
@@ -199,6 +200,25 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
 
         #expect(store.item(id: "PZO9999E") != nil, "the details learned while it was on sale are gone")
         #expect(store.item(id: "dtrpg-370048") == nil)
+    }
+
+    @Test func anotherAccountsListingDropsTheDetailsItDoesNotHave() async throws {
+        let mine = FakeDriveThru.product(sku: "PZO9999E", name: "The Sunken Vault")
+        let harness = signedInHarness(items: [thirdParty], products: ["370048": mine])
+        let store = await harness.makeSyncedStore()
+        let fake = FakeDriveThru(http: harness.paizo.http)
+        fake.installLibrary([FakeDriveThru.item(orderProductID: "9200", productID: "370099", name: "Another Vault")])
+        fake.installProducts(["370099": FakeDriveThru.product(sku: "PZO8888E", name: "Another Vault")])
+        try harness.otherCredentials[.driveThruRPG]?.save(.applicationKey("OLD-KEY"))
+
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeDriveThru.key))
+        await store.waitUntilIdle()
+
+        let file = harness.environment.dataDirectory.appending(path: DriveThruProductCatalog.fileName)
+        let kept = try JSONDecoder().decode(StoredProducts.self, from: Data(contentsOf: file))
+        #expect(Set(kept.products.keys) == ["370099"])
+        try await store.removeLibrary(AlsoRemoved())
+        #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
     @Test @MainActor func keyIsCheckedWithDriveThruRPGThenKept() async throws {

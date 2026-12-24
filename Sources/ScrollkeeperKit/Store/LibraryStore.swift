@@ -12,33 +12,6 @@ public struct ArtworkProgress: Equatable, Sendable {
     public var fraction: Double { total > 0 ? Double(done) / Double(total) : 0 }
 }
 
-public enum DownloadState: Equatable, Sendable {
-    /// Queued behind the downloads that are running.
-    case waiting
-    case inProgress(Double)
-    /// Cut off by a lost connection or by the app being put to sleep; it resumes by itself.
-    case interrupted
-    case failed(String)
-
-    /// True while the download is running or waiting for its turn.
-    public var isPending: Bool {
-        switch self {
-        case .waiting, .inProgress: true
-        case .interrupted, .failed: false
-        }
-    }
-}
-
-/// One download as the downloads list shows it.
-public struct DownloadJob: Identifiable, Equatable, Sendable {
-    public let target: DownloadTarget
-    public let state: DownloadState
-
-    public var id: String { target.id }
-
-    public var name: String { target.remote.displayName }
-}
-
 /// The app's state: the catalog, what is visible, and everything in progress.
 ///
 /// Views read these properties and call the methods; all logic stays here and in the types it uses.
@@ -78,6 +51,13 @@ public final class LibraryStore {
     /// A download the user wants to delete, which can't go to the Trash: it stays unless they agree to lose it.
     public var downloadToDeleteForGood: DownloadTarget?
 
+    /// Downloads of an earlier account that this library doesn't have, offered for removal.
+    public internal(set) var formerFiles: [DownloadedFile] = []
+    /// True until the user has read of them, also after a relaunch; the offer itself stays.
+    public var tellsOfFormerFiles: Bool {
+        didSet { environment.settings.tellsOfFormerFiles = tellsOfFormerFiles }
+    }
+
     /// The Paizo account.
     public var account: AccountState { account(for: .paizo) }
 
@@ -116,8 +96,14 @@ public final class LibraryStore {
     var userRequest: Task<Void, Never>?
     /// Whose account each store's list came from.
     var owners: LibraryOwners
+    let formerDownloads: FormerDownloads
+    /// Whether a running full sync lists the account whose titles are known, for the stores that don't say.
+    var comparisons: [LibrarySource: AccountComparison<SyncPage>] = [:]
     var updateCheckLog = UpdateCheckLog()
     var updateCheckTask: Task<Void, Never>?
+    /// True once the app itself has taken titles out of the library: only then does an empty one empty the lists for
+    /// the other apps. One that is empty at launch may only be unread.
+    var hasForgottenTitles = false
     /// The map index entries last written; nil until the first write.
     var writtenMapEntries: [MapIndex.Entry]?
     /// The library list last written to the toolkit folder; nil until the first write.
@@ -133,6 +119,8 @@ public final class LibraryStore {
         self.providers = providers
         repository = LibraryRepository(directory: environment.dataDirectory)
         owners = LibraryOwners(directory: environment.dataDirectory)
+        formerDownloads = FormerDownloads(directory: environment.dataDirectory)
+        tellsOfFormerFiles = environment.settings.tellsOfFormerFiles
         covers = CoverStore(directory: environment.coversDirectory)
         let sources = Array(providers.values)
         metadataSynchronizer = MetadataSynchronizer(
@@ -165,6 +153,7 @@ public final class LibraryStore {
         isLoaded = true
         enqueueMissingMetadata()
         downloadMissingBuiltInCovers()
+        await refreshFormerFiles()
         let unsynced = setUpSources.filter { !environment.settings.hasCompletedFullSync(for: $0) }
         unsynced.forEach(startFullSync(of:))
         if unsynced.isEmpty {

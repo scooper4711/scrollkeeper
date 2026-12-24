@@ -74,12 +74,17 @@ actor DriveThruProductCatalog {
         return loaded().values.filter { wanted.contains($0.titleKey) }.map(\.metadata)
     }
 
-    /// Deletes what is kept, as when the account is removed.
-    func forget() {
-        known = [:]
-        stale = []
-        refusedBeforeDetails = [:]
-        try? FileManager.default.removeItem(at: file)
+    /// Deletes what is kept of the products without one of these title keys: another account's, or all of them.
+    func forget(keeping titleKeys: Set<String>) {
+        let kept = loaded().filter { titleKeys.contains($0.value.titleKey) }
+        known = kept
+        stale.formIntersection(kept.keys)
+        refusedBeforeDetails = refusedBeforeDetails.filter { titleKeys.contains($0.value.titleKey) }
+        if kept.isEmpty {
+            try? FileManager.default.removeItem(at: file)
+        } else {
+            save()
+        }
     }
 
     private func needsLookUp(_ productID: String, in products: [String: DriveThruProductInfo]) -> Bool {

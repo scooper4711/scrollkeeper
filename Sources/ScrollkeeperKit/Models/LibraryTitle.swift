@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 public enum EditionKind: Int, Codable, Sendable, CaseIterable {
     case singleFile

@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Gives sensible names to editions whose name in Paizo's library is a placeholder, such as "Test" or
 /// "Accidental duplicate package - disregard", while the files behind them are the real thing.

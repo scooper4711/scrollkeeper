@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Reads the character levels an adventure is written for from its summary.
 enum LevelRangeParser {

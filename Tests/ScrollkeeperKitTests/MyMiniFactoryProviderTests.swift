@@ -84,7 +84,7 @@ import TablesideAccounts
         try await provider.signIn(with: .browserSignIn)
         try await provider.records.add(download("Sample Adventure Pack 1.zip"))
 
-        await provider.forgetLibrary()
+        await provider.forgetLibrary(keeping: [])
 
         #expect(try await provider.records.all().isEmpty)
         #expect(Credentials.browserSignIn.isComplete)

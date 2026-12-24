@@ -6,7 +6,7 @@ A Swift package with three targets, plus an Xcode project for the iPad app:
 
 | Target | Kind | Contents |
 |---|---|---|
-| `ScrollkeeperFiles` | library | What happens to old downloads on disk (`DownloadRemoval`). Knows nothing about the library. Fully unit tested. |
+| `ScrollkeeperFiles` | library | Files on disk: what happens to old downloads (`DownloadRemoval`), whose list is there and what earlier accounts left (`LibraryOwners`, `FormerDownloads`), archives, covers and file names. Knows nothing about the library. Fully unit tested. |
 | `ScrollkeeperKit` | library | Models, Paizo clients, sync, classification, persistence, downloads, the observable `LibraryStore`. Fully unit tested. Builds for macOS and iPadOS. |
 | `ScrollkeeperUI` | library | SwiftUI views and the `App` itself. They render `LibraryStore` state and forward user actions to it. Builds for macOS and iPadOS; the few differences are behind `#if os(...)`. |
 | `Scrollkeeper` | executable | The macOS entry point: one file that starts the shared `App`. |
@@ -320,6 +320,7 @@ background, so artwork fills in while the catalog is still loading.
 | `choices.json` | the type and game system the user chose, by title id (`ClassificationChoice`, nil fields are automatic) |
 | `updatechecks.json` | when each edition was last checked for an update |
 | `libraryOwners.json` | whose account each store's list came from (`LibraryOwners`, in ScrollkeeperFiles); left out of backups |
+| `formerDownloads.json` | what replaced accounts had downloaded (`FormerDownloads`, in ScrollkeeperFiles); left out of backups |
 | `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
 
 `userdata.json` and `choices.json` (`UserDataFile`) hold what no store can give back. `LibraryRepository.load`
@@ -348,11 +349,13 @@ lowercase hex; the example is `player@example.com`. `""` is nobody and matches
 no account. Only Paizo has an entry, and a file that can't be read counts as
 missing. When Paizo has accepted an account, `signIn(to:with:)`
 
+0. notes the downloads of the list's owner when that is someone else
+   (`prepareChange`). When that fails, the sign-in is refused;
 1. gives a list without an owner one (`markOwner`): the signed-in account, or
    `""` when signed out. When that fails, the sign-in is refused;
 2. keeps the account. When that fails, nothing has changed;
 3. if the owner is someone else, calls `replaceList(of:)`: stops the work,
-   writes `""`, deletes the list, waits until it is off the disk, and writes
+   notes the downloads once more, for one that ended meanwhile, writes `""`, deletes the list, waits until it is off the disk, and writes
    the new owner. `""` comes only here, because a refused step 2 would
    otherwise cost the first account its list;
 4. signs the working session in and starts the full sync.
@@ -366,11 +369,43 @@ sign-in has finished the change (`isListOfItsAccount`).
 
 DriveThruRPG has no owner. `signIn` clears its `hasCompletedFullSync` before it
 keeps another key than the kept one, so a listing that is cut off, or never
-starts, runs in full at the next launch; its end drops what it didn't list.
+starts, runs in full at the next launch. `AccountComparison` holds its pages
+back until one has a package that is already known; from then on they are added
+as they come. Added at once, the first pages of another account's listing that
+is cut off would be found in common by the next one. At the end of a listing
+without one, `replaceList(of:with:)` notes the downloads and puts the held
+pages in the place of the old titles. When they can't be noted, the old titles
+stay, the status line says why, and the next listing tries again.
 The product details (`dtrpgproducts.json`) stay with a new key, because people
 make one for the account they have, and only that file still sorts a book taken
-off sale (17.4). They go once a full listing has shown another account, and
-with Remove Library; both come with the second part of #185.
+off sale (17.4). `forgetLibrary(keeping:)` drops them once a full listing has
+shown another account, except for the products it lists, and with Remove
+Library. An empty listing drops none: it may be a mistake of the store's. Two
+accounts that own one same product count as one, and then the details stay.
+
+**What an earlier account left** (requirement 1.5c). `formerDownloads.json`,
+the same in Scrollkeeper for Android, has one entry for each replaced account:
+
+```json
+[{"source": "paizo", "owner": "46b0…2b02", "files": [{"path": "Sample Adventure/PDF.pdf", "size": 1234567}]}]
+```
+
+Paths are relative to the download folder, sizes in bytes, an archive's the
+total of its visible files. A file is in one entry, the newest; DriveThruRPG's
+owner is `""`. `offered` gives the files of signed-in stores whose list is
+complete, left by another owner, still of that size, inside the folder, and not
+overlapping a place the present library uses, compared as the disk does (case
+and accents). `LibraryStore` looks at launch, after each complete sync and
+after Sign Out, and again right before removing. Removal goes through
+`DownloadRemoval`, so to the Trash on a Mac, and then takes the title's folder
+with `rmdir`, which refuses one that isn't empty; a `.DS_Store` left alone in it
+goes first.
+
+`removeLibrary` (requirement 1.5d) signs out of each store, stops its
+downloads, removes the files when chosen, notes those that stay under `""`, so
+that nothing says whose they were, and then deletes the list, the product
+details and the owners. The tags and choices go when chosen, with the
+`-unreadable-` files set aside before.
 
 Descriptions, covers and update checks go with the list only when no other
 source has an account or titles in it; otherwise only the source's entitlements

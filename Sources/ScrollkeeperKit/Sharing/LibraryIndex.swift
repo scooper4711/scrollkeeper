@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import TablesideShared
 
 /// Scrollkeeper's side of the library list it shares with the other Tableside Toolkit apps: `library.json` in its
@@ -73,7 +74,7 @@ extension LibraryStore {
     /// Writes the library list when it differs from the one last written, then tells the readers. Nothing is
     /// written before a catalog exists, so readers can tell "not synced yet" from "nothing to read".
     func writeLibraryIndexIfChanged() {
-        guard let url = environment.libraryIndexURL, !items.isEmpty else { return }
+        guard let url = environment.libraryIndexURL, !items.isEmpty || hasForgottenTitles else { return }
         let index = ScrollkeeperLibrary(generatedAt: environment.now(), downloadFolder: sharedDownloadFolder(),
                                         titles: libraryIndexBuilder().titles(from: items))
         guard !index.hasSameContents(as: writtenLibraryIndex) else { return }

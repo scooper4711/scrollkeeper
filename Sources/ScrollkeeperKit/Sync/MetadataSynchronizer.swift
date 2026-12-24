@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// A title that needs metadata, and the image to use when the storefront has no cover for it.
 public struct MetadataRequest: Sendable, Equatable {

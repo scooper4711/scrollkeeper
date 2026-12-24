@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import ZIPFoundation
 
 /// Finds the PDFs a MyMiniFactory download holds.
@@ -33,4 +34,9 @@ enum PDFArchive {
             throw ArchiveError(archiveName: fileName, detail: "the archive is damaged.")
         }
     }
+}
+
+extension ArchiveExtractor {
+    /// Unpacks only the PDFs, as for a MyMiniFactory download, whose zips hold miniatures beside them.
+    public static let pdfsOnly = ArchiveExtractor(keeping: PDFArchive.isKeptPDF)
 }
