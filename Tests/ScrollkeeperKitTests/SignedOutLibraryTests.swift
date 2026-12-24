@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import TablesideAccounts
 import Testing
@@ -37,7 +38,8 @@ import Testing
         store.download(target)
         await store.waitForDownloads()
 
-        #expect(store.downloads[target.id] == .failed(SignedOutError(target.remote).localizedDescription))
+        let refusal = SignedOutError(name: target.remote.displayName, store: "Paizo")
+        #expect(store.downloads[target.id] == .failed(refusal.localizedDescription))
         #expect(harness.paizo.http.requests.count == requests)
         await #expect(throws: HandoffError.signedOutOfStore(title: item.title, store: .paizo)) {
             _ = try await store.handoffFiles(for: HandoffRequest(sku: "PZO1E", app: .pluck))

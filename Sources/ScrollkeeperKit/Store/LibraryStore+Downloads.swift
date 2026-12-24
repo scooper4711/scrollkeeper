@@ -216,7 +216,7 @@ extension LibraryStore {
         guard let provider = providers[remote.source] else {
             throw SourceUnavailableError(operation: "Downloading \(remote.displayName)", store: remote.source.label)
         }
-        guard canDownload(target) else { throw SignedOutError(remote) }
+        guard canDownload(target) else { throw SignedOutError(name: remote.displayName, store: remote.source.label) }
         return try await provider.downloadURL(for: remote)
     }
 
@@ -263,20 +263,5 @@ extension LibraryStore {
             }
         }
         refreshDownloadedItems()
-    }
-}
-
-/// A download was asked for while signed out of its store.
-struct SignedOutError: Error, LocalizedError {
-    let name: String
-    let store: String
-
-    init(_ file: RemoteFile) {
-        name = file.displayName
-        store = file.source.label
-    }
-
-    var errorDescription: String? {
-        "Downloading \(name) failed: you are signed out of \(store). Sign in under Accounts and try again."
     }
 }

@@ -18,14 +18,13 @@ extension LibraryStore {
 
     /// False while the source's list is another account's than the one signed in, because the change isn't finished.
     func isListOfItsAccount(_ source: LibrarySource) -> Bool {
-        guard let account = signedInOwner(of: source) else { return true }
-        return (owners.owner(of: source.rawValue) ?? account) == account
+        owners.isList(of: source.rawValue, usableBy: signedInOwner(of: source))
     }
 
     /// Gives a list without an owner one, before the account changes: the signed-in account, or nobody.
     func markOwner(of source: LibrarySource) throws {
-        guard source == .paizo, owners.owner(of: source.rawValue) == nil else { return }
-        try owners.setOwner(signedInOwner(of: source) ?? LibraryOwners.nobody, of: source.rawValue)
+        guard source == .paizo else { return }
+        try owners.markList(of: source.rawValue, signedIn: signedInOwner(of: source))
     }
 
     /// At launch: finishes a change of account that was cut off, and gives a released version's list its owner.
@@ -54,7 +53,7 @@ extension LibraryStore {
             guard let account = signedInOwner(of: source) else { return }
             try owners.setOwner(account, of: source.rawValue)
         } catch {
-            syncs[source] = SyncProgress(source: source, failure: Self.listNotReplaced)
+            syncs[source] = SyncProgress(source: source, failure: LibraryOwners.listNotReplaced)
         }
     }
 
@@ -117,13 +116,4 @@ extension LibraryStore {
         await persistTask?.value
         try await write(repository)
     }
-
-    #if os(macOS)
-    private static let quit = "quit Scrollkeeper and open it again."
-    #else
-    private static let quit = "close Scrollkeeper and open it again."
-    #endif
-
-    static let listNotReplaced = "Loading your library failed: the list of the account before can't be replaced on "
-        + "this device. Check that there is free space, then " + quit
 }

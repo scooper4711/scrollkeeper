@@ -28,6 +28,19 @@ public struct LibraryOwners: Sendable {
     /// The owner of the store's list, or nil when none was ever written.
     public func owner(of store: String) -> String? { owners[store] }
 
+    /// False when the store's list is another account's than `account`. Without an account there is nobody to keep
+    /// it from, and a list without an owner is the account's.
+    public func isList(of store: String, usableBy account: String?) -> Bool {
+        guard let account, let owner = owners[store] else { return true }
+        return owner == account
+    }
+
+    /// Gives a list without an owner one, before the account changes: the signed-in account, or nobody.
+    public mutating func markList(of store: String, signedIn account: String?) throws {
+        guard owners[store] == nil else { return }
+        try setOwner(account ?? Self.nobody, of: store)
+    }
+
     /// Writes the owner to the disk. Throws, with the owner as it was, when that fails.
     public mutating func setOwner(_ owner: String, of store: String) throws {
         var changed = owners
@@ -45,4 +58,14 @@ public struct LibraryOwners: Sendable {
         // A backup with it does no harm: the next launch compares it with the account again.
         try? file.setResourceValues(values)
     }
+
+    #if os(macOS)
+    private static let restart = "quit Scrollkeeper and open it again."
+    #else
+    private static let restart = "close Scrollkeeper and open it again."
+    #endif
+
+    /// What the user reads when another account has signed in but the list before can't be replaced.
+    public static let listNotReplaced = "Loading your library failed: the list of the account before can't be "
+        + "replaced on this device. Check that there is free space, then " + restart
 }

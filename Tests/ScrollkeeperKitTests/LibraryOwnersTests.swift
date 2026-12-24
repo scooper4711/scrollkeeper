@@ -25,6 +25,20 @@ import Testing
         #expect(LibraryOwners(directory: directory.url.appending(path: "new")).owner(of: "paizo") == Self.hash)
     }
 
+    @Test func aListIsUsableOnlyByItsOwner() throws {
+        var owners = LibraryOwners(directory: directory.url)
+        #expect(owners.isList(of: "paizo", usableBy: Self.hash), "a list without an owner")
+
+        try owners.markList(of: "paizo", signedIn: Self.hash)
+        try owners.markList(of: "paizo", signedIn: "another")
+        #expect(owners.isList(of: "paizo", usableBy: Self.hash))
+        #expect(!owners.isList(of: "paizo", usableBy: "another"))
+        #expect(owners.isList(of: "paizo", usableBy: nil))
+
+        try owners.markList(of: "other", signedIn: nil)
+        #expect(!owners.isList(of: "other", usableBy: Self.hash))
+    }
+
     @Test func aDamagedFileCountsAsMissing() throws {
         try Data("not JSON".utf8).write(to: file)
 

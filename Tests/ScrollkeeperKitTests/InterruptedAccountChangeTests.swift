@@ -106,7 +106,7 @@ import Testing
 
         #expect(store.items.isEmpty)
         #expect(paizo.http.count(of: "customer-library") == pages)
-        #expect(store.sync.failure == LibraryStore.listNotReplaced)
+        #expect(store.sync.failure == LibraryOwners.listNotReplaced)
 
         try FileManager.default.removeItem(at: ownersFile)
         try firstOwner.write(to: ownersFile)
@@ -120,7 +120,7 @@ import Testing
         try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
         await store.waitUntilIdle()
         #expect(store.items.isEmpty)
-        #expect(store.sync.failure == LibraryStore.listNotReplaced)
+        #expect(store.sync.failure == LibraryOwners.listNotReplaced)
         try setWritable(true)
 
         let relaunched = await harness.makeSyncedStore()
