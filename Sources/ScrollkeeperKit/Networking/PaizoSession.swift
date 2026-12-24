@@ -42,10 +42,12 @@ public actor PaizoSession {
     /// A sign-in under way: token requests wait for it, so that they ask as the new customer.
     private var signInUnderWay: Task<Void, Error>?
 
+    /// - Parameter refusal: remembers across launches that Paizo refused the kept password. Without a default, so
+    ///   that no caller forgets it.
     public init(
         http: HTTPClient,
         credentials: CredentialStore,
-        refusal: RefusedSignIn = SettingsStore.inMemory().refusedSignIn(to: .paizo),
+        refusal: RefusedSignIn,
         endpoints: PaizoEndpoints = .standard,
         timing: SessionTiming = .live
     ) {
