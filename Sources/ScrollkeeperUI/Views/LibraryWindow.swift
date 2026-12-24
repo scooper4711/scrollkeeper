@@ -119,6 +119,7 @@ struct LibraryWindow: View {
         }
         #endif
         .modifier(UnreadableFilesAlert(isActive: !showsPhoneDetails))
+        .modifier(DeleteForGoodAlert())
         .onChange(of: scenePhase) { _, phase in
             DownloadContinuity.sceneChanged(to: phase, store: store)
         }

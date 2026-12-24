@@ -137,7 +137,9 @@ struct EditionRow: View {
             #endif
             Button("Download Again") { store.download(target) }
             Divider()
-            Button("Delete Download", role: .destructive) { store.deleteDownload(target) }
+            Button(store.deletesToTrash ? "Move Download to Trash" : "Delete Download", role: .destructive) {
+                store.deleteDownload(target)
+            }
         } label: {
             Image(systemName: "ellipsis.circle")
         }

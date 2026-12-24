@@ -34,6 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next check finds the rest.
 - When Paizo no longer accepts your password, for example because you changed it on their website, Scrollkeeper
   stops using it and asks you to update it under Accounts. Before, it tried the old one again by itself.
+- On the Mac, a download you delete goes to the Trash, and so does the old one when you update a book or download it
+  again. Before, a file of your own in a book's folder was deleted with it. Where there is no Trash, as on some network
+  drives, Scrollkeeper asks before it deletes a download for good.
 - Scrollkeeper no longer stalls for a moment, again and again during a sync, when you have downloaded zips with hundreds
   of files.
 

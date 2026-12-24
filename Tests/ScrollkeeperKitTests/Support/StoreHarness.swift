@@ -11,6 +11,7 @@ final class StoreHarness {
     /// One store for every environment this harness makes, as the app has one user defaults: a relaunch keeps it.
     let settings = SettingsStore.inMemory()
     let clock = Clock()
+    let trash = FakeTrash()
     var updateCheckPolicy = UpdateCheckPolicy.standard
     /// The free titles added to the library; none unless a test asks for them.
     var builtInTitles: [BuiltInTitle] = []
@@ -45,7 +46,8 @@ final class StoreHarness {
             http: paizo.http,
             credentials: credentials,
             dataDirectory: directory.url.appending(path: "data"),
-            settings: settings
+            settings: settings,
+            removal: trash.removal
         )
         environment.updateCheckPolicy = updateCheckPolicy
         environment.builtInTitles = builtInTitles

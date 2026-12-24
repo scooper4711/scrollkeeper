@@ -154,7 +154,21 @@ once, online or off.
 5.5 Once a file is downloaded, the app offers "Open", "Open With" and "Show in
     Finder" instead of "Download". "Open With" lists every application that
     has registered itself for the file's type.
-5.6 The user can delete a downloaded file from within the app.
+5.6 The user can delete a downloaded file from within the app. Files the user
+    put into an unpacked folder are not lost with it (#187):
+    - On the Mac, a deleted download goes to the Trash, and the app says that
+      its space is free once the Trash is emptied.
+    - An update or a repeated download puts the old one in the Trash once the
+      new one is in place, and says so when the old folder had files that the
+      new one doesn't have.
+    - Where a download can't go to the Trash, as on some network drives, it is
+      deleted for good only when the user agrees. An update moves the files the
+      new download doesn't have into the new folder; a file with the same name
+      is replaced. If one can't move, the old folder stays beside the new one,
+      and the app names it.
+    - The demo deletes for good: nothing in it is the user's.
+    - On an iPad and iPhone it is deleted for good: the app's folder isn't
+      shown in Files, and no other can be chosen.
 5.7 An entitlement that has no file attached on Paizo's side is shown as
     unavailable.
 5.8 Where Paizo's library gives the date a file was last updated, each edition

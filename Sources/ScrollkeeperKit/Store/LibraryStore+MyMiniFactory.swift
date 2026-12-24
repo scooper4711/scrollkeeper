@@ -44,7 +44,7 @@ extension LibraryStore {
               let edition = item.editions.first(where: { $0.id == entitlement.packageID })
         else { throw MyMiniFactoryError.notListed(name: fileName) }
         let target = locator.target(for: edition, in: item)
-        try await place(file, at: target, isArchive: download.isArchive)
+        try await moveIntoPlace(file, for: target, extractor: .pdfsOnly)
         finishDownload(target)
         return MyMiniFactoryFiling(title: item.title, pdfCount: pdfPaths.count)
     }
@@ -73,21 +73,5 @@ extension LibraryStore {
         persist { try await $0.save(entitlements: entitlements) }
         rebuildItems()
         enqueueMissingMetadata()
-    }
-
-    /// Unpacks the PDFs of a zip into the edition's folder, or moves a PDF to its place.
-    private func place(_ file: URL, at target: DownloadTarget, isArchive: Bool) async throws {
-        let destination = target.localURL
-        try await Task.detached {
-            if isArchive {
-                try ArchiveExtractor.pdfsOnly.extract(file, to: destination)
-            } else {
-                try FileManager.default.createDirectory(
-                    at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
-                )
-                _ = try? FileManager.default.removeItem(at: destination)
-                try FileManager.default.moveItem(at: file, to: destination)
-            }
-        }.value
     }
 }

@@ -224,7 +224,7 @@ import Testing
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         try Data("stale".utf8).write(to: destination.appending(path: "stale.pdf"))
 
-        try ArchiveExtractor().extract(archive, to: destination)
+        try ArchiveExtractor().extract(archive, to: destination, removal: FakeTrash().removal)
 
         #expect(try String(contentsOf: destination.appending(path: "01 Intro.pdf"), encoding: .utf8) == "intro")
         #expect(try String(contentsOf: destination.appending(path: "Maps/02 Map.pdf"), encoding: .utf8) == "map")
@@ -237,7 +237,9 @@ import Testing
         try Data("this is not a zip archive".utf8).write(to: archive)
         let destination = directory.url.appending(path: "Broken", directoryHint: .isDirectory)
 
-        #expect(throws: ArchiveError.self) { try ArchiveExtractor().extract(archive, to: destination) }
+        #expect(throws: ArchiveError.self) {
+            try ArchiveExtractor().extract(archive, to: destination, removal: FakeTrash().removal)
+        }
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.url.path) == ["broken.zip"])
     }
 

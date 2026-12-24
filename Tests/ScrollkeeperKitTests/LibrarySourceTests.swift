@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import Testing
 import TablesideAccounts
@@ -81,7 +82,8 @@ import TablesideAccounts
         let paizo = MemoryCredentialStore(FakePaizo.account)
         let environment = LibraryEnvironment(
             http: StubHTTPClient(), credentials: paizo,
-            dataDirectory: FileManager.default.temporaryDirectory, settings: .inMemory()
+            dataDirectory: FileManager.default.temporaryDirectory, settings: .inMemory(),
+            removal: DownloadRemoval(moveToTrash: nil)
         )
         try environment.credentials(for: .driveThruRPG).save(.applicationKey(applicationKey))
 

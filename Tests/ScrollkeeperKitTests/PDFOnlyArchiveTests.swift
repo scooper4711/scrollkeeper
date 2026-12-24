@@ -39,7 +39,7 @@ import ZIPFoundation
         let zip = try archive(["Pack/Adventure.pdf": "%PDF", "Pack/Miniature.stl": "solid", "Maps/Map.pdf": "%PDF"])
         let folder = directory.url.appending(path: "Pack", directoryHint: .isDirectory)
 
-        try ArchiveExtractor.pdfsOnly.extract(zip, to: folder)
+        try ArchiveExtractor.pdfsOnly.extract(zip, to: folder, removal: FakeTrash().removal)
 
         let files = FileManager.default.enumerator(atPath: folder.path)?.allObjects as? [String] ?? []
         #expect(Set(files) == ["Pack", "Pack/Adventure.pdf", "Maps", "Maps/Map.pdf"])
@@ -56,7 +56,7 @@ import ZIPFoundation
         }
         let folder = directory.url.appending(path: "inner/Pack", directoryHint: .isDirectory)
 
-        try ArchiveExtractor.pdfsOnly.extract(url, to: folder)
+        try ArchiveExtractor.pdfsOnly.extract(url, to: folder, removal: FakeTrash().removal)
 
         #expect(FileManager.default.fileExists(atPath: folder.appending(path: "Kept.pdf").path))
         #expect(!FileManager.default.fileExists(atPath: directory.url.appending(path: "inner/escaped.pdf").path))
