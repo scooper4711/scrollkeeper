@@ -29,7 +29,7 @@ extension LibraryStore {
         } catch {
             throw SignInFailure(error)
         }
-        accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
+        markSignedIn(to: source, with: credentials)
         if replacesAnotherAccount {
             await stopWork(ofAccount: source)
             await forgetAccountData(of: source)
@@ -50,6 +50,7 @@ extension LibraryStore {
     /// Throws when the stored credentials can't be removed; the account then stays as it is.
     public func signOut(from source: LibrarySource = .paizo) async throws {
         try environment.credentials(for: source).delete()
+        environment.settings.refusedSignIn(to: source).clear()
         accounts[source] = .signedOut
         await stopWork(ofAccount: source)
         if case .signedIn = account(for: source) {
@@ -75,6 +76,21 @@ extension LibraryStore {
                 accounts[source] = .signedIn(email: stored.isApplicationKey ? nil : stored.email)
             }
         }
+    }
+
+    /// The kept account is a new one: what its predecessor was refused no longer counts.
+    private func markSignedIn(to source: LibrarySource, with credentials: Credentials) {
+        environment.settings.refusedSignIn(to: source).clear()
+        syncs[source]?.failure = ""
+        accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
+    }
+
+    /// Says from the start that Paizo refused the kept password, since nothing is asked of Paizo until it is replaced.
+    func showRefusedSignIn() {
+        guard hasAccount(.paizo), environment.settings.refusedSignIn(to: .paizo).isSet else { return }
+        syncs[.paizo] = SyncProgress(
+            source: .paizo, failure: PaizoError.keptPasswordRefused.localizedDescription
+        )
     }
 
     /// True when `new` is a Paizo account with another email than `kept`. An application key can't tell: a new key

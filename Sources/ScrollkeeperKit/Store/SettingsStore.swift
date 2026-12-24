@@ -70,6 +70,11 @@ public struct SettingsStore: Sendable {
         defaults.removeObject(forKey: Self.completedFullSyncKey(for: source))
     }
 
+    /// Whether the source has refused the kept password: `paizoRefusedSignIn` for Paizo.
+    public func refusedSignIn(to source: LibrarySource) -> RefusedSignIn {
+        RefusedSignIn(storage: defaults, key: source.rawValue + "RefusedSignIn")
+    }
+
     /// The `ProductMetadata.schemaVersion` the stored metadata was fetched with.
     public var metadataVersion: Int {
         get { defaults.object(forKey: Self.metadataVersionKey) as? Int ?? 0 }

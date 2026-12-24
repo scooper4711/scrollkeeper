@@ -73,9 +73,10 @@ public struct PaizoProvider: LibraryProvider {
     /// - Parameter checkingHTTP: makes the client `checkSignIn(with:)` uses; by default `http` itself, for
     ///   clients that keep no cookies (tests, the demo).
     public init(
-        http: HTTPClient, credentials: CredentialStore, checkingHTTP: (@Sendable () -> HTTPClient)? = nil
+        http: HTTPClient, credentials: CredentialStore, refusal: RefusedSignIn,
+        checkingHTTP: (@Sendable () -> HTTPClient)? = nil
     ) {
-        session = PaizoSession(http: http, credentials: credentials)
+        session = PaizoSession(http: http, credentials: credentials, refusal: refusal)
         catalog = LibraryCatalogClient(http: http, session: session)
         makeCheckingHTTP = checkingHTTP ?? { http }
     }
@@ -91,6 +92,8 @@ public struct PaizoProvider: LibraryProvider {
     public func checkSignIn(with credentials: Credentials) async throws {
         let checking = PaizoSession(
             http: makeCheckingHTTP(), credentials: InMemoryCredentialStore(),
+            // A password just typed: a refusal of it says nothing about the kept one.
+            refusal: SettingsStore.inMemory().refusedSignIn(to: .paizo),
             endpoints: await session.currentEndpoints()
         )
         try await checking.signIn(with: credentials)
