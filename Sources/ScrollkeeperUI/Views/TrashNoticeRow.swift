@@ -33,7 +33,7 @@ struct DeleteForGoodAlert: ViewModifier {
     func body(content: Content) -> some View {
         content.alert("This Download Can't Go to the Trash", isPresented: isShown,
                       presenting: store.downloadToDeleteForGood) { target in
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { store.downloadToDeleteForGood = nil }
                 .keyboardShortcut(.defaultAction)
             Button("Delete for Good", role: .destructive) { store.deleteDownloadForGood(target) }
         } message: { target in
