@@ -18,8 +18,8 @@ Sign Out, in your Paizo Library account under Accounts, removes your email addre
   too unless your DriveThruRPG account is still set up.
 - **From version 2.3.0 on**, the list of your Paizo titles, their cover pictures and their descriptions stay on your
   device, so signing out and in again costs nothing, and anyone who uses the device can see them. The list goes when
-  another Paizo Library account signs in, with the cover pictures and descriptions unless DriveThruRPG titles are
-  listed too. All of it goes when you choose Remove Library from This Device.
+  another Paizo Library account signs in, with the cover pictures and descriptions unless a DriveThruRPG account is
+  set up or its titles are listed too. All of it goes when you choose Remove Library from This Device.
 
 In every version, your tags, the types and games you chose for titles, and the files you downloaded stay. The demo
 library needs no account and contacts no one.
