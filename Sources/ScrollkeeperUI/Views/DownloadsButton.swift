@@ -103,15 +103,20 @@ private struct DownloadJobRow: View {
             Button {
                 job.state.isPending ? store.cancelDownload(job.target) : store.dismissDownload(job.target)
             } label: {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: "xmark.circle.fill").fingerRoom(FingerRoom.downloadRow)
             }
             .buttonStyle(.plain)
+            .overlappingRoom(FingerRoom.downloadRow)
+            .padding(.leading, 5)
             .foregroundStyle(.secondary)
-            .help(job.state.isPending ? "Cancel this download" : "Remove from the list")
+            .accessibilityLabel(removal)
+            .help(removal)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
     }
+
+    private var removal: String { job.state.isPending ? "Cancel this download" : "Remove from the list" }
 
     @ViewBuilder private var status: some View {
         switch job.state {
