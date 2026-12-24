@@ -98,8 +98,9 @@ final class PhoneLayoutUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-ScrollkeeperDemo"] + (viewMode.map { ["-viewMode", $0] } ?? [])
         app.launch()
-        XCTAssertTrue(app.staticTexts["Sample Adventure: The Lighthouse"].waitForExistence(timeout: 30),
-                      "library did not load")
+        // One of the account's first titles: a list has no rows yet for those below the edge of a small screen.
+        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sample Adventure Path #1'"))
+        XCTAssertTrue(title.firstMatch.waitForExistence(timeout: 30), "library did not load")
     }
 
     @MainActor

@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage app run install dmg appstore icon demo-pdfs ipad-simulator ipad-install ipad-uitest clean
+.PHONY: build test lint coverage app run install dmg appstore icon demo-pdfs ipad-simulator ipad-install ipad-uitest iphone-uitest clean
 
 build:
 	swift build
@@ -58,6 +58,12 @@ UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
 ipad-uitest:
 	swift package resolve
 	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
+
+# The UI tests that only an iPhone can run; CI runs the UI tests on an iPad, which skips them. Run it before an upload:
+# all must pass, with none skipped. ONLY names other tests, IPAD_SIMULATOR another iPhone.
+iphone-uitest:
+	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult \
+		ONLY="$${ONLY:-PhoneLayoutUITests}" $(MAKE) ipad-uitest
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
