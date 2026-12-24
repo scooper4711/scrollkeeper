@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, a download you delete goes to the Trash, and so does the old one when you update a book or download it
   again. Before, a file of your own in a book's folder was deleted with it. Where there is no Trash, as on some network
   drives, Scrollkeeper asks before it deletes a download for good.
+- When a download can't be deleted or can't go to the Trash, Scrollkeeper says why.
 - Scrollkeeper no longer stalls for a moment, again and again during a sync, when you have downloaded zips with hundreds
   of files.
 

@@ -119,6 +119,8 @@ extension LibraryStore {
 
     /// Where removed downloads go.
     var removalNote: String {
-        deletesToTrash ? "They move to the Trash." : "They are deleted from this device, and you can't undo it."
+        deletesToTrash
+            ? "They move to the Trash."
+            : "Removed files are deleted for good, with any notes you made in them."
     }
 }

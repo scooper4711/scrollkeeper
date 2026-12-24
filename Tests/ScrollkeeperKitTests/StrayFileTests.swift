@@ -63,18 +63,54 @@ import Testing
 
         store.deleteDownload(target)
 
-        #expect(store.downloadToDeleteForGood == target)
+        #expect(store.undeletedDownload?.target == target)
+        #expect(store.undeletedDownload?.failure.canGoForGood == true)
+        #expect(store.undeletedDownload?.failure.reason == "The disk it is on has no Trash.")
         #expect(target.localURL.textFiles() == ["One.pdf": "%PDF-1", "My notes.txt": "mine"])
 
         // Cancel only closes the question.
-        store.downloadToDeleteForGood = nil
+        store.undeletedDownload = nil
         #expect(store.isDownloaded(target))
         #expect(store.downloadedItemIDs == [target.itemID])
         #expect(store.trashNotices.isEmpty)
 
         store.deleteDownloadForGood(target)
         #expect(!store.isDownloaded(target))
-        #expect(store.downloadedItemIDs.isEmpty)
+        #expect(store.downloadedItemIDs.isEmpty && store.undeletedDownload == nil)
+    }
+
+    @Test func theQuestionGivesAnotherReasonThanAMissingTrash() async throws {
+        let refused = CocoaError(.fileWriteNoPermission)
+        harness.removal = DownloadRemoval { _ in throw refused }
+        let (store, target) = try await unpackedDownload()
+
+        store.deleteDownload(target)
+
+        let failure = try #require(store.undeletedDownload?.failure)
+        #expect(failure.canGoForGood && failure.reason == refused.localizedDescription)
+        #expect(!failure.message.contains("no Trash") && failure.message.contains("you can't undo it"))
+        #expect(store.isDownloaded(target))
+    }
+
+    /// Also Delete Download on an iPad, which has no Trash to try first.
+    @Test(arguments: [true, false]) func aDownloadThatCanNotBeDeletedIsSaidAndStays(forGood: Bool) async throws {
+        harness.removal = .forGood
+        let (store, target) = try await unpackedDownload()
+        let title = target.localURL.deletingLastPathComponent()
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: title.path)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: target.localURL.path)
+        defer {
+            for folder in [title, target.localURL] {
+                try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+            }
+        }
+
+        if forGood { store.deleteDownloadForGood(target) } else { store.deleteDownload(target) }
+
+        let failure = try #require(store.undeletedDownload?.failure)
+        #expect(!failure.canGoForGood && !failure.message.contains("for good"))
+        #expect(failure.message.contains(failure.name) && failure.message.contains(failure.reason))
+        #expect(store.isDownloaded(target) && store.downloadedItemIDs == [target.itemID])
     }
 
     @Test func aFileBesideTheUnpackedFolderStaysInPlace() async throws {

@@ -155,21 +155,49 @@ import Testing
         #expect(store.downloadDirectory.textFiles().isEmpty && store.downloadJobs.isEmpty)
     }
 
-    /// Cut off just after the second account was kept; the next launch has no connection, so nothing new is listed.
+    /// Cut off just after the other account was kept; the next launch has no connection, so nothing new is listed.
     @Test(arguments: [true, false])
     func aChangeFinishedAtLaunchEmptiesTheOtherAppsLists(withFreeTitles: Bool) async throws {
         harness.usesToolkitFolder = true
         harness.builtInTitles = withFreeTitles ? BuiltInTitles.all : []
         harness.otherCredentials = [:]
         let store = await harness.makeSyncedStore()
-        #expect(try listed().contains("PZO1E"))
-        try await store.prepareChange(of: .paizo, to: TwoCustomerPaizo.second.email)
-        try harness.credentials.save(TwoCustomerPaizo.second)
+        try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
+        await store.waitUntilIdle()
+        #expect(try listed().contains("PZO2E") && listedMaps().contains("PZO2E"))
+        try await store.prepareChange(of: .paizo, to: TwoCustomerPaizo.first.email)
+        try harness.credentials.save(TwoCustomerPaizo.first)
         harness.paizo.http.on("GET https://store.paizo.com/login.php") { _ in throw URLError(.notConnectedToInternet) }
 
         _ = await harness.makeSyncedStore()
 
-        #expect(try !listed().contains("PZO1E"))
+        #expect(try !listed().contains("PZO2E") && !listedMaps().contains("PZO2E"))
+    }
+
+    /// A cut-off download is tried again when the app comes back to the front: not for a library that is gone.
+    @Test(arguments: [true, false])
+    func aDownloadThatWasCutOffIsNotTriedAgain(afterRemoving: Bool) async throws {
+        harness.builtInTitles = BuiltInTitles.all
+        let store = await harness.makeSyncedStore()
+        let targets = store.targets { $0.source == .paizo }
+        for file in ["https://s3.example/signed"] + targets.filter(\.remote.isPublic).map(\.remote.filePath) {
+            harness.paizo.http.on(file) { _ in throw URLError(.networkConnectionLost) }
+        }
+        targets.forEach(store.download)
+        await store.waitForDownloads()
+        #expect(store.downloadJobs.map(\.state) == targets.map { _ in .interrupted })
+        #expect(Set(targets.map(\.remote.isPublic)) == [true, false])
+
+        if afterRemoving {
+            try await store.removeLibrary(AlsoRemoved(downloads: true))
+        } else {
+            try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
+        }
+        await store.waitUntilIdle()
+
+        #expect(store.downloadJobs.isEmpty)
+        store.resumeInterruptedDownloads()
+        #expect(store.pendingDownloadCount == 0)
     }
 
     /// The lists the other Toolkit apps read, also for a library without the free titles.
@@ -187,7 +215,11 @@ import Testing
         try await store.removeLibrary(AlsoRemoved())
         await store.waitUntilIdle()
         #expect(try !listed().contains("PZO1E") && !listed().contains("PZO2E") && !listed().contains("DT1"))
-        #expect(try !String(contentsOf: harness.environment.mapIndexURL, encoding: .utf8).contains("PZO2E"))
+        #expect(try !listedMaps().contains("PZO2E"))
+    }
+
+    private func listedMaps() throws -> String {
+        try String(contentsOf: harness.environment.mapIndexURL, encoding: .utf8)
     }
 
     private func listed() throws -> [String] {

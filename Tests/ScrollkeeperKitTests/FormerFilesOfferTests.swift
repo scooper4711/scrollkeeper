@@ -79,6 +79,19 @@ import Testing
         #expect(!relaunched.tellsOfFormerFiles && relaunched.formerFiles.count == 1)
     }
 
+    /// The second account left nothing and kept what it read about; the third hasn't read of it.
+    @Test func aThirdAccountIsToldOfTheFirstOnesFiles() async throws {
+        let store = await harness.makeSyncedStore()
+        _ = try await harness.download("PZO1E", in: store)
+        try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
+        await store.waitUntilIdle()
+        store.tellsOfFormerFiles = false
+
+        try await store.prepareChange(of: .paizo, to: "third@example.com")
+
+        #expect(store.tellsOfFormerFiles)
+    }
+
     @Test func nothingIsOfferedWhileSignedOutOrToTheAccountThatLeftIt() async throws {
         let store = await harness.makeSyncedStore()
         let file = try await harness.download("PZO1E", in: store)

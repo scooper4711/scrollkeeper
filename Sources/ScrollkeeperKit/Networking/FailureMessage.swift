@@ -37,9 +37,9 @@ public enum FailureMessage {
 
     private static func text(for error: URLError) -> String {
         switch error.code {
-        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+        case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff:
             "You are not connected to the internet. Connect and try again."
-        case .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+        case .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
             "Paizo's website did not answer. Check your connection, or try again later."
         default:
             error.localizedDescription

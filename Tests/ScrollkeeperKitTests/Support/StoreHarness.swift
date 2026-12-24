@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import TablesideAccounts
 import TablesideShared
@@ -14,6 +15,8 @@ final class StoreHarness {
     let settingsStorage = InMemorySettingsStorage()
     let clock = Clock()
     let trash = FakeTrash()
+    /// How downloads are taken away; with `trash` unless a test sets its own.
+    var removal: DownloadRemoval?
     var updateCheckPolicy = UpdateCheckPolicy.standard
     /// The free titles added to the library; none unless a test asks for them.
     var builtInTitles: [BuiltInTitle] = []
@@ -50,7 +53,7 @@ final class StoreHarness {
             credentials: credentials,
             dataDirectory: directory.url.appending(path: "data"),
             settings: settings,
-            removal: trash.removal
+            removal: removal ?? trash.removal
         )
         environment.updateCheckPolicy = updateCheckPolicy
         environment.builtInTitles = builtInTitles
