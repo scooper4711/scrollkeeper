@@ -72,11 +72,22 @@ public actor LibraryRepository {
     /// Deletes what was fetched from the account: the catalog, the metadata and the update checks.
     /// The user's tags and chosen types and game systems stay.
     public func removeAccountData() throws {
-        for name in Self.accountFileNames {
-            let url = directory.appending(path: name)
-            if FileManager.default.fileExists(atPath: url.path) {
-                try FileManager.default.removeItem(at: url)
-            }
+        try remove(Self.accountFileNames)
+    }
+
+    /// Deletes the user's tags and chosen types and game systems, and those set aside because they couldn't be read.
+    public func removeUserData() throws {
+        let stored = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        for file in UserDataFile.allCases {
+            let aside = file.rawValue.replacing(".json", with: "-unreadable-")
+            try remove(stored.filter { $0 == file.rawValue || $0.hasPrefix(aside) })
+            unreadableFiles.remove(file)
+        }
+    }
+
+    private func remove(_ names: [String]) throws {
+        for url in names.map({ directory.appending(path: $0) }) where FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
         }
     }
 

@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The filters open in a panel that stays open while you choose, and a line above your titles says which filters are
   on, with a button to clear them.
 
+- When you sign in with another account, Scrollkeeper offers to remove the files the earlier account downloaded,
+  and says how many there are and how large. It never removes them without asking.
+- Remove Library from This Device, under Accounts, for when you give a device away. You choose whether your tags and
+  your downloaded files go too.
+
 ### Changed
 
 - When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that

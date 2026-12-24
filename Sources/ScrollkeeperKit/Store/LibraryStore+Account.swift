@@ -44,6 +44,7 @@ extension LibraryStore {
     /// that ends right after this knows whether the list is the new account's.
     private func keep(_ credentials: Credentials, for source: LibrarySource) async throws {
         do {
+            try await prepareChange(of: source, to: credentials.email)
             try markOwner(of: source)
             try await environment.keep(credentials, for: source)
         } catch {
@@ -78,6 +79,7 @@ extension LibraryStore {
             query.clearSource()
         }
         await providers[source]?.endSession()
+        await refreshFormerFiles()
     }
 
     /// The email of the stored Paizo account, or an empty string.

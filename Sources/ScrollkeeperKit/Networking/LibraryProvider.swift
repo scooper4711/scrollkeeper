@@ -38,9 +38,10 @@ public protocol LibraryProvider: FileStatusLookup {
     /// Ends the working session, at Sign Out and when another account signs in.
     func endSession() async
 
-    /// Deletes what the source keeps of the library beside the catalog, when another account has replaced it. Not for
-    /// a new key alone: that is usually the same account's, and the details of books taken off sale can't be had again.
-    func forgetLibrary() async
+    /// Deletes what the source keeps of the library beside the catalog, except of the titles with these keys, when
+    /// another account has replaced it or the library is removed. Not for a new key alone: that is usually the same
+    /// account's, and the details of books taken off sale can't be had again.
+    func forgetLibrary(keeping titleKeys: Set<String>) async
 }
 
 extension LibraryProvider {
@@ -48,8 +49,6 @@ extension LibraryProvider {
     public func productMetadata(forKeys keys: [String]) async -> [ProductMetadata] { [] }
 
     public func endSession() async {}
-
-    public func forgetLibrary() async {}
 }
 
 /// A store was asked for something but this version can't talk to it, or doesn't know where an edition came from.
@@ -114,6 +113,9 @@ public struct PaizoProvider: LibraryProvider {
     public func endSession() async {
         await session.forget()
     }
+
+    /// Paizo's library is in the catalog alone.
+    public func forgetLibrary(keeping titleKeys: Set<String>) async {}
 
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
         try await CatalogSynchronizer(client: catalog, pagesAtOnce: pagesAtOnce).fetchAll(onPage: onPage)

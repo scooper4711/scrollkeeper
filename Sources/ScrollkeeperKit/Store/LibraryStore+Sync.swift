@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 extension LibraryStore {
     /// Fetches every entitlement of every account. Entitlements a store no longer lists are dropped when its
@@ -18,11 +19,12 @@ extension LibraryStore {
         guard let provider = providers[source] else { return }
         runSync(of: source) { store in
             let seen = SeenIdentifiers()
+            await store.beginListing(of: source)
             try await provider.fetchAll(pagesAtOnce: concurrentPages) { page in
                 await seen.insert(page.entitlements.map(\.packageID))
-                await store.merge(page, from: source)
+                await store.receive(page, from: source)
             }
-            await store.completeFullSync(of: source, seen: seen.all)
+            try await store.completeFullSync(of: source, seen: seen.all)
         }
     }
 
@@ -99,6 +101,7 @@ extension LibraryStore {
             finishSync(of: source, failure: failure)
             // Only after a sync that ran to its end, so that canceling one does not start another.
             if isComplete {
+                await refreshFormerFiles()
                 checkForFileUpdates()
             }
         }
@@ -111,9 +114,23 @@ extension LibraryStore {
         persist { try await $0.save(entitlements: entitlements) }
     }
 
+    /// Only DriveThruRPG's account is known by nothing but what it lists.
+    private func beginListing(of source: LibrarySource) {
+        guard source == .driveThruRPG else { return }
+        let known = snapshot.entitlements.filter { $0.source == source }.map(\.packageID)
+        comparisons[source] = AccountComparison(known: Set(known))
+    }
+
+    /// Adds a page of a full listing, unless it may be another account's than the titles that are known.
+    private func receive(_ page: SyncPage, from source: LibrarySource) {
+        let ready = comparisons[source]?.take(page, listing: page.entitlements.map(\.packageID)) ?? [page]
+        ready.forEach { merge($0, from: source) }
+        if ready.isEmpty { showProgress(of: source, at: page) }
+    }
+
     /// Adds a page fetched from `source`: known entitlements are updated in place, new ones are added. Each one is
     /// stamped with `source` and matched only among that source's, so that no store can replace another's.
-    private func merge(_ page: SyncPage, from source: LibrarySource) {
+    func merge(_ page: SyncPage, from source: LibrarySource) {
         var positions: [String: Int] = [:]
         for (index, entitlement) in snapshot.entitlements.enumerated() where entitlement.source == source {
             positions[entitlement.packageID] = index
@@ -127,27 +144,33 @@ extension LibraryStore {
                 added.append(entitlement)
             }
         }
-        var progress = syncs[source] ?? SyncProgress()
-        if progress.isRefresh, !added.isEmpty {
+        let isRefresh = syncs[source]?.isRefresh == true
+        if isRefresh, !added.isEmpty {
             // Until the refresh reaches its end, older new titles may be missing below these. Noted before these can
             // be saved, because nothing runs at the end of a check when the system ends the app (#177).
             environment.settings.forgetFullSync(for: source)
         }
         snapshot.entitlements.append(contentsOf: added)
-        // Pages in order give their number; a store without a total shows the pages read instead.
-        progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
-        if progress.isRefresh {
-            progress.newDownloads += added.count
-        }
-        progress.fetched = page.fetchedCount
-        progress.total = page.totalCount
-        syncs[source] = progress
+        if isRefresh { syncs[source]?.newDownloads += added.count }
+        showProgress(of: source, at: page)
         rebuildItems()
         enqueueMissingMetadata()
     }
 
+    private func showProgress(of source: LibrarySource, at page: SyncPage) {
+        var progress = syncs[source] ?? SyncProgress()
+        // Pages in order give their number; a store without a total shows the pages read instead.
+        progress.pagesChecked = max(progress.pagesChecked, page.pageNumber)
+        progress.fetched = page.fetchedCount
+        progress.total = page.totalCount
+        syncs[source] = progress
+    }
+
     /// Called when every page of the source has been fetched: drops what it no longer lists.
-    private func completeFullSync(of source: LibrarySource, seen: Set<String>) {
+    private func completeFullSync(of source: LibrarySource, seen: Set<String>) async throws {
+        if let pages = comparisons[source]?.otherAccountsPages {
+            try await replaceList(of: source, with: pages)
+        }
         environment.settings.markFullSyncCompleted(for: source)
         snapshot.entitlements.removeAll { $0.source == source && !seen.contains($0.packageID) }
         if providers[source]?.supportsFileStatusLookups == true {

@@ -10,5 +10,8 @@ struct StoreAccountSections: View {
     var body: some View {
         AccountSection(provider: StoreAccount.paizoLibrary(store))
         AccountSection(provider: StoreAccount.driveThruRPG(store))
+        if !store.formerFiles.isEmpty { FormerFilesSection() }
+        // The demo has nothing of the user's to remove.
+        if !store.isDemo { RemoveLibrarySection() }
     }
 }

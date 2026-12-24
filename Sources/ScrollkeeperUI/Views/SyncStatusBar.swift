@@ -1,13 +1,13 @@
 import ScrollkeeperKit
 import SwiftUI
 
-/// Progress of each store's sync and of the artwork fetch, and what went to the Trash, shown along the bottom of the
-/// window.
+/// Progress of each store's sync and of the artwork fetch, what went to the Trash and what an earlier account left,
+/// shown along the bottom of the window.
 struct SyncStatusBar: View {
     @Environment(LibraryStore.self) private var store
 
     var body: some View {
-        if !store.visibleSyncs.isEmpty || store.artwork.isRunning || !store.trashNotices.isEmpty {
+        if !store.visibleSyncs.isEmpty || store.artwork.isRunning || !store.trashNotices.isEmpty || tellsOfFormerFiles {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(store.visibleSyncs, id: \.source) { sync in
                     if sync.progress.isRunning {
@@ -24,6 +24,9 @@ struct SyncStatusBar: View {
                 ForEach(store.trashNotices) { notice in
                     TrashNoticeRow(notice: notice)
                 }
+                if tellsOfFormerFiles {
+                    FormerFilesRow()
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
@@ -32,6 +35,8 @@ struct SyncStatusBar: View {
             .overlay(alignment: .top) { Divider() }
         }
     }
+
+    private var tellsOfFormerFiles: Bool { store.tellsOfFormerFiles && !store.formerFiles.isEmpty }
 
     private func catalogProgress(_ sync: SyncProgress) -> some View {
         HStack(spacing: 10) {

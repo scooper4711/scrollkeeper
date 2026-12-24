@@ -3,8 +3,8 @@ import ScrollkeeperFiles
 import TablesideAccounts
 
 /// Whose list is on the device (#185). Sign Out keeps the list; it goes when another account has signed in. Only
-/// Paizo's list has an owner: a DriveThruRPG key doesn't say whose it is, so there a full sync drops what the key's
-/// account doesn't have.
+/// Paizo's list has an owner: a DriveThruRPG key doesn't say whose it is, so there a full sync decides by what it lists
+/// (`AccountComparison`).
 extension LibraryStore {
     /// The sources with an account or with titles in the list, in `LibrarySource` order.
     public var listedSources: [LibrarySource] {
@@ -19,6 +19,15 @@ extension LibraryStore {
     /// False while the source's list is another account's than the one signed in, because the change isn't finished.
     func isListOfItsAccount(_ source: LibrarySource) -> Bool {
         owners.isList(of: source.rawValue, usableBy: signedInOwner(of: source))
+    }
+
+    /// Before an account is kept: when the list is another one's, notes what that one had downloaded.
+    func prepareChange(of source: LibrarySource, to email: String) async throws {
+        guard source == .paizo else { return }
+        let present = owners.owner(of: source.rawValue) ?? signedInOwner(of: source) ?? LibraryOwners.nobody
+        if present != LibraryOwners.owner(email: email) {
+            try await noteDownloads(of: source, owner: present)
+        }
     }
 
     /// Gives a list without an owner one, before the account changes: the signed-in account, or nobody.
@@ -40,13 +49,17 @@ extension LibraryStore {
     /// files, tags and choices stay. When a step fails, the list keeps an owner that isn't this account, so nothing
     /// is listed (`runSync`) and the next launch or sign-in tries again.
     func replaceList(of source: LibrarySource) async {
+        let before = owners.owner(of: source.rawValue) ?? LibraryOwners.nobody
         await stopWork(ofAccount: source)
+        await stopDownloads(of: source)
+        // Again, for a download that ended since `prepareChange`. At launch there are no titles yet, and that entry
+        // stays as it is.
+        try? await noteDownloads(of: source, owner: before)
         // Only now: a sync that ran to its end while being stopped has marked itself complete.
         environment.settings.forgetFullSync(for: source)
         // Goes on without it: the owner is then still the account before, which isn't this one either.
         try? owners.setOwner(LibraryOwners.nobody, of: source.rawValue)
         await providers[source]?.endSession()
-        await providers[source]?.forgetLibrary()
         do {
             try await forgetList(of: source)
             // Signed out meanwhile: the empty list stays nobody's.
@@ -80,6 +93,28 @@ extension LibraryStore {
     /// another store too keeps its description.
     private func forgetEntitlements(of source: LibrarySource) async throws {
         syncs[source] = nil
+        dropEntitlements(of: source)
+        try await saveCatalog()
+    }
+
+    /// A full listing has shown another account than the one whose titles are known: those give way to `pages`, and
+    /// what was downloaded for them is noted. Throws, with the list as it was, when it can't be.
+    func replaceList(of source: LibrarySource, with pages: [SyncPage]) async throws {
+        await stopDownloads(of: source)
+        do {
+            try await noteDownloads(of: source, owner: LibraryOwners.nobody)
+        } catch {
+            throw SignInFailure(message: LibraryOwners.listNotReplaced)
+        }
+        dropEntitlements(of: source)
+        pages.forEach { merge($0, from: source) }
+        let listed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
+        // An empty listing shows no account, and could be a mistake of the store's.
+        if !listed.isEmpty { await providers[source]?.forgetLibrary(keeping: listed) }
+        try await saveCatalog()
+    }
+
+    private func dropEntitlements(of source: LibrarySource) {
         let removed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
         snapshot.entitlements.removeAll { $0.source == source }
         let remaining = Set(snapshot.entitlements.map(\.resolvedSKU))
@@ -88,6 +123,9 @@ extension LibraryStore {
         // Asked again when a new account lists them too, even in this launch.
         requestedSKUs.subtract(dropped)
         rebuildItems()
+    }
+
+    private func saveCatalog() async throws {
         let entitlements = snapshot.entitlements
         let metadata = snapshot.metadata
         try await persistNow {
@@ -96,7 +134,7 @@ extension LibraryStore {
         }
     }
 
-    private func forgetLibrary() async throws {
+    func forgetLibrary() async throws {
         snapshot = CatalogSnapshot(tags: snapshot.tags, choices: snapshot.choices)
         updateCheckLog = UpdateCheckLog()
         lastUpdateCheck = nil
