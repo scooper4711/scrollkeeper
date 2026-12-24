@@ -14,9 +14,12 @@ let package = Package(
         .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.60.0")
     ],
     targets: [
+        // What happens to old downloads on disk. It knows nothing about the library.
+        .target(name: "ScrollkeeperFiles"),
         .target(
             name: "ScrollkeeperKit",
             dependencies: [
+                "ScrollkeeperFiles",
                 .product(name: "ZIPFoundation", package: "ZIPFoundation"),
                 .product(name: "TablesideShared", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit")
@@ -25,14 +28,15 @@ let package = Package(
             resources: [.copy("Demo/Files")]
         ),
         .target(name: "ScrollkeeperUI", dependencies: [
-            "ScrollkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
+            "ScrollkeeperFiles", "ScrollkeeperKit", .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideAccounts", package: "tabletop-kit")
         ]),
         .executableTarget(name: "Scrollkeeper", dependencies: ["ScrollkeeperUI"]),
         .testTarget(
             name: "ScrollkeeperKitTests",
             dependencies: [
-                "ScrollkeeperKit", "ScrollkeeperUI", .product(name: "TablesideShared", package: "tabletop-kit"),
+                "ScrollkeeperFiles", "ScrollkeeperKit", "ScrollkeeperUI",
+                .product(name: "TablesideShared", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 // To build archives Finder's `ditto` can't, such as one with an entry outside its folder.
                 .product(name: "ZIPFoundation", package: "ZIPFoundation")
