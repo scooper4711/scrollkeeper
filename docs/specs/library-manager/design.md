@@ -367,6 +367,10 @@ sign-in has finished the change (`isListOfItsAccount`).
 DriveThruRPG has no owner. `signIn` clears its `hasCompletedFullSync` before it
 keeps another key than the kept one, so a listing that is cut off, or never
 starts, runs in full at the next launch; its end drops what it didn't list.
+The product details (`dtrpgproducts.json`) stay with a new key, because people
+make one for the account they have, and only that file still sorts a book taken
+off sale (17.4). They go once a full listing has shown another account, and
+with Remove Library; both come with the second part of #185.
 
 Descriptions, covers and update checks go with the list only when no other
 source has an account or titles in it; otherwise only the source's entitlements

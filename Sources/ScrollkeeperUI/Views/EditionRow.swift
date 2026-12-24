@@ -106,7 +106,7 @@ struct EditionRow: View {
         if store.canDownload(target) {
             Button("Save As…", action: saveElsewhere)
                 .controlSize(.small)
-        } else {
+        } else if !isSaved {
             signInNote
         }
         #else

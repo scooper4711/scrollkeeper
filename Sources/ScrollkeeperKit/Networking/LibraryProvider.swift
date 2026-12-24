@@ -38,7 +38,8 @@ public protocol LibraryProvider: FileStatusLookup {
     /// Ends the working session, at Sign Out and when another account signs in.
     func endSession() async
 
-    /// Deletes what the source keeps of the library beside the catalog, when another account replaces it.
+    /// Deletes what the source keeps of the library beside the catalog, when another account has replaced it. Not for
+    /// a new key alone: that is usually the same account's, and the details of books taken off sale can't be had again.
     func forgetLibrary() async
 }
 
