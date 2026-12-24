@@ -3,11 +3,10 @@ import TablesideAccounts
 
 extension LibraryStore {
     /// Checks the account with the source in a session of its own, keeps it, signs the source's working session
-    /// in with it and starts the source's first sync. A Paizo account with another email than the kept one
-    /// replaces it: the old account's titles go, as at Sign Out, and a full sync lists the new one's. Throws
-    /// `SignInFailure` with the reason when the source refuses it or it can't be kept, and `CancellationError` when
-    /// the task was canceled before it was kept; either way the account stays as it was, signed in with the old
-    /// password included (Update Password…).
+    /// in with it and starts a full sync when the source's list isn't known to the end. When the list is another
+    /// account's, it goes first (`replaceList(of:)`); downloaded files always stay. Throws `SignInFailure` with the
+    /// reason when the source refuses the account or it can't be kept, and `CancellationError` when the task was
+    /// canceled before it was kept; either way the account and the list stay as they were.
     public func signIn(to source: LibrarySource, with credentials: Credentials) async throws {
         guard credentials.isComplete else {
             throw SignInFailure(message: source == .paizo
@@ -17,22 +16,21 @@ extension LibraryStore {
         guard let provider = providers[source] else {
             throw SignInFailure(SourceUnavailableError(operation: "Signing in", store: source.label))
         }
+        await waitUntilLoaded()
+        try Task.checkCancellation()
         do {
             try await provider.checkSignIn(with: credentials)
         } catch {
             throw Task.isCancelled ? CancellationError() : SignInFailure(error)
         }
         try Task.checkCancellation()
-        let replacesAnotherAccount = isAnotherAccount(credentials, than: environment.keptAccount(of: source))
-        do {
-            try await environment.keep(credentials, for: source)
-        } catch {
-            throw SignInFailure(error)
+        if environment.keepsAnotherKey(than: credentials, for: source) {
+            // Before the key is kept: an app that ends in between would take the old key's list for complete.
+            await requireFullSync(of: source)
         }
-        markSignedIn(to: source, with: credentials)
-        if replacesAnotherAccount {
-            await stopWork(ofAccount: source)
-            await forgetAccountData(of: source)
+        try await keep(credentials, for: source)
+        if !isListOfItsAccount(source) {
+            await replaceList(of: source)
         }
         // The working session may still hold the old account's. Failing here is harmless: the sync signs in
         // again with the account just kept.
@@ -42,30 +40,56 @@ extension LibraryStore {
         }
     }
 
-    /// Forgets the source's account and what came from it: the stored credentials and its entitlements. When it
-    /// was the last account, the rest of the library goes too (the metadata, the covers and the update checks), so
-    /// that nothing of the accounts stays on the device. The next sign-in to the source starts a full sync.
-    /// The user's tags and downloaded files are kept, so removing the account and signing in again (after a
-    /// password change, say) loses nothing the user made.
+    /// Keeps an account the source accepted and shows it as signed in. The list gets its owner first, so that an app
+    /// that ends right after this knows whether the list is the new account's.
+    private func keep(_ credentials: Credentials, for source: LibrarySource) async throws {
+        do {
+            try markOwner(of: source)
+            try await environment.keep(credentials, for: source)
+        } catch {
+            throw SignInFailure(error)
+        }
+        syncs[source]?.failure = ""
+        accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
+    }
+
+    /// Forgets the source's account: its stored credentials and its session. The list, the covers and the downloaded
+    /// files stay, so that signing out and in again costs nothing (#185); nothing more is asked of the source. The
+    /// next sign-in starts a full sync, behind the list when it is the same account's.
     /// Throws when the stored credentials can't be removed; the account then stays as it is.
     public func signOut(from source: LibrarySource = .paizo) async throws {
+        await waitUntilLoaded()
+        try Task.checkCancellation()
+        // Without an owner the list would go at the next sign-in, whoever that is.
+        try? markOwner(of: source)
         try await environment.removeAccount(of: source)
         accounts[source] = .signedOut
         await stopWork(ofAccount: source)
         if case .signedIn = account(for: source) {
-            // Signed in again while the old work stopped: a full sync replaces what the old account listed.
+            // Signed in again while the old work stopped: a full sync brings the list up to date.
             startFullSync(of: source)
             return
         }
-        await forgetAccountData(of: source)
+        // Only now: a sync that ran to its end while being stopped has marked itself complete.
+        environment.settings.forgetFullSync(for: source)
+        syncs[source] = nil
+        forgetSignedOutLookups()
         if !showsSourceFilter {
             query.clearSource()
         }
+        await providers[source]?.endSession()
     }
 
     /// The email of the stored Paizo account, or an empty string.
     public var storedEmail: String {
         environment.paizoPassword.email ?? ""
+    }
+
+    /// Makes the source's next sync a full one, after stopping the one that runs.
+    private func requireFullSync(of source: LibrarySource) async {
+        syncTasks[source]?.cancel()
+        await syncTasks[source]?.value
+        environment.settings.forgetFullSync(for: source)
     }
 
     /// Takes each stored account as signed in; it is checked when it is next used.
@@ -78,11 +102,6 @@ extension LibraryStore {
         }
     }
 
-    private func markSignedIn(to source: LibrarySource, with credentials: Credentials) {
-        syncs[source]?.failure = ""
-        accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
-    }
-
     /// Says from the start that Paizo refused the kept password, since nothing is asked of Paizo until it is replaced.
     func showRefusedSignIn() {
         guard environment.paizoPassword.isRefused else { return }
@@ -91,42 +110,18 @@ extension LibraryStore {
         )
     }
 
-    /// True when `new` is a Paizo account with another email than `kept`. An application key can't tell: a new key
-    /// is usually the same DriveThruRPG account's, so it keeps the titles.
-    private func isAnotherAccount(_ new: Credentials, than kept: AccountState) -> Bool {
-        guard case .signedIn(let email?) = kept, !new.isApplicationKey else { return false }
-        return Self.normalized(email) != Self.normalized(new.email)
-    }
-
-    private static func normalized(_ email: String) -> String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    }
-
     /// True when no other source has an account: removing this one's leaves nothing of the accounts on the device.
     private func isOnlyAccount(_ source: LibrarySource) -> Bool {
         !LibrarySource.allCases.contains { $0 != source && hasAccount($0) }
     }
 
     /// Stops the work of the source's account: everything that talks to the stores when it is the only account.
-    private func stopWork(ofAccount source: LibrarySource) async {
+    func stopWork(ofAccount source: LibrarySource) async {
         if isOnlyAccount(source) {
             await stopAccountWork()
         } else {
             await stopWork(of: source)
         }
-    }
-
-    /// Forgets what the source's account listed: its entitlements, or the whole library when it is the only
-    /// account, and what the source keeps beside them. The next sync of the source is a full one.
-    private func forgetAccountData(of source: LibrarySource) async {
-        await providers[source]?.forgetLibrary()
-        if isOnlyAccount(source) {
-            forgetLibrary()
-        } else {
-            forgetEntitlements(of: source)
-        }
-        // Only now: a sync that ran to its end while being stopped has marked itself complete.
-        environment.settings.forgetFullSync(for: source)
     }
 
     /// Stops everything that talks to the stores and waits for it, so that no late page or cover lands afterwards.
@@ -139,8 +134,8 @@ extension LibraryStore {
     }
 
     /// True when the source has an account: signed in, or kept in the Keychain. Such an account's library stays
-    /// when another source's is removed.
-    private func hasAccount(_ source: LibrarySource) -> Bool {
+    /// when another source's is replaced.
+    func hasAccount(_ source: LibrarySource) -> Bool {
         if case .signedIn = account(for: source) {
             return true
         }
@@ -163,39 +158,6 @@ extension LibraryStore {
         await sync?.value
         await updateCheck?.value
         await persistTask?.value
-    }
-
-    /// Drops the source's entitlements, and the descriptions of the titles only they named: a title bought from
-    /// another store too keeps its description. Adding the account again then describes its titles afresh.
-    private func forgetEntitlements(of source: LibrarySource) {
-        syncs[source] = nil
-        let removed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
-        snapshot.entitlements.removeAll { $0.source == source }
-        let remaining = Set(snapshot.entitlements.map(\.resolvedSKU))
-        let dropped = removed.subtracting(remaining)
-        dropped.forEach { snapshot.metadata[$0] = nil }
-        // Asked again when the account comes back, even in this launch.
-        requestedSKUs.subtract(dropped)
-        let entitlements = snapshot.entitlements
-        let metadata = snapshot.metadata
-        persist {
-            try await $0.save(entitlements: entitlements)
-            try await $0.save(metadata: metadata)
-        }
-        rebuildItems()
-    }
-
-    private func forgetLibrary() {
-        snapshot = CatalogSnapshot(tags: snapshot.tags, choices: snapshot.choices)
-        updateCheckLog = UpdateCheckLog()
-        lastUpdateCheck = nil
-        pendingSKUs = []
-        requestedSKUs = []
-        syncs = [:]
-        artwork = ArtworkProgress()
-        covers.removeAll()
-        persist { try await $0.removeAccountData() }
-        rebuildItems()
     }
 }
 

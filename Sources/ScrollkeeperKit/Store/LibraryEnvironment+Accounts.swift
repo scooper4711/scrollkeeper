@@ -17,6 +17,12 @@ extension LibraryEnvironment {
         return .signedIn(email: kept.isApplicationKey ? nil : kept.email)
     }
 
+    /// True when another application key is kept for the source.
+    func keepsAnotherKey(than key: Credentials, for source: LibrarySource) -> Bool {
+        guard key.isApplicationKey, let kept = credentials(for: source).load() else { return false }
+        return kept != key
+    }
+
     /// Keeps an account its source has accepted.
     func keep(_ credentials: Credentials, for source: LibrarySource) async throws {
         if source == .paizo {

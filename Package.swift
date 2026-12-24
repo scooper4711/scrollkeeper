@@ -14,7 +14,7 @@ let package = Package(
         .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.61.0")
     ],
     targets: [
-        // What happens to old downloads on disk. It knows nothing about the library.
+        // What happens to old downloads on disk, and whose list is there. It knows nothing about the library.
         .target(name: "ScrollkeeperFiles"),
         .target(
             name: "ScrollkeeperKit",

@@ -68,6 +68,32 @@ struct EmptyLibraryView: View {
     }
 }
 
+/// Across the top of the library while it lists titles of a store nobody is signed in to (#185).
+struct SignedOutBanner: View {
+    @Environment(LibraryStore.self) private var store
+    let openAccounts: () -> Void
+
+    var body: some View {
+        let stores = store.signedOutSources.map(\.label)
+        if !stores.isEmpty {
+            HStack {
+                Label("Signed out of \(stores.formatted(.list(type: .and))). Your downloaded files still open.",
+                      systemImage: "person.crop.circle.badge.questionmark")
+                    .font(.callout)
+                Spacer()
+                #if os(macOS)
+                SettingsLink { Text("Accounts…") }
+                #else
+                Button("Accounts…", action: openAccounts)
+                #endif
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.bar)
+        }
+    }
+}
+
 /// Across the top of the library while the demo library is open: what it is, and the way back to signing in (#44).
 struct DemoBanner: View {
     @Environment(LibrarySession.self) private var session

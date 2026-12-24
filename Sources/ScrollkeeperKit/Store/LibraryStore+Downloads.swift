@@ -27,6 +27,11 @@ extension LibraryStore {
         }
     }
 
+    /// False while signed out of the file's store. The free titles need no account.
+    public func canDownload(_ target: DownloadTarget) -> Bool {
+        target.remote.isPublic || account(for: target.remote.source) != .signedOut
+    }
+
     /// Downloads the file unless it is already on its way. When five downloads are running, or as many of its
     /// source's as the source allows, it waits for its turn. The zip of a PDF edition is unpacked into its
     /// folder and then removed.
@@ -184,7 +189,7 @@ extension LibraryStore {
         let partial = target.partialURL
         await userRequest?.value
         do {
-            let source = try await downloadURL(of: target.remote)
+            let source = try await downloadURL(of: target)
             try await environment.http.download(.get(source), to: partial) { [weak self] fraction in
                 Task { @MainActor in self?.reportProgress(fraction, for: target) }
             }
@@ -205,11 +210,13 @@ extension LibraryStore {
     }
 
     /// Where the file comes from: a public file's own address, or a link its store makes for the signed-in customer.
-    private func downloadURL(of remote: RemoteFile) async throws -> URL {
+    private func downloadURL(of target: DownloadTarget) async throws -> URL {
+        let remote = target.remote
         if remote.isPublic, let url = URL(string: remote.filePath) { return url }
         guard let provider = providers[remote.source] else {
             throw SourceUnavailableError(operation: "Downloading \(remote.displayName)", store: remote.source.label)
         }
+        guard canDownload(target) else { throw SignedOutError(name: remote.displayName, store: remote.source.label) }
         return try await provider.downloadURL(for: remote)
     }
 

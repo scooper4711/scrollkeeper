@@ -35,7 +35,7 @@ import Testing
 
         #expect(store.item(id: "PZO2E") != nil)
         #expect(store.item(id: "PZO1E") == nil)
-        #expect(paizo.http.removedCookies.map(\.host) == ["store.paizo.com", "app.paizo.com"])
+        #expect(Set(paizo.http.removedCookies.map(\.host)) == ["store.paizo.com", "app.paizo.com"])
     }
 
     @Test func theSameAccountWithANewPasswordKeepsItsTitlesWithoutAFullSync() async throws {
@@ -64,6 +64,7 @@ import Testing
         await store.waitUntilIdle()
 
         #expect(store.item(id: "DT2") != nil)
+        #expect(store.snapshot.metadata["PZO1E"] == nil, "a title that went keeps its description")
         #expect(store.item(id: "PZO2E") != nil)
         #expect(store.item(id: "PZO1E") == nil)
     }
@@ -107,7 +108,8 @@ import Testing
         _ = try await session.customerToken()
 
         #expect(paizo.http.removedCookies.map(\.host) == ["store.paizo.com", "app.paizo.com"])
-        #expect(paizo.http.count(of: "current.jwt") == 2)
+        // Without the cookies the store knows nobody, so the session signs in and asks again.
+        #expect(paizo.http.count(of: "current.jwt") == 3)
     }
 }
 

@@ -66,29 +66,29 @@ import TablesideAccounts
         #expect(store.sync.isRefresh && store.sync.newDownloads == 0)
     }
 
-    @Test func signingOutOfOneStoreKeepsTheOther() async throws {
+    @Test func signingOutOfOneStoreKeepsBothLists() async throws {
         let store = await harness.makeSyncedStore()
 
         try await store.signOut(from: .driveThruRPG)
 
         #expect(store.account(for: .driveThruRPG) == .signedOut)
         #expect(store.account == .signedIn(email: FakePaizo.account.email))
-        #expect(store.items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
+        #expect(store.items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
         #expect(store.item(id: "PZO1E")?.metadata.isEmpty == false)
         #expect(harness.otherCredentials[.driveThruRPG]?.load() == nil)
         #expect(!harness.environment.settings.hasCompletedFullSync(for: .driveThruRPG))
         #expect(harness.environment.settings.hasCompletedFullSync(for: .paizo))
         await store.waitUntilIdle()
-        #expect(await harness.makeSyncedStore().items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
+        #expect(await harness.makeSyncedStore().items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
     }
 
-    @Test func signingOutOfPaizoKeepsTheOtherStoresLibrary() async throws {
+    @Test func signingOutOfPaizoKeepsBothLists() async throws {
         let store = await harness.makeSyncedStore()
 
         try await store.signOut()
 
         #expect(store.account == .signedOut)
-        #expect(store.items.map(\.id) == ["DT1"])
+        #expect(store.items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
         #expect(harness.credentials.load() == nil)
         #expect(!harness.environment.settings.hasCompletedFullSync(for: .paizo))
     }

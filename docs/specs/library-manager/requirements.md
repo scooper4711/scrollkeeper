@@ -42,17 +42,27 @@ once, online or off.
     session already signed in can't pass a wrong one, and a refused or canceled
     change leaves the account signed in as it was.
 1.5 The user can sign out. Signing out, after a confirmation, removes the
-    stored credentials and also removes the account's library from the device (the
-    library list, covers, descriptions and update checks), so that the next
-    sign-in, with any account, starts a full sync. The user's tags, chosen types
-    and game systems (7.7) and downloaded files are kept, and the confirmation says so.
-    Signing out also ends the Paizo session: its token and cookies are dropped.
-1.5a Signing in to a Paizo Library account with another email than the kept
-    one, without signing out first, replaces the old account as signing out
-    and in would: the old account's titles go and a full sync lists the new
-    one's. A new password for the same email (Update Password…) keeps the
-    library. A new DriveThruRPG application key keeps it too: a key does not
-    say whose account it is.
+    stored credentials and nothing else (#185): the library list, covers and
+    descriptions stay, and so do tags, chosen types and game systems (7.7) and
+    every downloaded file. The confirmation says so. It also ends the Paizo
+    session: its token and cookies are dropped. While signed out, the titles
+    show and downloaded files open, a line above them says which store is
+    signed out, and nothing is asked of that store: no listing, update check,
+    description or cover. A title that isn't on the device shows "Sign in to
+    download" instead of a button; the free titles need no account.
+1.5a The list goes only when another Paizo Library account has signed in,
+    after Sign Out or in place of the kept one: another email, whatever its
+    case and the spaces around it. Paizo has then accepted the account and it
+    is kept; a refused sign-in changes nothing. A full sync lists the new
+    account's titles. Downloaded files, tags and choices always stay. A change
+    cut off halfway is finished at the next launch, before anything is shown
+    or listed; until then no account ever sees or adds to another one's list.
+    When the device can't replace the list, the status line says so.
+1.5b The same account after Sign Out keeps its list, and a full sync runs
+    behind it. A new password while signed in (Update Password…) starts none.
+    A DriveThruRPG application key does not say whose account it is: a key
+    entered after Sign Out, or another than the kept one, starts a full sync,
+    which drops what it doesn't list when it has run to its end.
 
 1.6 Each way signing in or loading the library can fail has its own
     message, and none leaves a spinner running: a wrong password, no internet
@@ -470,8 +480,7 @@ library listing. Field Guide reads two of them for deities' lore.
      key made in their DriveThruRPG account settings, linked from the sign-in form. The key is checked with
      DriveThruRPG before it is kept, without replacing the key in use, stored in the Keychain (server
      `api.drivethrurpg.com`) and sent only to `api.drivethrurpg.com`. An empty key is refused without a request.
-     Sign Out deletes the key and the DriveThruRPG titles; covers and summaries go too only when no other account
-     is left.
+     Sign Out deletes the key and keeps the titles (1.5).
 17.2 Either account alone loads a library; with both, the two are synced side by side and shown as one. A title
      bought from both stores is one title with the editions of each, named as Paizo names it.
 17.3 A DriveThruRPG product is tied to Paizo's SKU when DriveThruRPG gives one. A Paizo-published product

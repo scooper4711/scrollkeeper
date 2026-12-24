@@ -54,7 +54,9 @@ struct QuickActionMenuItems: View {
                 Button(actions.isUpdate ? "Update" : "Download") { store.download(target) }
             }
         }
-        if actions == TitleActions() {
+        if actions.signIn != nil {
+            Text("Sign in to download")
+        } else if actions.isEmpty {
             Text("See the details for this title's downloads")
         }
     }
@@ -101,8 +103,8 @@ struct QuickActionButtons: View {
         .buttonStyle(.plain)
         .font(.system(size: 26))
         .symbolRenderingMode(.hierarchical)
-        .padding(.horizontal, actions == TitleActions() ? 0 : 10)
-        .padding(.vertical, actions == TitleActions() ? 0 : 6)
+        .padding(.horizontal, actions.isEmpty ? 0 : 10)
+        .padding(.vertical, actions.isEmpty ? 0 : 6)
         .background(.regularMaterial, in: Capsule())
         .quickPreview($preview)
     }

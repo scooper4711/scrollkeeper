@@ -228,7 +228,7 @@ Views ──► LibraryStore ──► LibraryProvider (one per LibrarySource)
   token, before and after, and a token that was on its way during a sign-in is
   asked for again (a generation count), so a token is always the last
   customer's. `forget()` drops the token and the paizo.com cookies
-  (`HTTPClient.removeCookies(for:)`); `PaizoProvider.forgetLibrary()` calls it.
+  (`HTTPClient.removeCookies(for:)`); `PaizoProvider.endSession()` calls it.
 - `FlightPayloadParser` — extracts the `LibraryPage` from library page HTML.
   It scans for the chunk string literals rather than matching them with a
   regular expression: a single chunk can be several hundred kilobytes, which
@@ -319,6 +319,7 @@ background, so artwork fills in while the catalog is still loading.
 | `userdata.json` | tags by title id |
 | `choices.json` | the type and game system the user chose, by title id (`ClassificationChoice`, nil fields are automatic) |
 | `updatechecks.json` | when each edition was last checked for an update |
+| `libraryOwners.json` | whose account each store's list came from (`LibraryOwners`, in ScrollkeeperFiles); left out of backups |
 | `Covers/<sku>.jpg` | cover artwork, in the toolkit folder instead when the app is in the App Group (app-handoff design, Sandboxing) |
 
 `userdata.json` and `choices.json` (`UserDataFile`) hold what no store can give back. `LibraryRepository.load`
@@ -330,21 +331,50 @@ product type, which `ClassificationChoice` keeps as text (8.6). Any other new fi
 an older version's save, so adding one is a format change.
 
 `LibraryStore.signOut(from:)` (requirement 1.5) deletes the source's
-credentials. When it was the last account, it cancels every sync, the cover
-fetch, the update checks and the downloads and waits for them, so no late page
-lands afterwards; then it deletes these files except `userdata.json` and `choices.json`, and the
-covers. When another account remains, it stops only the source's sync and
-downloads and removes only the source's entitlements from `catalog.json`.
-Either way it clears the source's `hasCompletedFullSync(for:)` (Paizo's keeps
-the key `hasCompletedFullSync` it had before there were other sources). Tags
-and the download folder are kept, so signing in again loses nothing the user
-made.
+credentials, stops its work and waits for it, so no late page lands
+afterwards, ends its session (`LibraryProvider.endSession()`) and clears its
+`hasCompletedFullSync(for:)` (Paizo's keeps the key `hasCompletedFullSync` it
+had before there were other sources). No file is deleted.
 
-`LibraryStore.signIn(to:with:)` treats a Paizo account with another email
-(trimmed, case ignored) than the kept one as a new account (requirement 1.5a):
-after keeping it, it stops and forgets the old account's work and data the
-same way, then signs the working session in and starts a full sync. An
-application key never counts as another account.
+**Whose list it is** (requirement 1.5a, #185). `libraryOwners.json` maps a
+store key to an owner, the same in Scrollkeeper for Android:
+
+```json
+{"paizo": "46b06dcd1ce7d8bdf29ce2677575bd21fd7b3879416d5b810dcc78b77e932b02"}
+```
+
+The owner is the SHA-256 of the email address, trimmed, lowercase, as UTF-8, in
+lowercase hex; the example is `player@example.com`. `""` is nobody and matches
+no account. Only Paizo has an entry, and a file that can't be read counts as
+missing. When Paizo has accepted an account, `signIn(to:with:)`
+
+1. gives a list without an owner one (`markOwner`): the signed-in account, or
+   `""` when signed out. When that fails, the sign-in is refused;
+2. keeps the account. When that fails, nothing has changed;
+3. if the owner is someone else, calls `replaceList(of:)`: stops the work,
+   writes `""`, deletes the list, waits until it is off the disk, and writes
+   the new owner. `""` comes only here, because a refused step 2 would
+   otherwise cost the first account its list;
+4. signs the working session in and starts the full sync.
+
+`finishAccountChange()` does step 3 at launch when the signed-in account isn't
+the owner, before the titles are built, and gives a released version's list its
+owner. Signed out, or with a Keychain that can't be read, it does nothing. When
+a step of `replaceList` fails, the owner isn't the new account, and `runSync`,
+the one place every listing goes through, lists nothing until a later launch or
+sign-in has finished the change (`isListOfItsAccount`).
+
+DriveThruRPG has no owner. `signIn` clears its `hasCompletedFullSync` before it
+keeps another key than the kept one, so a listing that is cut off, or never
+starts, runs in full at the next launch; its end drops what it didn't list.
+The product details (`dtrpgproducts.json`) stay with a new key, because people
+make one for the account they have, and only that file still sorts a book taken
+off sale (17.4). They go once a full listing has shown another account, and
+with Remove Library; both come with the second part of #185.
+
+Descriptions, covers and update checks go with the list only when no other
+source has an account or titles in it; otherwise only the source's entitlements
+and the descriptions they alone used go.
 
 Titles are derived from these at load time, so improving the classifier never
 needs a migration. Classifying a few thousand titles takes a few hundred

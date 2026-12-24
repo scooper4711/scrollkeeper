@@ -9,6 +9,11 @@ public struct TitleActions: Equatable, Sendable {
     public var download: DownloadTarget?
     /// True when `download` replaces an out-of-date copy.
     public var isUpdate = false
+    /// The store to sign in to before the title can be downloaded; nil when it can be, or is on disk.
+    public var signIn: LibrarySource?
+
+    /// True when there is nothing to press.
+    public var isEmpty: Bool { open == nil && download == nil }
 
     public init() {}
 }
@@ -45,11 +50,12 @@ extension LibraryStore {
         let onDisk = targets.filter(locator.isDownloaded)
         var actions = TitleActions()
         actions.open = onDisk.first
-        if let outdated = onDisk.first(where: locator.isOutdated) {
+        if let outdated = onDisk.first(where: { locator.isOutdated($0) && canDownload($0) }) {
             actions.download = outdated
             actions.isUpdate = true
         } else if onDisk.isEmpty {
-            actions.download = targets.first
+            actions.download = targets.first(where: canDownload)
+            actions.signIn = actions.download == nil ? targets.first?.remote.source : nil
         }
         return actions
     }

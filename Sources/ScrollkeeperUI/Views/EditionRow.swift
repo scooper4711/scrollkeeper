@@ -76,11 +76,13 @@ struct EditionRow: View {
             pendingActions(target: target, state: state)
         } else if edition.isSavedElsewhere {
             savedElsewhereActions(target: target, isSaved: !files.isEmpty)
+        } else if files.isEmpty, !store.canDownload(target) {
+            signInNote
         } else if files.isEmpty {
             Button("Download") { store.download(target) }
                 .controlSize(.small)
         } else {
-            if store.isOutdated(target) {
+            if store.isOutdated(target), store.canDownload(target) {
                 Button("Update") { store.download(target) }
                     .controlSize(.small)
                     .help("Download Paizo's newer version of this file")
@@ -101,17 +103,30 @@ struct EditionRow: View {
             Button("Show in Finder") { FileOpener.reveal(target.localURL) }
                 .controlSize(.small)
         }
-        Button("Save As…", action: saveElsewhere)
-            .controlSize(.small)
+        if store.canDownload(target) {
+            Button("Save As…", action: saveElsewhere)
+                .controlSize(.small)
+        } else if !isSaved {
+            signInNote
+        }
         #else
         if isSaved {
             ShareLink(item: target.localURL) { Text("Share…") }
                 .controlSize(.small)
+        } else if !store.canDownload(target) {
+            signInNote
         } else {
             Button("Download", action: downloadForSharing)
                 .controlSize(.small)
         }
         #endif
+    }
+
+    /// In place of a download button while signed out of the edition's store.
+    private var signInNote: some View {
+        Text("Sign in to download")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     /// A download that is running shows its progress; one that is waiting says so.
@@ -135,7 +150,9 @@ struct EditionRow: View {
             // On an iPad the downloads are in the App Group, which the Files app doesn't show.
             Button("Show in Finder") { FileOpener.reveal(target.localURL) }
             #endif
-            Button("Download Again") { store.download(target) }
+            if store.canDownload(target) {
+                Button("Download Again") { store.download(target) }
+            }
             Divider()
             Button(store.deletesToTrash ? "Move Download to Trash" : "Delete Download", role: .destructive) {
                 store.deleteDownload(target)

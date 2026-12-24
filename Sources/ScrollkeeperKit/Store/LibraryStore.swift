@@ -64,6 +64,8 @@ public final class LibraryStore {
     public internal(set) var outdatedItemIDs: Set<String> = []
     /// When Paizo was last asked whether downloaded files have been updated; nil when never.
     public internal(set) var lastUpdateCheck: Date?
+    /// The sources the listed titles came from, without the free ones.
+    var sourcesWithTitles: Set<LibrarySource> = []
     public internal(set) var locator: FileLocator
     /// True once `start()` has loaded the stored catalog and account.
     public internal(set) var isLoaded = false
@@ -112,6 +114,8 @@ public final class LibraryStore {
     var persistTask: Task<Void, Never>?
     /// Tells `paizoPassword` that the user asked for something; what they asked for waits for it.
     var userRequest: Task<Void, Never>?
+    /// Whose account each store's list came from.
+    var owners: LibraryOwners
     var updateCheckLog = UpdateCheckLog()
     var updateCheckTask: Task<Void, Never>?
     /// The map index entries last written; nil until the first write.
@@ -128,6 +132,7 @@ public final class LibraryStore {
         self.environment = environment
         self.providers = providers
         repository = LibraryRepository(directory: environment.dataDirectory)
+        owners = LibraryOwners(directory: environment.dataDirectory)
         covers = CoverStore(directory: environment.coversDirectory)
         let sources = Array(providers.values)
         metadataSynchronizer = MetadataSynchronizer(
@@ -151,10 +156,11 @@ public final class LibraryStore {
         updateCheckLog = await repository.loadUpdateChecks()
         lastUpdateCheck = updateCheckLog.latest
         discardOutdatedMetadata()
+        restoreAccounts()
+        await finishAccountChange()
         rebuildItems()
         renameFilesSavedUnderPlaceholderNames()
         importFinderTags()
-        restoreAccounts()
         showRefusedSignIn()
         isLoaded = true
         enqueueMissingMetadata()
@@ -189,7 +195,7 @@ public final class LibraryStore {
     public var hasAnyAccount: Bool { !setUpSources.isEmpty }
 
     /// True when the library can come from more than one store, so it can be filtered by store.
-    public var showsSourceFilter: Bool { setUpSources.count > 1 }
+    public var showsSourceFilter: Bool { listedSources.count > 1 }
 
     /// The syncs that are running or ended with a failure, in `LibrarySource` order, for the status bar.
     public var visibleSyncs: [(source: LibrarySource, progress: SyncProgress)] {
@@ -261,6 +267,7 @@ public final class LibraryStore {
     /// Rebuilds titles from the snapshot after entitlements, metadata or tags changed.
     func rebuildItems() {
         items = grouper.makeItems(from: snapshot.adding(environment.builtInTitles), reusing: items)
+        sourcesWithTitles = Set(snapshot.entitlements.map(\.source))
         refreshDownloadedItems()
     }
 

@@ -171,7 +171,7 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
         #expect(try String(contentsOf: target.localURL, encoding: .utf8) == "%PDF-dtrpg")
     }
 
-    @Test func signingOutForgetsTheKeptProductDetails() async throws {
+    @Test func signingOutKeepsTheTitlesAndTheirProductDetails() async throws {
         let product = FakeDriveThru.product(sku: "", name: "V")
         let harness = signedInHarness(items: [thirdParty], products: ["370048": product])
         let store = await harness.makeSyncedStore()
@@ -180,9 +180,25 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
 
         try await store.signOut(from: .driveThruRPG)
 
-        #expect(!FileManager.default.fileExists(atPath: kept.path))
-        #expect(store.item(id: "dtrpg-370048") == nil)
+        #expect(FileManager.default.fileExists(atPath: kept.path))
+        #expect(store.item(id: "dtrpg-370048") != nil)
         #expect(store.item(id: "PZO1E") != nil)
+    }
+
+    /// People make a new key for the account they have. Only the kept details know the SKU of a book sold no longer.
+    @Test func aNewKeyKeepsABookTakenOffSaleSorted() async throws {
+        let product = FakeDriveThru.product(sku: "PZO9999E", name: "The Sunken Vault")
+        let harness = signedInHarness(items: [thirdParty], products: ["370048": product])
+        let store = await harness.makeSyncedStore()
+        #expect(store.item(id: "PZO9999E") != nil)
+        FakeDriveThru(http: harness.paizo.http).installProducts([:])
+        try harness.otherCredentials[.driveThruRPG]?.save(.applicationKey("OLD-KEY"))
+
+        try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeDriveThru.key))
+        await store.waitUntilIdle()
+
+        #expect(store.item(id: "PZO9999E") != nil, "the details learned while it was on sale are gone")
+        #expect(store.item(id: "dtrpg-370048") == nil)
     }
 
     @Test @MainActor func keyIsCheckedWithDriveThruRPGThenKept() async throws {

@@ -21,6 +21,8 @@ final class TwoCustomerPaizo: @unchecked Sendable {
     let http: StubHTTPClient
     private let lock = NSLock()
     private var current: String
+    /// How many cookies the app had removed when `current` signed in: more since then means nobody is signed in.
+    private var removalsAtSignIn = 0
 
     /// Answers on `http`, over whatever it answered before, with `first` signed in.
     init(http: StubHTTPClient = StubHTTPClient()) {
@@ -42,7 +44,9 @@ final class TwoCustomerPaizo: @unchecked Sendable {
             return HTTPResponse(data: Data(), finalURL: URL(string: "https://store.paizo.com" + landing))
         }
         http.on("GET https://store.paizo.com/customer/current.jwt") { [self] request in
-            HTTPResponse(data: Data(Self.token(for: lock.withLock { current }).utf8), finalURL: request.url)
+            let removals = http.removedCookies.count
+            let customer = lock.withLock { removals == removalsAtSignIn ? current : nil }
+            return HTTPResponse(data: Data((customer.map(Self.token) ?? "").utf8), finalURL: request.url)
         }
         http.on("https://app.paizo.com/customer-library") { request in
             let token = FakePaizo.queryValue("token", in: request)
@@ -58,7 +62,11 @@ final class TwoCustomerPaizo: @unchecked Sendable {
         let email = fields["login_email"]?.trimmingCharacters(in: .whitespaces).lowercased()
         let customer = [Self.first, Self.second].first { $0.email == email && $0.password == fields["login_pass"] }
         if let customer {
-            lock.withLock { current = customer.email }
+            let removals = http.removedCookies.count
+            lock.withLock {
+                current = customer.email
+                removalsAtSignIn = removals
+            }
         }
         return customer?.email
     }

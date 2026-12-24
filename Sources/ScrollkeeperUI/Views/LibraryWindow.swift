@@ -67,6 +67,7 @@ struct LibraryWindow: View {
                 .modifier(SpacePreview(selection: selection))
                 .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar() }
                 .safeAreaInset(edge: .top, spacing: 0) { ActiveFiltersBar() }
+                .safeAreaInset(edge: .top, spacing: 0) { SignedOutBanner { showsAccounts = true } }
                 .safeAreaInset(edge: .top, spacing: 0) { DemoBanner() }
                 .navigationTitle(title)
             #if os(macOS)

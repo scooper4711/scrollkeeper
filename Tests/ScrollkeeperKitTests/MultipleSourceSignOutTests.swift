@@ -38,30 +38,10 @@ import TablesideAccounts
 
         #expect(store.account == .signedOut)
         #expect(store.syncs[.driveThruRPG]?.isRunning == true)
-        #expect(store.items.map(\.id) == ["DT1"])
+        #expect(store.items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
         await gate.open()
         await store.waitUntilIdle()
-        #expect(store.items.map(\.id) == ["DT1"])
-    }
-
-    @Test func storedAccountNotSignedInKeepsItsLibrary() async throws {
-        let store = await harness.makeSyncedStore()
-        store.accounts[.paizo] = .signedOut
-
-        try await store.signOut(from: .driveThruRPG)
-
-        #expect(store.items.map(\.id).sorted() == ["PZO1E", "PZO2E"])
-        #expect(store.item(id: "PZO1E")?.metadata.isEmpty == false)
-    }
-
-    @Test func accountNeitherSignedInNorStoredDoesNotCount() async throws {
-        try? harness.credentials.delete()
-        let store = await harness.makeSyncedStore()
-        store.accounts[.paizo] = .signedOut
-
-        try await store.signOut(from: .driveThruRPG)
-
-        #expect(store.items.isEmpty)
+        #expect(store.items.map(\.id).sorted() == ["DT1", "PZO1E", "PZO2E"])
     }
 
     @Test func signingInAgainWhileTheOldSyncStopsKeepsTheNewLibrary() async throws {

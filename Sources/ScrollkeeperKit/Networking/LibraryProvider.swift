@@ -35,13 +35,19 @@ public protocol LibraryProvider: FileStatusLookup {
     /// What the source itself knows about the titles with these keys, for those the Paizo store doesn't know.
     func productMetadata(forKeys keys: [String]) async -> [ProductMetadata]
 
-    /// Deletes what the source keeps of the library beside the catalog, as when its account is removed.
+    /// Ends the working session, at Sign Out and when another account signs in.
+    func endSession() async
+
+    /// Deletes what the source keeps of the library beside the catalog, when another account has replaced it. Not for
+    /// a new key alone: that is usually the same account's, and the details of books taken off sale can't be had again.
     func forgetLibrary() async
 }
 
 extension LibraryProvider {
     /// Paizo's titles are described by its store alone.
     public func productMetadata(forKeys keys: [String]) async -> [ProductMetadata] { [] }
+
+    public func endSession() async {}
 
     public func forgetLibrary() async {}
 }
@@ -105,7 +111,7 @@ public struct PaizoProvider: LibraryProvider {
     }
 
     /// Forgets the session's token and cookies, so that the next account signed in gets a library of its own.
-    public func forgetLibrary() async {
+    public func endSession() async {
         await session.forget()
     }
 
