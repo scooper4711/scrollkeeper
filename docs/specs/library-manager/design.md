@@ -6,6 +6,7 @@ A Swift package with three targets, plus an Xcode project for the iPad app:
 
 | Target | Kind | Contents |
 |---|---|---|
+| `ScrollkeeperFiles` | library | What happens to old downloads on disk (`DownloadRemoval`). Knows nothing about the library. Fully unit tested. |
 | `ScrollkeeperKit` | library | Models, Paizo clients, sync, classification, persistence, downloads, the observable `LibraryStore`. Fully unit tested. Builds for macOS and iPadOS. |
 | `ScrollkeeperUI` | library | SwiftUI views and the `App` itself. They render `LibraryStore` state and forward user actions to it. Builds for macOS and iPadOS; the few differences are behind `#if os(...)`. |
 | `Scrollkeeper` | executable | The macOS entry point: one file that starts the shared `App`. |
@@ -356,7 +357,10 @@ tags are unchanged.
   `ditto`) into `<download folder>/<title>/<edition name>/` and the zip is
   removed. Its files are listed with extras (`FileLocator.isExtra`: maps,
   posters, handouts, pawns, tokens) last, and Open picks the one file that
-  isn't an extra. The folder only appears once unpacking has finished, and the
+  isn't an extra. The folder only appears once unpacking has finished
+  (`DownloadRemoval.replace`: the old one steps aside as "<name> (old)",
+  the new one moves in, then the old one goes to the Trash, so a step that
+  fails leaves both), and the
   upload identifiers Paizo prefixes to file names are stripped;
 - a zip whose name marks it as an asset pack (`Edition.isSavedElsewhere`:
   community use, JPG or PNG sets, logos, icons, audio) is downloaded to a
@@ -561,7 +565,7 @@ received its taps, which no unit test could have caught.
 Unit tests use Swift Testing. Network types are tested against a stub
 `HTTPClient` with fixtures modeled on real responses but containing no account
 data. `URLSessionHTTPClient` is tested through a `URLProtocol` stub.
-`scripts/coverage.sh` fails when line or region coverage of `ScrollkeeperKit`
+`scripts/coverage.sh` fails when line or region coverage of `ScrollkeeperKit` and `ScrollkeeperFiles`
 is below 80%. Swift's coverage tooling does not report branch coverage; region
 coverage is the closest measure and is used in its place.
 
