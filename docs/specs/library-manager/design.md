@@ -356,7 +356,9 @@ tags are unchanged.
   `ditto`) into `<download folder>/<title>/<edition name>/` and the zip is
   removed. Its files are listed with extras (`FileLocator.isExtra`: maps,
   posters, handouts, pawns, tokens) last, and Open picks the one file that
-  isn't an extra. The folder only appears once unpacking has finished, and the
+  isn't an extra. The sort works out each name once, and asking whether a
+  title is downloaded sorts nothing and stops at the first file, since every
+  refresh of the list asks it about all titles. The folder only appears once unpacking has finished, and the
   upload identifiers Paizo prefixes to file names are stripped;
 - a zip whose name marks it as an asset pack (`Edition.isSavedElsewhere`:
   community use, JPG or PNG sets, logos, icons, audio) is downloaded to a

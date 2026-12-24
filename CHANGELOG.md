@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   next check finds the rest.
 - When Paizo no longer accepts your password, for example because you changed it on their website, Scrollkeeper
   stops using it and asks you to update it under Accounts. Before, it tried the old one again by itself.
+- Scrollkeeper no longer stalls for a moment, again and again during a sync, when you have downloaded zips with hundreds
+  of files.
 
 ## [2.2.0] - 2026-12-19
 

@@ -40,6 +40,8 @@ public struct FileLocator: Sendable {
     static let partialExtension = "download"
 
     public let root: URL
+    /// Tells a file that comes with the book. The tests put one here that counts.
+    var isExtra: @Sendable (URL) -> Bool = { FileLocator.isExtra($0) }
 
     public init(root: URL) {
         self.root = root
@@ -82,7 +84,8 @@ public struct FileLocator: Sendable {
     }
 
     public func isDownloaded(_ target: DownloadTarget) -> Bool {
-        !files(in: target).isEmpty
+        let file = target.localURL
+        return target.isArchive ? hasFile(under: file) : FileManager.default.fileExists(atPath: file.path)
     }
 
     /// When the download was made: the creation date of the file, or of an archive's folder.
@@ -103,23 +106,19 @@ public struct FileLocator: Sendable {
 
     /// The titles among `items` with a download that Paizo has since updated.
     public func outdatedItemIDs(among items: [LibraryTitle]) -> Set<String> {
-        let outdated = items.filter { item in
-            item.editions.contains { isOutdated(target(for: $0, in: item)) }
-        }
+        let outdated = items.filter { item in item.editions.contains { isOutdated(target(for: $0, in: item)) } }
         return Set(outdated.map(\.id))
     }
 
     /// The downloaded file, or the unpacked files of an archive in name order. Empty when not downloaded.
     public func files(in target: DownloadTarget) -> [URL] {
-        if target.isArchive {
-            return regularFiles(under: target.localURL)
-        }
-        return FileManager.default.fileExists(atPath: target.localURL.path) ? [target.localURL] : []
+        guard isDownloaded(target) else { return [] }
+        return target.isArchive ? sortedFiles(under: target.localURL) : [target.localURL]
     }
 
     /// Every finished file of the title, including the contents of unpacked archives.
     public func localFiles(for item: LibraryTitle) -> [URL] {
-        regularFiles(under: folder(for: item))
+        sortedFiles(under: folder(for: item))
     }
 
     /// The titles that have at least one finished file, found with a single listing of the root.
@@ -127,25 +126,33 @@ public struct FileLocator: Sendable {
         let folders = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
         let existing = Set(folders)
         let candidates = items.filter { existing.contains(FileNameSanitizer.sanitize($0.title)) }
-        return Set(candidates.filter { !localFiles(for: $0).isEmpty }.map(\.id))
+        return Set(candidates.filter { hasFile(under: folder(for: $0)) }.map(\.id))
     }
 
-    /// Regular files below `directory`, skipping hidden ones and downloads still in progress.
-    private func regularFiles(under directory: URL) -> [URL] {
-        let keys: [URLResourceKey] = [.isRegularFileKey]
-        let enumerator = FileManager.default.enumerator(
-            at: directory, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
-        )
-        let urls = enumerator?.compactMap { $0 as? URL } ?? []
-        let files = urls.filter { url in
-            let isFile = (try? url.resourceValues(forKeys: Set(keys)).isRegularFile) ?? false
-            return isFile && url.pathExtension != Self.partialExtension
-        }
-        return files.sorted { first, second in
-            let (firstExtra, secondExtra) = (Self.isExtra(first), Self.isExtra(second))
-            if firstExtra != secondExtra { return secondExtra }
+    /// Whether there is any finished file. It stops at the first and sorts nothing, since a refresh of the list asks
+    /// this about every downloaded title.
+    private func hasFile(under directory: URL) -> Bool {
+        entries(under: directory)?.contains { finishedFile($0) != nil } ?? false
+    }
+
+    /// The finished files, extras last. Each name is worked out once, not at every comparison.
+    private func sortedFiles(under directory: URL) -> [URL] {
+        let files = entries(under: directory)?.compactMap(finishedFile) ?? []
+        return files.map { (url: $0, isExtra: isExtra($0), path: $0.path) }.sorted { first, second in
+            guard first.isExtra == second.isExtra else { return second.isExtra }
             return first.path.localizedStandardCompare(second.path) == .orderedAscending
-        }
+        }.map(\.url)
+    }
+
+    private func entries(under directory: URL) -> FileManager.DirectoryEnumerator? {
+        FileManager.default.enumerator(at: directory, includingPropertiesForKeys: [.isRegularFileKey],
+                                       options: [.skipsHiddenFiles])
+    }
+
+    /// The entry when it is a regular file, and not a download still in progress.
+    private func finishedFile(_ entry: Any) -> URL? {
+        guard let url = entry as? URL, url.pathExtension != Self.partialExtension else { return nil }
+        return (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true ? url : nil
     }
 
     /// True for a file that comes with the book rather than being it: its interactive maps, poster or
