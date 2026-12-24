@@ -26,26 +26,33 @@ struct TrashNoticeRow: View {
     }
 }
 
-/// Asks before a download that can't go to the Trash, as on some network drives, is deleted for good (#187).
-struct DeleteForGoodAlert: ViewModifier {
+/// Asks before a download that can't go to the Trash, as on some network drives, is deleted for good (#187), and says
+/// so when it couldn't be deleted at all (#195).
+struct UndeletedDownloadAlerts: ViewModifier {
     @Environment(LibraryStore.self) private var store
 
     func body(content: Content) -> some View {
-        content.alert("This Download Can't Go to the Trash", isPresented: isShown,
-                      presenting: store.downloadToDeleteForGood) { target in
-            Button("Cancel", role: .cancel) { store.downloadToDeleteForGood = nil }
-                .keyboardShortcut(.defaultAction)
-            Button("Delete for Good", role: .destructive) { store.deleteDownloadForGood(target) }
-        } message: { target in
-            Text("""
-            The disk it is on may have no Trash. Deleting “\(target.remote.displayName)” for good also deletes any \
-            files of your own in its folder, and you can't undo it.
-            """)
-        }
+        content
+            .alert("This Download Can't Go to the Trash", isPresented: isShown(asking: true),
+                   presenting: store.undeletedDownload) { left in
+                Button("Cancel", role: .cancel) { store.undeletedDownload = nil }
+                    .keyboardShortcut(.defaultAction)
+                Button("Delete for Good", role: .destructive) { store.deleteDownloadForGood(left.target) }
+            } message: { left in
+                Text(left.failure.message)
+            }
+            .alert("The Download Wasn't Deleted", isPresented: isShown(asking: false), presenting: failure) { _ in
+                Button("OK", role: .cancel) { store.undeletedDownload = nil }
+            } message: { failure in
+                Text(failure.message)
+            }
     }
 
-    private var isShown: Binding<Bool> {
-        Binding(get: { store.downloadToDeleteForGood != nil },
-                set: { if !$0 { store.downloadToDeleteForGood = nil } })
+    private var failure: DeletionFailure? { store.undeletedDownload?.failure }
+
+    /// Closing one alert leaves the other's failure alone: Delete for Good can fail while the question closes.
+    private func isShown(asking: Bool) -> Binding<Bool> {
+        Binding(get: { failure?.canGoForGood == asking },
+                set: { if !$0, failure?.canGoForGood == asking { store.undeletedDownload = nil } })
     }
 }

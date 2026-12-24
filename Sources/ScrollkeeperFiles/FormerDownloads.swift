@@ -18,7 +18,8 @@ public struct FormerDownloads: Sendable {
     }
 
     /// Notes what `owner` leaves behind. Each file is in one entry: the newest takes it over from an earlier one,
-    /// with its present size, and keeps what the same owner left before. Returns whether there was anything to note.
+    /// with its present size, and keeps what the same owner left before. Returns whether any file is
+    /// noted now, also of an account before that one: the next account hasn't read of those.
     @discardableResult
     public func note(_ files: [DownloadedFile], from store: String, of owner: String) throws -> Bool {
         let noted = Set(files.map(\.path))
@@ -28,7 +29,7 @@ public struct FormerDownloads: Sendable {
         entries.removeAll { $0.source == store && $0.owner == owner }
         entries.append(Entry(source: store, owner: owner, files: files + earlier))
         try write(entries)
-        return !files.isEmpty
+        return entries.contains { !$0.files.isEmpty }
     }
 
     /// The files to offer: of `owners`' stores, left by another owner, unchanged since, and of no use to the present

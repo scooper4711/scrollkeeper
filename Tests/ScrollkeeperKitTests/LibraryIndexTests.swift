@@ -40,6 +40,18 @@ import Testing
         #expect(!book.downloaded)
     }
 
+    /// Listed to its end after a relaunch, when this run hasn't written anything yet.
+    @Test func aLibraryThatNowListsNothingEmptiesTheList() async throws {
+        _ = await harness.makeSyncedStore()
+        harness.paizo.installLibrary(records: [])
+        harness.settings.forgetFullSync(for: .paizo)
+
+        let store = await harness.makeSyncedStore()
+
+        #expect(store.items.isEmpty)
+        #expect(try readIndex().titles.isEmpty)
+    }
+
     @Test func marksTheEditionsOnDiskWithPathsReadersCanFollow() async throws {
         let store = await harness.makeSyncedStore()
         let item = try #require(store.item(id: "PZO2E"))

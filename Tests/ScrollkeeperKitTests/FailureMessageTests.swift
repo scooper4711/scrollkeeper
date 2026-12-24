@@ -29,6 +29,7 @@ import TablesideAccounts
     @Test func offlineAndSlowNetworksEachGetTheirOwnMessage() {
         let offline = FailureMessage.text(for: URLError(.notConnectedToInternet))
         let silent = FailureMessage.text(for: URLError(.timedOut))
+        #expect(FailureMessage.text(for: URLError(.networkConnectionLost)) == silent)
         #expect(offline.contains("not connected to the internet"))
         #expect(silent.contains("did not answer"))
         #expect(!FailureMessage.isSiteChange(URLError(.timedOut)))

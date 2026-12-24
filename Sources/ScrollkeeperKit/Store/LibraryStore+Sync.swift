@@ -173,6 +173,7 @@ extension LibraryStore {
         }
         environment.settings.markFullSyncCompleted(for: source)
         snapshot.entitlements.removeAll { $0.source == source && !seen.contains($0.packageID) }
+        hasForgottenTitles = true
         if providers[source]?.supportsFileStatusLookups == true {
             recordListing(seen: seen)
         }

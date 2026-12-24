@@ -48,8 +48,9 @@ public final class LibraryStore {
     public var showsUnreadableNotice = false
     /// What the user should hear about old downloads that went to the Trash.
     public internal(set) var trashNotices: [TrashNotice] = []
-    /// A download the user wants to delete, which can't go to the Trash: it stays unless they agree to lose it.
-    public var downloadToDeleteForGood: DownloadTarget?
+    /// A download the user asked to delete that is still there, and why. One that only the Trash refused goes for
+    /// good when they agree to lose it.
+    public var undeletedDownload: (target: DownloadTarget, failure: DeletionFailure)?
 
     /// Downloads of an earlier account that this library doesn't have, offered for removal.
     public internal(set) var formerFiles: [DownloadedFile] = []

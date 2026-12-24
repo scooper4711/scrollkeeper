@@ -401,6 +401,15 @@ after Sign Out, and again right before removing. Removal goes through
 with `rmdir`, which refuses one that isn't empty; a `.DS_Store` left alone in it
 goes first.
 
+The line below the titles is switched on whenever files of any earlier account
+are noted, also those a later account chose to keep: the next one hasn't read
+of them. Two DriveThruRPG accounts that own the same free product look like
+one. Then the first one's titles go at the end of the listing, and its files
+stay without being offered.
+
+Downloads that were cut off or failed are dropped with the list, so that none
+is tried again for a library that is gone.
+
 `removeLibrary` (requirement 1.5d) signs out of each store, stops its
 downloads, removes the files when chosen, notes those that stay under `""`, so
 that nothing says whose they were, and then deletes the list, the product

@@ -63,7 +63,7 @@ once, online or off.
     A DriveThruRPG application key does not say whose account it is: a key
     entered after Sign Out, or another than the kept one, starts a full sync,
     which drops what it doesn't list when it has run to its end. When it then
-    has no download in common with the titles before, it is another account.
+    has no package in common with the titles before, it is another account.
     Until one is found, the titles before stay and nothing is added to them.
 1.5c After another account's list has been loaded to its end, the app offers to
     remove the downloaded files the earlier account left and the library
@@ -201,6 +201,10 @@ once, online or off.
       new download doesn't have into the new folder; a file with the same name
       is replaced. If one can't move, the old folder stays beside the new one,
       and the app names it.
+    - The question gives the reason: that the disk has no Trash only when it
+      has none (#195).
+    - A download that can't be deleted stays, and the app says why, also on an
+      iPad and iPhone (#195).
     - The demo deletes for good: nothing in it is the user's.
     - On an iPad and iPhone it is deleted for good: the app's folder isn't
       shown in Files, and no other can be chosen.

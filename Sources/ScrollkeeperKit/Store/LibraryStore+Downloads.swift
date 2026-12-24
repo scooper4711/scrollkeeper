@@ -151,12 +151,9 @@ extension LibraryStore {
     /// Moves a downloaded file, or the unpacked folder of an archive, to the Trash. Where it can't go there, nothing
     /// happens until the user agrees to delete it for good.
     public func deleteDownload(_ target: DownloadTarget) {
-        do {
-            try environment.removal.remove(target.localURL)
-        } catch {
-            downloadToDeleteForGood = target
-            return
-        }
+        undeletedDownload = environment.removal.failure(removing: target.localURL, named: target.remote.displayName)
+            .map { (target, $0) }
+        guard undeletedDownload == nil else { return }
         if deletesToTrash {
             trashNotices.removeAll { $0.reason == .deleted }
             trashNotices.append(TrashNotice(name: target.remote.displayName, reason: .deleted))
@@ -165,8 +162,9 @@ extension LibraryStore {
     }
 
     public func deleteDownloadForGood(_ target: DownloadTarget) {
-        try? FileManager.default.removeItem(at: target.localURL)
-        forgetDeleted(target)
+        undeletedDownload = DownloadRemoval.forGood.failure(removing: target.localURL, named: target.remote.displayName)
+            .map { (target, $0) }
+        if undeletedDownload == nil { forgetDeleted(target) }
     }
 
     public func dismiss(_ notice: TrashNotice) {

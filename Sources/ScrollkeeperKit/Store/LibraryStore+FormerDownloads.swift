@@ -45,9 +45,10 @@ extension LibraryStore {
         }
     }
 
-    /// Cancels the source's downloads and waits: one that is being unpacked still ends up on the disk.
+    /// Cancels the source's downloads and waits: one that is being unpacked still ends up on the disk. Those that
+    /// were cut off or failed go too: they would be tried again for a library that is no longer here.
     func stopDownloads(of source: LibrarySource) async {
-        let jobs = downloadJobs.filter { $0.state.isPending && $0.target.remote.source == source }
+        let jobs = downloadJobs.filter { $0.target.remote.source == source }
         let tasks = jobs.compactMap { downloadTasks[$0.id] }
         jobs.forEach { cancelDownload($0.target) }
         for task in tasks { await task.value }
