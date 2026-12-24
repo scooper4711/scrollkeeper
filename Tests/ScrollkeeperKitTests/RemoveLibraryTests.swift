@@ -155,6 +155,23 @@ import Testing
         #expect(store.downloadDirectory.textFiles().isEmpty && store.downloadJobs.isEmpty)
     }
 
+    /// Cut off just after the second account was kept; the next launch has no connection, so nothing new is listed.
+    @Test(arguments: [true, false])
+    func aChangeFinishedAtLaunchEmptiesTheOtherAppsLists(withFreeTitles: Bool) async throws {
+        harness.usesToolkitFolder = true
+        harness.builtInTitles = withFreeTitles ? BuiltInTitles.all : []
+        harness.otherCredentials = [:]
+        let store = await harness.makeSyncedStore()
+        #expect(try listed().contains("PZO1E"))
+        try await store.prepareChange(of: .paizo, to: TwoCustomerPaizo.second.email)
+        try harness.credentials.save(TwoCustomerPaizo.second)
+        harness.paizo.http.on("GET https://store.paizo.com/login.php") { _ in throw URLError(.notConnectedToInternet) }
+
+        _ = await harness.makeSyncedStore()
+
+        #expect(try !listed().contains("PZO1E"))
+    }
+
     /// The lists the other Toolkit apps read, also for a library without the free titles.
     @Test(arguments: [true, false])
     func theOtherAppsListsNameNoRemovedTitle(withFreeTitles: Bool) async throws {

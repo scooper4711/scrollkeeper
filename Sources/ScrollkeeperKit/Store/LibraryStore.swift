@@ -101,6 +101,9 @@ public final class LibraryStore {
     var comparisons: [LibrarySource: AccountComparison<SyncPage>] = [:]
     var updateCheckLog = UpdateCheckLog()
     var updateCheckTask: Task<Void, Never>?
+    /// True once the app itself has taken titles out of the library: only then does an empty one empty the lists for
+    /// the other apps. One that is empty at launch may only be unread.
+    var hasForgottenTitles = false
     /// The map index entries last written; nil until the first write.
     var writtenMapEntries: [MapIndex.Entry]?
     /// The library list last written to the toolkit folder; nil until the first write.

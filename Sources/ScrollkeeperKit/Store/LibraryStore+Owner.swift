@@ -122,6 +122,7 @@ extension LibraryStore {
         dropped.forEach { snapshot.metadata[$0] = nil }
         // Asked again when a new account lists them too, even in this launch.
         requestedSKUs.subtract(dropped)
+        hasForgottenTitles = true
         rebuildItems()
     }
 
@@ -136,13 +137,11 @@ extension LibraryStore {
 
     func forgetLibrary() async throws {
         snapshot = CatalogSnapshot(tags: snapshot.tags, choices: snapshot.choices)
-        updateCheckLog = UpdateCheckLog()
-        lastUpdateCheck = nil
-        pendingSKUs = []
-        requestedSKUs = []
-        syncs = [:]
-        artwork = ArtworkProgress()
+        (updateCheckLog, lastUpdateCheck) = (UpdateCheckLog(), nil)
+        (pendingSKUs, requestedSKUs) = ([], [])
+        (syncs, artwork) = ([:], ArtworkProgress())
         covers.removeAll()
+        hasForgottenTitles = true
         rebuildItems()
         // The free titles are in every library.
         downloadMissingBuiltInCovers()
