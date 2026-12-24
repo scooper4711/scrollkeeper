@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- VoiceOver reads each cover in the grid as one button, with its title, whether it is selected, and whether it is
+  downloaded or has a newer version.
 - On iPad and iPhone, the small buttons on a title's page and in Downloads are easier to hit, and VoiceOver says what
   they do.
 - Starfinder Player Core and Lost Omens: Draconic Codex no longer show downloads named "Test" or "Accidental

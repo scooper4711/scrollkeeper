@@ -35,7 +35,9 @@ final class RequestLinkUITests: XCTestCase {
         let isDownloading = NSPredicate(format: "label == %@", "Downloads, 1 in progress")
         let started = expectation(for: isDownloading, evaluatedWith: downloads)
         wait(for: [started], timeout: 30)
-        XCTAssertTrue(app.staticTexts["Sample Creature Rulebook"].firstMatch.exists, "the title isn't shown")
+        let cover = app.cover("Sample Creature Rulebook")
+        XCTAssertTrue(cover.waitForExistence(timeout: 5), "the title isn't shown")
+        XCTAssertTrue(cover.isSelected, "the title isn't selected")
     }
 
     func testARequestFromAnUnknownAppIsRefused() throws {

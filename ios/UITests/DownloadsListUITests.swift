@@ -93,6 +93,11 @@ extension XCUIApplication {
         return row
     }
 
+    /// A title in the cover grid, where VoiceOver reads each cover as one button, with the line below the title (#206).
+    func cover(_ title: String) -> XCUIElement {
+        buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
+    }
+
     /// Moves the list on by a third of the screen and holds it there. A swipe lets the list coast, and a list
     /// that coasts past the row has dropped it again by the time the row is looked for.
     private func scrollDownWithoutCoasting() {

@@ -14,11 +14,10 @@ struct CoverGridView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(store.visibleItems) { item in
-                    CoverCell(item: item, isSelected: selection == item.id)
-                        .onTapGesture {
-                            selection = item.id
-                            isFocused = true
-                        }
+                    CoverCell(item: item, isSelected: selection == item.id) {
+                        selection = item.id
+                        isFocused = true
+                    }
                 }
             }
             .padding(18)
@@ -33,6 +32,7 @@ private struct CoverCell: View {
     @Environment(LibraryStore.self) private var store
     let item: LibraryTitle
     let isSelected: Bool
+    let select: () -> Void
     @State private var isHovered = false
 
     var body: some View {
@@ -60,24 +60,33 @@ private struct CoverCell: View {
         .background(isSelected ? Color.accentColor.opacity(0.22) : .clear, in: RoundedRectangle(cornerRadius: 8))
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
+        .onTapGesture(perform: select)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(item.title), \(item.subtitle)")
+        .accessibilityValue(store.downloadNote(for: item) ?? "")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, select)
         .modifier(QuickActionMenu(item: item))
         .help(item.title)
     }
 
     @ViewBuilder private var downloadedBadge: some View {
-        if store.outdatedItemIDs.contains(item.id) {
-            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+        if let note = store.downloadNote(for: item) {
+            let isOutdated = store.outdatedItemIDs.contains(item.id)
+            Image(systemName: isOutdated ? "arrow.triangle.2.circlepath.circle.fill" : "arrow.down.circle.fill")
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, .orange)
+                .foregroundStyle(.white, isOutdated ? .orange : .green)
                 .padding(4)
-                .help("Downloaded; Paizo has a newer version")
-        } else if store.downloadedItemIDs.contains(item.id) {
-            Image(systemName: "arrow.down.circle.fill")
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, .green)
-                .padding(4)
-                .help("Downloaded")
+                .help(note)
         }
+    }
+}
+
+extension LibraryStore {
+    /// What the badge on a title means, for its tooltip and for VoiceOver. Nil without a download.
+    func downloadNote(for item: LibraryTitle) -> String? {
+        if outdatedItemIDs.contains(item.id) { return "Downloaded; Paizo has a newer version" }
+        return downloadedItemIDs.contains(item.id) ? "Downloaded" : nil
     }
 }
 
