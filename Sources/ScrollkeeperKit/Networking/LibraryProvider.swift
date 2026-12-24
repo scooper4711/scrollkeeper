@@ -73,9 +73,11 @@ public struct PaizoProvider: LibraryProvider {
     /// - Parameter checkingHTTP: makes the client `checkSignIn(with:)` uses; by default `http` itself, for
     ///   clients that keep no cookies (tests, the demo).
     public init(
-        http: HTTPClient, credentials: CredentialStore, checkingHTTP: (@Sendable () -> HTTPClient)? = nil
+        http: HTTPClient, credentials: CredentialStore,
+        refusal: RefusedSignIn = SettingsStore.inMemory().refusedSignIn(to: .paizo),
+        checkingHTTP: (@Sendable () -> HTTPClient)? = nil
     ) {
-        session = PaizoSession(http: http, credentials: credentials)
+        session = PaizoSession(http: http, credentials: credentials, refusal: refusal)
         catalog = LibraryCatalogClient(http: http, session: session)
         makeCheckingHTTP = checkingHTTP ?? { http }
     }

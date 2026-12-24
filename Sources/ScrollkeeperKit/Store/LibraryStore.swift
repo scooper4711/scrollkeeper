@@ -148,6 +148,7 @@ public final class LibraryStore {
         renameFilesSavedUnderPlaceholderNames()
         importFinderTags()
         restoreAccounts()
+        showRefusedSignIn()
         isLoaded = true
         enqueueMissingMetadata()
         downloadMissingBuiltInCovers()
@@ -163,7 +164,7 @@ public final class LibraryStore {
         [
             .paizo: PaizoProvider(
                 http: environment.http, credentials: environment.credentials(for: .paizo),
-                checkingHTTP: environment.makeCheckingHTTP
+                refusal: environment.settings.refusedSignIn(to: .paizo), checkingHTTP: environment.makeCheckingHTTP
             ),
             .driveThruRPG: DriveThruProvider(
                 http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
