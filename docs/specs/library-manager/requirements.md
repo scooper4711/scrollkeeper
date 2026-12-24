@@ -61,6 +61,12 @@ once, online or off.
     says to try again in a few minutes first, and only then that the website
     may have changed and to look for a newer version in the App Store.
 
+1.7 Once Paizo has refused the kept password, the app does not send it again:
+    not at a launch, a sync, an update check or a download, nor after a
+    restart (#189). It says so, and only a sign-in under Accounts sends a
+    password. A success or Sign Out ends this. No network, a timeout and an
+    error status are not refusals.
+
 ## 2. Catalog sync
 
 2.1 When valid credentials exist and the library has never been fetched to the

@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   account to add.
 - New titles no longer stay missing when Check for New Titles is cut off partway, for example by a lost connection. The
   next check finds the rest.
+- When Paizo no longer accepts your password, for example because you changed it on their website, Scrollkeeper
+  stops using it and asks you to update it under Accounts. Before, it tried the old one again by itself.
 
 ## [2.2.0] - 2026-12-19
 
