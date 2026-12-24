@@ -71,7 +71,7 @@ private struct RemoveLibrarySheet: View {
 
     private var filesNote: String {
         guard store.deletesToTrash else {
-            return "Removed files are deleted for good. " + LibraryStore.unavailableNote
+            return store.removalNote + " " + LibraryStore.unavailableNote
         }
         return LibraryStore.unavailableNote + " The files move to the Trash, with any file of your own in an "
             + "unpacked download's folder. Empty the Trash before you give this Mac away."

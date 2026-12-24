@@ -79,8 +79,9 @@ once, online or off.
     types and game systems, and the downloaded files the app knows of, with
     their number and size. The button names the files when they go too. On the
     Mac, tags stay in Finder on files that are kept, and the sheet says so; on
-    iPad and iPhone it says that removed files are deleted for good. Files the
-    app didn't download stay, and so does the download folder. The lists for
+    iPad and iPhone it says that removed files are deleted for good, with any
+    notes made in them, as the offer in 1.5c does. Files the app didn't
+    download stay, and so does the download folder. The lists for
     the other Toolkit apps name no removed title. When something can't be
     removed, the app says so and it can be asked again. The demo doesn't have
     it.
