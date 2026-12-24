@@ -47,8 +47,8 @@ In every version, your tags, the types and games you chose for titles, and the f
 
 From version 2.3.0 on, Remove Library from This Device, under Accounts, signs you out of both stores and removes the
 list of your titles, their cover pictures and descriptions, and the DriveThruRPG product details. Your tags, with the
-types and games you chose, and the files you downloaded go too if you choose so there. On a Mac, removed files go to
-the Trash.
+types and games you chose, and the downloads Scrollkeeper knows of go too if you choose so there. On a Mac, removed
+files go to the Trash.
 
 ## What stays on your device
 
