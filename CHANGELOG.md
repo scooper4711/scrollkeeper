@@ -13,14 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   those levels.
 - The filters open in a panel that stays open while you choose, and a line above your titles says which filters are
   on, with a button to clear them.
-
 - When you sign in with another account, Scrollkeeper offers to remove the files the earlier account downloaded,
   and says how many there are and how large. It never removes them without asking.
 - Remove Library from This Device, under Accounts, for when you give a device away. You choose whether your tags and
   your downloaded files go too.
+- About on iPad and iPhone shows which version you have, and links to where you can reach the author.
 
 ### Changed
 
+- On the Mac, About is only in the Scrollkeeper menu, no longer in Settings too. It now has the software licenses.
 - When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that
   Paizo's website has changed.
 - Signing out keeps your list, covers and everything you downloaded, so signing out and in again costs nothing.

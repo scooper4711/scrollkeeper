@@ -367,14 +367,16 @@ once, online or off.
 11.1 The app is free. No feature depends on a payment.
 11.2 The notice that Paizo's Community Use Policy prescribes is shown, in the
      policy's own wording, in the README, in the Mac app's About panel, in the
-     settings of both apps, and in the window About Scrollkeeper opens from the
-     iPad's menu bar, which otherwise opens an empty window.
+     About page that Settings opens on iPad and iPhone, and in the window About
+     Scrollkeeper opens from the iPad's menu bar, which otherwise opens an
+     empty window. The same places show the app's version, how to reach the
+     author, which the policy asks for, and the privacy policy (#204).
 11.3 The Mac app and the README link to a page for optional donations. The
      iPad app does not, because Apple restricts links to outside payment pages.
 11.4 Cover images and product descriptions are shown unmodified. The app icon
      and other artwork of the app itself use no Paizo material.
 11.5 The license notices of included third-party software are part of the app
-     (Settings › About) and of the repository (`THIRD-PARTY-NOTICES.md`).
+     (its About page or panel) and of the repository (`THIRD-PARTY-NOTICES.md`).
 11.6 Paizo's terms forbid removing copyright, trademark or other proprietary
      notices from its content. Product descriptions are therefore fetched and
      shown complete and unaltered, never shortened, since some end in such
