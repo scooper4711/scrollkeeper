@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+import TablesideShared
 import Testing
 
 @Suite struct LibraryQueryTests {

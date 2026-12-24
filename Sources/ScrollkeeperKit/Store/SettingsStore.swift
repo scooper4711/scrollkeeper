@@ -1,32 +1,5 @@
 import Foundation
-
-/// Where settings are kept: the app's user defaults, or memory for the demo and the tests.
-public protocol SettingsStorage: Sendable {
-    func object(forKey key: String) -> Any?
-    func set(_ value: Any?, forKey key: String)
-    func removeObject(forKey key: String)
-}
-
-extension UserDefaults: SettingsStorage {}
-
-/// Keeps settings in memory only, so a demo launch or a test leaves no file in `~/Library/Preferences`.
-/// `@unchecked Sendable`: the values are guarded by `lock`.
-public final class InMemorySettingsStorage: SettingsStorage, @unchecked Sendable {
-    private let lock = NSLock()
-    private var values: [String: Any] = [:]
-
-    public init() {}
-
-    public func object(forKey key: String) -> Any? { lock.withLock { values[key] } }
-
-    public func set(_ value: Any?, forKey key: String) {
-        lock.withLock { values[key] = value }
-    }
-
-    public func removeObject(forKey key: String) {
-        lock.withLock { _ = values.removeValue(forKey: key) }
-    }
-}
+import TablesideShared
 
 /// User settings: kept in the app's user defaults (`standard`), or in memory (`inMemory()`).
 public struct SettingsStore: Sendable {
@@ -37,7 +10,7 @@ public struct SettingsStore: Sendable {
     }
 
     /// The app's own settings, in its standard user defaults.
-    public static var standard: SettingsStore { SettingsStore(storage: UserDefaults.standard) }
+    public static var standard: SettingsStore { SettingsStore(storage: UserDefaultsStorage.standard) }
 
     /// Settings that last only as long as this value and its copies: for the demo and the tests.
     public static func inMemory() -> SettingsStore { SettingsStore(storage: InMemorySettingsStorage()) }
