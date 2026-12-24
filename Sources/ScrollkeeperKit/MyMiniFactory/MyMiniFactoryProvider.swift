@@ -54,7 +54,7 @@ public struct MyMiniFactoryProvider: LibraryProvider {
             .sorted { $0.sku < $1.sku }
     }
 
-    public func forgetLibrary(keeping titleKeys: Set<String>) async {
+    public func forgetLibrary(keeping _: Set<String>) async {
         await records.removeAll()
     }
 }

@@ -115,7 +115,7 @@ public struct PaizoProvider: LibraryProvider {
     }
 
     /// Paizo's library is in the catalog alone.
-    public func forgetLibrary(keeping titleKeys: Set<String>) async { /* Nothing beside the catalog. */ }
+    public func forgetLibrary(keeping _: Set<String>) async { /* Nothing beside the catalog. */ }
 
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
         try await CatalogSynchronizer(client: catalog, pagesAtOnce: pagesAtOnce).fetchAll(onPage: onPage)

@@ -76,14 +76,14 @@ private struct RemoveFormerFilesButton: View {
         Button("Remove Files…", role: .destructive, action: ask)
             .disabled(isWorking)
             .alert("Remove \(store.formerFiles.summary)?", isPresented: $isAsked) {
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel", role: .cancel) { isAsked = false }
                     .keyboardShortcut(.defaultAction)
                 Button("Remove", role: .destructive, action: remove)
             } message: {
                 Text(store.removalNote + " " + LibraryStore.unavailableNote)
             }
             .alert("Not Everything Was Removed", isPresented: hasProblem) {
-                Button("OK", role: .cancel) {}
+                Button("OK", role: .cancel) { problem = nil }
             } message: {
                 Text(problem ?? "")
             }
