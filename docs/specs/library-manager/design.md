@@ -398,7 +398,8 @@ overlapping a place the present library uses, compared as the disk does (case
 and accents). `LibraryStore` looks at launch, after each complete sync and
 after Sign Out, and again right before removing. Removal goes through
 `DownloadRemoval`, so to the Trash on a Mac, and then takes the title's folder
-with `rmdir`, which refuses one that isn't empty.
+with `rmdir`, which refuses one that isn't empty; a `.DS_Store` left alone in it
+goes first.
 
 `removeLibrary` (requirement 1.5d) signs out of each store, stops its
 downloads, removes the files when chosen, notes those that stay under `""`, so

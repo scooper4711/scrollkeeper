@@ -74,7 +74,7 @@ extension LibraryStore {
     /// Writes the library list when it differs from the one last written, then tells the readers. Nothing is
     /// written before a catalog exists, so readers can tell "not synced yet" from "nothing to read".
     func writeLibraryIndexIfChanged() {
-        guard let url = environment.libraryIndexURL, !items.isEmpty else { return }
+        guard let url = environment.libraryIndexURL, !items.isEmpty || writtenLibraryIndex != nil else { return }
         let index = ScrollkeeperLibrary(generatedAt: environment.now(), downloadFolder: sharedDownloadFolder(),
                                         titles: libraryIndexBuilder().titles(from: items))
         guard !index.hasSameContents(as: writtenLibraryIndex) else { return }

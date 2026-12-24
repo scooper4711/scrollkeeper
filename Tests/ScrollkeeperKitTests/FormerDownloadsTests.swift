@@ -82,6 +82,8 @@ struct FormerDownloadsTests {
 
     @Test func removingTakesTheFileAndItsEmptyFolderAndNothingElse() throws {
         try write("Alone/PDF.pdf", "four")
+        try write("Alone/.DS_Store", "Finder's")
+        try write("Shared/.DS_Store", "Finder's")
         try write("Shared/PDF.pdf", "four")
         try write("Shared/Notes.txt", "the user's own")
         let files = ["Alone", "Shared"].map { DownloadedFile(path: $0 + "/PDF.pdf", size: 4) }
@@ -90,7 +92,7 @@ struct FormerDownloadsTests {
         #expect(former.remove(files, below: root, by: removal).isEmpty)
 
         let left = try FileManager.default.subpathsOfDirectory(atPath: root.path)
-        #expect(left.sorted() == ["Shared", "Shared/Notes.txt"])
+        #expect(left.sorted() == ["Shared", "Shared/.DS_Store", "Shared/Notes.txt"])
         #expect(!FileManager.default.fileExists(atPath: stored.path))
     }
 

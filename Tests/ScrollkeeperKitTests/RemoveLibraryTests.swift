@@ -2,6 +2,7 @@ import Foundation
 import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import TablesideAccounts
+import TablesideShared
 import Testing
 
 /// Remove Library from This Device (#185): what goes, and that the rest goes only when it was chosen.
@@ -97,7 +98,7 @@ import Testing
         try await store.removeLibrary(AlsoRemoved(downloads: true))
 
         #expect(Set(store.downloadDirectory.textFiles().keys) == [harness.path(of: own, in: store), "Mine.pdf"])
-        #expect(harness.trash.contents.count == 2)
+        #expect(harness.trash.contents.count == 2 && !store.tellsOfFormerFiles)
         #expect(files().isEmpty)
     }
 
@@ -152,6 +153,31 @@ import Testing
         await store.waitForDownloads()
 
         #expect(store.downloadDirectory.textFiles().isEmpty && store.downloadJobs.isEmpty)
+    }
+
+    /// The lists the other Toolkit apps read, also for a library without the free titles.
+    @Test(arguments: [true, false])
+    func theOtherAppsListsNameNoRemovedTitle(withFreeTitles: Bool) async throws {
+        harness.usesToolkitFolder = true
+        harness.builtInTitles = withFreeTitles ? BuiltInTitles.all : []
+        let store = await harness.makeSyncedStore()
+        #expect(try listed().contains("PZO1E"))
+
+        try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
+        await store.waitUntilIdle()
+        #expect(try !listed().contains("PZO1E") && listed().contains("PZO2E"))
+
+        try await store.removeLibrary(AlsoRemoved())
+        await store.waitUntilIdle()
+        #expect(try !listed().contains("PZO1E") && !listed().contains("PZO2E") && !listed().contains("DT1"))
+        #expect(try !String(contentsOf: harness.environment.mapIndexURL, encoding: .utf8).contains("PZO2E"))
+    }
+
+    private func listed() throws -> [String] {
+        guard case let .loaded(library) = ScrollkeeperLibrary.read(from: harness.toolkitFolder) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return library.titles.map(\.sku)
     }
 
     /// What is left in the data folder, without the downloads and the covers.

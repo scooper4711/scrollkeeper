@@ -9,14 +9,14 @@ extension LibraryStore {
         let own = targets { $0.source == source && !free.contains($0.packageID) }.map(\.localURL)
         let (former, root) = (formerDownloads, locator.root)
         // Measuring unpacked archives reads many files; keep it off the main actor.
-        try await Task.detached {
+        let isLeavingFiles = try await Task.detached {
             try former.note(DownloadedFile.present(of: own, below: root), from: source.rawValue, of: owner)
         }.value
-        tellsOfFormerFiles = true
+        if isLeavingFiles { tellsOfFormerFiles = true }
     }
 
     /// Looks up what there is to offer: nothing before a store's list is known to its end.
-    func refreshFormerFiles() async {
+    public func refreshFormerFiles() async {
         let owners = ownersWithWholeList
         let present = targets { _ in true }.map(\.localURL)
         let (former, root) = (formerDownloads, locator.root)

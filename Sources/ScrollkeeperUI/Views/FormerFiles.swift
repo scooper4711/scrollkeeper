@@ -8,15 +8,42 @@ struct FormerFilesRow: View {
     @Environment(LibraryStore.self) private var store
 
     var body: some View {
-        HStack(spacing: 10) {
+        NoticeLayout {
             Label("An earlier account left \(store.formerFiles.summary) on this device.", systemImage: "internaldrive")
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer()
+        } buttons: {
             RemoveFormerFilesButton()
             Button("Keep") { store.tellsOfFormerFiles = false }
         }
         .controlSize(.small)
         .font(.callout)
+    }
+}
+
+/// A notice beside the titles with its buttons at the end, or below it when the text is very large. The text grows
+/// only so far, since the titles need the room.
+struct NoticeLayout<Notice: View, Buttons: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let notice: Notice
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    notice
+                    HStack(spacing: 24) { buttons }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 10) {
+                    notice
+                    Spacer()
+                    buttons
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
@@ -46,7 +73,7 @@ private struct RemoveFormerFilesButton: View {
     @State private var problem: String?
 
     var body: some View {
-        Button("Remove Files…", role: .destructive) { isAsked = true }
+        Button("Remove Files…", role: .destructive, action: ask)
             .disabled(isWorking)
             .alert("Remove \(store.formerFiles.summary)?", isPresented: $isAsked) {
                 Button("Cancel", role: .cancel) {}
@@ -64,6 +91,14 @@ private struct RemoveFormerFilesButton: View {
 
     private var hasProblem: Binding<Bool> {
         Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
+    }
+
+    /// Counts again first: the user may have removed some of the files. With none left, the offer just goes.
+    private func ask() {
+        Task {
+            await store.refreshFormerFiles()
+            isAsked = !store.formerFiles.isEmpty
+        }
     }
 
     private func remove() {
@@ -84,6 +119,6 @@ extension LibraryStore {
 
     /// Where removed downloads go.
     var removalNote: String {
-        deletesToTrash ? "They move to the Trash." : "They are deleted from this device."
+        deletesToTrash ? "They move to the Trash." : "They are deleted from this device, and you can't undo it."
     }
 }

@@ -43,9 +43,18 @@ public struct DownloadedFile: Codable, Hashable, Sendable {
         guard staysInside else { return false }
         let item = root.appending(path: path)
         guard (try? removal.remove(item)) != nil else { return false }
-        // `rmdir` refuses a folder with anything in it, such as a file of the user's.
-        if path.contains("/") { rmdir(item.deletingLastPathComponent().path) }
+        if path.contains("/") { Self.removeIfEmpty(item.deletingLastPathComponent()) }
         return true
+    }
+
+    /// `rmdir` refuses a folder with anything in it, such as a file of the user's. Finder's own `.DS_Store` doesn't
+    /// count when it is alone.
+    private static func removeIfEmpty(_ folder: URL) {
+        let left = try? FileManager.default.contentsOfDirectory(atPath: folder.path)
+        if left == [".DS_Store"] {
+            try? FileManager.default.removeItem(at: folder.appending(path: ".DS_Store"))
+        }
+        rmdir(folder.path)
     }
 
     /// The size of a file, or of all visible files in a folder; 0 when there is none.

@@ -76,11 +76,14 @@ once, online or off.
 1.5d Remove Library from This Device, under Accounts, is for giving a device
     away. It signs out of every store and removes the list, covers and
     descriptions. Two boxes, off to begin with, add the tags with the chosen
-    types and game systems, and all downloaded files, with their number and
-    size. On the Mac, tags stay in Finder on files that are kept, and the
-    sheet says so. Files the app didn't download stay, and so does the download
-    folder. When something can't be removed, the app says so and it can be
-    asked again. The demo doesn't have it.
+    types and game systems, and the downloaded files the app knows of, with
+    their number and size. The button names the files when they go too. On the
+    Mac, tags stay in Finder on files that are kept, and the sheet says so; on
+    iPad and iPhone it says that removed files are deleted for good. Files the
+    app didn't download stay, and so does the download folder. The lists for
+    the other Toolkit apps name no removed title. When something can't be
+    removed, the app says so and it can be asked again. The demo doesn't have
+    it.
 
 1.6 Each way signing in or loading the library can fail has its own
     message, and none leaves a spinner running: a wrong password, no internet

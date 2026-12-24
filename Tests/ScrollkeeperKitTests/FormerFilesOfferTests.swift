@@ -45,6 +45,13 @@ import Testing
         #expect(store.formerFiles.isEmpty)
     }
 
+    @Test func anAccountThatLeftNothingIsNotTalkedAbout() async throws {
+        let store = await harness.makeSyncedStore()
+        try await store.signIn(to: .paizo, with: TwoCustomerPaizo.second)
+        await store.waitUntilIdle()
+        #expect(store.item(id: "PZO2E") != nil && !store.tellsOfFormerFiles)
+    }
+
     @Test func whatCanNotGoToTheTrashStaysAndIsStillOffered() async throws {
         let store = await harness.makeSyncedStore()
         let file = try await harness.download("PZO1E", in: store)

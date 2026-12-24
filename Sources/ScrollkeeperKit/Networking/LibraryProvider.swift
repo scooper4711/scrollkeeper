@@ -48,7 +48,7 @@ extension LibraryProvider {
     /// Paizo's titles are described by its store alone.
     public func productMetadata(forKeys keys: [String]) async -> [ProductMetadata] { [] }
 
-    public func endSession() async {}
+    public func endSession() async { /* For sources without a session. */ }
 }
 
 /// A store was asked for something but this version can't talk to it, or doesn't know where an edition came from.
@@ -115,7 +115,7 @@ public struct PaizoProvider: LibraryProvider {
     }
 
     /// Paizo's library is in the catalog alone.
-    public func forgetLibrary(keeping titleKeys: Set<String>) async {}
+    public func forgetLibrary(keeping titleKeys: Set<String>) async { /* Nothing beside the catalog. */ }
 
     public func fetchAll(pagesAtOnce: Int, onPage: @escaping SyncPageHandler) async throws {
         try await CatalogSynchronizer(client: catalog, pagesAtOnce: pagesAtOnce).fetchAll(onPage: onPage)

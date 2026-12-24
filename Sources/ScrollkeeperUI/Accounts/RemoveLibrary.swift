@@ -33,7 +33,7 @@ private struct RemoveLibrarySheet: View {
                     """)
                     Toggle("My tags, and the types and games I chose", isOn: $also.userData)
                     if !downloads.isEmpty {
-                        Toggle("All downloaded files: \(downloads.summary)", isOn: $also.downloads)
+                        Toggle("Downloaded files: \(downloads.summary)", isOn: $also.downloads)
                     }
                 } footer: {
                     if !downloads.isEmpty { Text(filesNote) }
@@ -56,7 +56,8 @@ private struct RemoveLibrarySheet: View {
                         .disabled(isWorking)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Remove Library", role: .destructive, action: remove)
+                    Button(also.downloads ? "Remove Library and Files" : "Remove Library", role: .destructive,
+                           action: remove)
                         .disabled(isWorking)
                 }
             }
@@ -69,7 +70,9 @@ private struct RemoveLibrarySheet: View {
     }
 
     private var filesNote: String {
-        guard store.deletesToTrash else { return LibraryStore.unavailableNote }
+        guard store.deletesToTrash else {
+            return "Removed files are deleted for good. " + LibraryStore.unavailableNote
+        }
         return LibraryStore.unavailableNote + " The files move to the Trash, with any file of your own in an "
             + "unpacked download's folder. Empty the Trash before you give this Mac away."
     }
