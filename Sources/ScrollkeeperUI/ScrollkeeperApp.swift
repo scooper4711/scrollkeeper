@@ -1,3 +1,4 @@
+import AppNotices
 import ScrollkeeperKit
 import SwiftUI
 
@@ -22,10 +23,9 @@ public struct ScrollkeeperApp: App {
         .handlesExternalEvents(matching: [])
         .commands {
             LibraryCommands(session: session)
+            AboutCommands(info: .scrollkeeper)
             #if os(macOS)
-            AboutCommands()
-            #else
-            PadAboutCommands()
+            HelpCommands()
             #endif
         }
 
@@ -35,7 +35,7 @@ public struct ScrollkeeperApp: App {
                 .environment(store)
         }
         #else
-        AboutWindow()
+        AboutWindow(info: .scrollkeeper)
         #endif
     }
 
@@ -71,25 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 #endif
 
 #if os(macOS)
-/// The About panel with Paizo's required notice, and Help menu links.
-struct AboutCommands: Commands {
+/// The Help menu's links.
+struct HelpCommands: Commands {
     @Environment(\.openURL) private var openURL
 
     var body: some Commands {
-        CommandGroup(replacing: .appInfo) {
-            Button("About \(AboutInfo.appName)") { AboutInfo.showAboutPanel() }
-        }
         CommandGroup(replacing: .help) {
-            if let policy = AboutInfo.policyURL {
-                Button("Paizo's Community Use Policy") { openURL(policy) }
-            }
-            if let privacy = AboutInfo.privacyURL {
+            Button("Paizo's Community Use Policy") { openURL(AboutInfo.policyURL) }
+            if let privacy = AboutInfo.scrollkeeper.privacyURL {
                 Button("Scrollkeeper Privacy Policy") { openURL(privacy) }
             }
             #if !APP_STORE
-            if let donation = AboutInfo.donationURL {
-                Button("Support Development on Ko-fi") { openURL(donation) }
-            }
+            Button("Support Development on Ko-fi") { openURL(AboutInfo.donationURL) }
             #endif
         }
     }

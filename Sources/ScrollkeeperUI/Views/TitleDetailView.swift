@@ -1,3 +1,4 @@
+import AppNotices
 import ScrollkeeperKit
 import SwiftUI
 

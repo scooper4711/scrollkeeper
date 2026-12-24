@@ -1,3 +1,4 @@
+import AppNotices
 import ScrollkeeperKit
 import SwiftUI
 import TablesideAccounts
@@ -7,8 +8,8 @@ import TablesideShared
 import AppKit
 #endif
 
-/// The settings: on the Mac a tabbed window with the accounts, downloads and About; on iPad and iPhone a sheet with
-/// downloads and About, the accounts being a sheet of their own (`AccountsSheet`).
+/// The settings: on the Mac a tabbed window with the accounts and downloads, About being the app menu's panel; on iPad
+/// and iPhone a sheet with downloads and About, the accounts being a sheet of their own (`AccountsSheet`).
 struct SettingsView: View {
     var body: some View {
         #if os(macOS)
@@ -17,19 +18,12 @@ struct SettingsView: View {
             Form { DownloadSettings() }
                 .formStyle(.grouped)
                 .tabItem { Label("Downloads", systemImage: "arrow.down.circle") }
-            Form {
-                AboutView()
-                AcknowledgmentsView()
-            }
-                .formStyle(.grouped)
-                .tabItem { Label("About", systemImage: "info.circle") }
         }
         .frame(width: 520)
         #else
         Form {
             DownloadSettings()
-            AboutView()
-            AcknowledgmentsView()
+            NavigationLink("About Scrollkeeper") { AboutView(info: .scrollkeeper) }
         }
         #endif
     }
