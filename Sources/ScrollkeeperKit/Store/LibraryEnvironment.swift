@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import TablesideShared
 import TablesideAccounts
 
@@ -20,6 +21,8 @@ public struct LibraryEnvironment: Sendable {
     /// other toolkit apps find its downloads, covers and library list; nil outside the group, and in demo mode.
     public var toolkitFolder: URL?
     public var settings: SettingsStore
+    /// How old downloads are taken away.
+    public var removal: DownloadRemoval
     /// How much the app asks Paizo about updated files.
     public var updateCheckPolicy = UpdateCheckPolicy.standard
     /// The current time. Tests supply their own.
@@ -34,7 +37,8 @@ public struct LibraryEnvironment: Sendable {
         http: HTTPClient,
         credentials: CredentialStore,
         dataDirectory: URL,
-        settings: SettingsStore
+        settings: SettingsStore,
+        removal: DownloadRemoval
     ) {
         self.http = http
         var stores: [LibrarySource: CredentialStore] = [:]
@@ -46,6 +50,7 @@ public struct LibraryEnvironment: Sendable {
         defaultDownloadDirectory = dataDirectory.appending(path: "Files", directoryHint: .isDirectory)
         coversDirectory = dataDirectory.appending(path: "Covers", directoryHint: .isDirectory)
         self.settings = settings
+        self.removal = removal
     }
 
     /// The Paizo account's store.
@@ -69,7 +74,8 @@ public struct LibraryEnvironment: Sendable {
             http: URLSessionHTTPClient(),
             credentials: SourceKeychainStore(source: .paizo),
             dataDirectory: support.appending(path: "Scrollkeeper", directoryHint: .isDirectory),
-            settings: .standard
+            settings: .standard,
+            removal: .system
         )
         for source in LibrarySource.allCases {
             environment.credentialStores[source] = SourceKeychainStore(source: source)
@@ -146,7 +152,8 @@ extension LibraryEnvironment {
             http: DemoHTTPClient(downloadDuration: downloadDuration, outside: outside),
             credentials: InMemoryCredentialStore(Credentials(email: "demo@example.com", password: "demo")),
             dataDirectory: FileManager.default.temporaryDirectory.appending(path: "ScrollkeeperDemo-" + run),
-            settings: .inMemory()
+            settings: .inMemory(),
+            removal: .system
         )
         environment.isDemo = true
         // Signed in to the demo's DriveThruRPG part too, so the demo shows a title bought from both stores.

@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import TablesideShared
 import TablesideAccounts
 import Observation
@@ -70,6 +71,10 @@ public final class LibraryStore {
     public internal(set) var unreadableFiles: Set<UserDataFile> = []
     /// True while the user should hear about them: at launch, and after a change that was refused.
     public var showsUnreadableNotice = false
+    /// What the user should hear about old downloads that went to the Trash.
+    public internal(set) var trashNotices: [TrashNotice] = []
+    /// A download the user wants to delete, which can't go to the Trash: it stays unless they agree to lose it.
+    public var downloadToDeleteForGood: DownloadTarget?
 
     /// The Paizo account.
     public var account: AccountState { account(for: .paizo) }

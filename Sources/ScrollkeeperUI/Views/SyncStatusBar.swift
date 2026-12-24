@@ -1,12 +1,13 @@
 import ScrollkeeperKit
 import SwiftUI
 
-/// Progress of each store's sync and of the artwork fetch, shown along the bottom of the window.
+/// Progress of each store's sync and of the artwork fetch, and what went to the Trash, shown along the bottom of the
+/// window.
 struct SyncStatusBar: View {
     @Environment(LibraryStore.self) private var store
 
     var body: some View {
-        if !store.visibleSyncs.isEmpty || store.artwork.isRunning {
+        if !store.visibleSyncs.isEmpty || store.artwork.isRunning || !store.trashNotices.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(store.visibleSyncs, id: \.source) { sync in
                     if sync.progress.isRunning {
@@ -19,6 +20,9 @@ struct SyncStatusBar: View {
                 }
                 if store.artwork.isRunning {
                     artworkProgress
+                }
+                ForEach(store.trashNotices) { notice in
+                    TrashNoticeRow(notice: notice)
                 }
             }
             .padding(.horizontal, 14)

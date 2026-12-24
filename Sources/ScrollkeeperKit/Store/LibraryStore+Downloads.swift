@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 extension LibraryStore {
     public func isDownloaded(_ target: DownloadTarget) -> Bool {
@@ -134,9 +135,32 @@ extension LibraryStore {
         return target
     }
 
-    /// Removes a downloaded file, or the unpacked contents of an archive, from disk.
+    /// Moves a downloaded file, or the unpacked folder of an archive, to the Trash. Where it can't go there, nothing
+    /// happens until the user agrees to delete it for good.
     public func deleteDownload(_ target: DownloadTarget) {
+        do {
+            try environment.removal.remove(target.localURL)
+        } catch {
+            downloadToDeleteForGood = target
+            return
+        }
+        if environment.removal.usesTrash {
+            trashNotices.removeAll { $0.reason == .deleted }
+            trashNotices.append(TrashNotice(name: target.remote.displayName, reason: .deleted))
+        }
+        forgetDeleted(target)
+    }
+
+    public func deleteDownloadForGood(_ target: DownloadTarget) {
         try? FileManager.default.removeItem(at: target.localURL)
+        forgetDeleted(target)
+    }
+
+    public func dismiss(_ notice: TrashNotice) {
+        trashNotices.removeAll { $0.id == notice.id }
+    }
+
+    private func forgetDeleted(_ target: DownloadTarget) {
         forget(target)
         refreshDownloadedItems()
     }
@@ -180,11 +204,15 @@ extension LibraryStore {
         return try await provider.downloadURL(for: remote)
     }
 
-    private func moveIntoPlace(_ partial: URL, for target: DownloadTarget) async throws {
-        if target.isArchive {
-            // Unpacking a large archive takes seconds; keep it off the main actor.
-            try await Task.detached { try ArchiveExtractor().extract(partial, to: target.localURL) }.value
-        } else {
+    /// Moves a complete download to its place, unpacking an archive, and takes away the one it replaces.
+    func moveIntoPlace(
+        _ file: URL, for target: DownloadTarget, extractor: ArchiveExtractor = ArchiveExtractor()
+    ) async throws {
+        // The save panel has asked about replacing a file saved elsewhere, and the sandbox allows none beside it.
+        let removal = target.isSavedElsewhere ? DownloadRemoval(moveToTrash: nil) : environment.removal
+        // Unpacking a large archive takes seconds; keep it off the main actor.
+        let missingFiles = try await Task.detached {
+            guard !target.isArchive else { return try extractor.extract(file, to: target.localURL, removal: removal) }
             // A file saved elsewhere is downloaded in the temporary folder, so its own folder may not exist yet.
             // Not `try`: the sandbox may refuse this for a folder that is already there, and the move reports
             // a folder that is really missing.
@@ -192,8 +220,11 @@ extension LibraryStore {
                 at: target.localURL.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            _ = try? FileManager.default.removeItem(at: target.localURL)
-            try FileManager.default.moveItem(at: partial, to: target.localURL)
+            return try removal.replace(target.localURL, with: file)
+        }.value
+        if missingFiles > 0 {
+            let reason = TrashNotice.Reason.replaced(missingFiles: missingFiles)
+            trashNotices.append(TrashNotice(name: target.remote.displayName, reason: reason))
         }
     }
 

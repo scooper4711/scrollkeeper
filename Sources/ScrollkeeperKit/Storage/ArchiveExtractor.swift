@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import ZIPFoundation
 
 public struct ArchiveError: Error, Equatable, LocalizedError {
@@ -28,8 +29,9 @@ public struct ArchiveExtractor: Sendable {
 
     /// Unpacks `archive` into `directory`, replacing it. The directory only appears once the
     /// whole archive has been unpacked. Paizo prefixes file names with an upload identifier
-    /// (`beb8a193-…-PZO15223E.pdf`); the prefix is removed.
-    public func extract(_ archive: URL, to directory: URL) throws {
+    /// (`beb8a193-…-PZO15223E.pdf`); the prefix is removed. Returns what `DownloadRemoval.replace` does.
+    @discardableResult
+    public func extract(_ archive: URL, to directory: URL, removal: DownloadRemoval) throws -> Int {
         let staging = directory.deletingLastPathComponent()
             .appending(path: "." + directory.lastPathComponent + ".unpacking", directoryHint: .isDirectory)
         _ = try? FileManager.default.removeItem(at: staging)
@@ -37,8 +39,7 @@ public struct ArchiveExtractor: Sendable {
         do {
             try unzip(archive, to: staging)
             tidy(staging)
-            _ = try? FileManager.default.removeItem(at: directory)
-            try FileManager.default.moveItem(at: staging, to: directory)
+            return try removal.replace(directory, with: staging)
         } catch {
             try? FileManager.default.removeItem(at: staging)
             throw error
