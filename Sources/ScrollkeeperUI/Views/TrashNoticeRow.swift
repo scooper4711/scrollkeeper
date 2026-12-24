@@ -30,6 +30,8 @@ struct TrashNoticeRow: View {
 /// so when it couldn't be deleted at all (#195).
 struct UndeletedDownloadAlerts: ViewModifier {
     @Environment(LibraryStore.self) private var store
+    /// False where another view shows the alerts, as in `UnreadableFilesAlert`.
+    let isActive: Bool
 
     func body(content: Content) -> some View {
         content
@@ -52,7 +54,7 @@ struct UndeletedDownloadAlerts: ViewModifier {
 
     /// Closing one alert leaves the other's failure alone: Delete for Good can fail while the question closes.
     private func isShown(asking: Bool) -> Binding<Bool> {
-        Binding(get: { failure?.canGoForGood == asking },
-                set: { if !$0, failure?.canGoForGood == asking { store.undeletedDownload = nil } })
+        Binding(get: { isActive && failure?.canGoForGood == asking },
+                set: { if !$0, isActive, failure?.canGoForGood == asking { store.undeletedDownload = nil } })
     }
 }

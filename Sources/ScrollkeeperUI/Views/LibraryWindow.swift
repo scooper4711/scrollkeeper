@@ -82,6 +82,7 @@ struct LibraryWindow: View {
                 .inspector(isPresented: showsOneColumn ? $showsPhoneDetails : $showInspector) {
                     TitleDetailView(item: store.item(id: selection))
                         .modifier(UnreadableFilesAlert(isActive: showsPhoneDetails))
+                        .modifier(UndeletedDownloadAlerts(isActive: showsPhoneDetails))
                         .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
                 }
         }
@@ -120,7 +121,7 @@ struct LibraryWindow: View {
         }
         #endif
         .modifier(UnreadableFilesAlert(isActive: !showsPhoneDetails))
-        .modifier(UndeletedDownloadAlerts())
+        .modifier(UndeletedDownloadAlerts(isActive: !showsPhoneDetails))
         .onChange(of: scenePhase) { _, phase in
             DownloadContinuity.sceneChanged(to: phase, store: store)
         }
