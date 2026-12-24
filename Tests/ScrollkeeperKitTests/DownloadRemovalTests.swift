@@ -14,9 +14,9 @@ import Testing
         try write(["One.pdf": "old", "Notes.txt": "mine", "Maps/Mine.txt": "mine too"], to: book)
         try write(["One.pdf": "new"], to: update)
 
-        let missingFiles = try trash.removal.replace(book, with: update)
+        let replacement = try trash.removal.replace(book, with: update)
 
-        #expect(missingFiles == 2)
+        #expect(replacement == .trashed(missingFiles: 2))
         #expect(library.textFiles() == ["Book/One.pdf": "new"])
         #expect(trash.contents == [
             "Book (old)/One.pdf": "old", "Book (old)/Notes.txt": "mine", "Book (old)/Maps/Mine.txt": "mine too"
@@ -26,7 +26,7 @@ import Testing
     @Test func filesOfTheSystemAreNotCounted() throws {
         try write(["One.pdf": "old", ".DS_Store": "", "Maps/._Two.pdf": ""], to: book)
         try write(["One.pdf": "new"], to: update)
-        #expect(try trash.removal.replace(book, with: update) == 0)
+        #expect(try trash.removal.replace(book, with: update) == .complete)
     }
 
     @Test func withoutATrashTheUsersFilesMoveIntoTheNewFolder() throws {
@@ -34,7 +34,7 @@ import Testing
         try write(["One.pdf": "old", "Notes.txt": "mine", "Maps/Mine.txt": "mine too"], to: book)
         try write(["One.pdf": "new", "Maps/Two.pdf": "new"], to: update)
 
-        #expect(try trash.removal.replace(book, with: update) == 0)
+        #expect(try trash.removal.replace(book, with: update) == .complete)
 
         #expect(library.textFiles() == [
             "Book/One.pdf": "new", "Book/Maps/Two.pdf": "new", "Book/Notes.txt": "mine",
@@ -48,7 +48,7 @@ import Testing
         // The new download has a file where the old one had a folder.
         try write(["One.pdf": "new", "Maps": "a file"], to: update)
 
-        #expect(try trash.removal.replace(book, with: update) == 0)
+        #expect(try trash.removal.replace(book, with: update) == .kept(name: "Book (old)"))
 
         #expect(library.textFiles() == [
             "Book/One.pdf": "new", "Book/Maps": "a file",
@@ -80,10 +80,10 @@ import Testing
         trash.isMissing = isTrashMissing
         try write(["Vol. 2.pdf": "with my notes", "Vol. 2.pdf.download": "new"], to: library)
 
-        let missingFiles = try trash.removal.replace(library.appending(path: "Vol. 2.pdf"),
-                                                     with: library.appending(path: "Vol. 2.pdf.download"))
+        let replacement = try trash.removal.replace(library.appending(path: "Vol. 2.pdf"),
+                                                    with: library.appending(path: "Vol. 2.pdf.download"))
 
-        #expect(missingFiles == 0)
+        #expect(replacement == .complete)
         #expect(library.textFiles() == ["Vol. 2.pdf": "new"])
         #expect(trash.contents == (isTrashMissing ? [:] : ["Vol. 2 (old).pdf": "with my notes"]))
     }
@@ -93,7 +93,7 @@ import Testing
         try write(["One.pdf": "new"], to: update)
         let removal = DownloadRemoval(moveToTrash: nil)
 
-        #expect(try removal.replace(book, with: update) == 0)
+        #expect(try removal.replace(book, with: update) == .complete)
         #expect(library.textFiles() == ["Book/One.pdf": "new"])
         try removal.remove(book)
         #expect(library.textFiles().isEmpty)

@@ -137,11 +137,9 @@ struct EditionRow: View {
             #endif
             Button("Download Again") { store.download(target) }
             Divider()
-            #if os(macOS)
-            Button("Move Download to Trash", role: .destructive) { store.deleteDownload(target) }
-            #else
-            Button("Delete Download", role: .destructive) { store.deleteDownload(target) }
-            #endif
+            Button(store.deletesToTrash ? "Move Download to Trash" : "Delete Download", role: .destructive) {
+                store.deleteDownload(target)
+            }
         } label: {
             Image(systemName: "ellipsis.circle")
         }

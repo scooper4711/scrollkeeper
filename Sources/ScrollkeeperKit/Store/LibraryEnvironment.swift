@@ -153,7 +153,8 @@ extension LibraryEnvironment {
             credentials: InMemoryCredentialStore(Credentials(email: "demo@example.com", password: "demo")),
             dataDirectory: FileManager.default.temporaryDirectory.appending(path: "ScrollkeeperDemo-" + run),
             settings: .inMemory(),
-            removal: .system
+            // Nothing in the demo is the user's, and its samples don't belong in their Trash.
+            removal: DownloadRemoval(moveToTrash: nil)
         )
         environment.isDemo = true
         // Signed in to the demo's DriveThruRPG part too, so the demo shows a title bought from both stores.

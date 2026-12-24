@@ -135,6 +135,9 @@ extension LibraryStore {
         return target
     }
 
+    /// False in the demo and on an iPad, where a deleted download is gone for good.
+    public var deletesToTrash: Bool { environment.removal.usesTrash }
+
     /// Moves a downloaded file, or the unpacked folder of an archive, to the Trash. Where it can't go there, nothing
     /// happens until the user agrees to delete it for good.
     public func deleteDownload(_ target: DownloadTarget) {
@@ -144,7 +147,7 @@ extension LibraryStore {
             downloadToDeleteForGood = target
             return
         }
-        if environment.removal.usesTrash {
+        if deletesToTrash {
             trashNotices.removeAll { $0.reason == .deleted }
             trashNotices.append(TrashNotice(name: target.remote.displayName, reason: .deleted))
         }
@@ -211,7 +214,7 @@ extension LibraryStore {
         // The save panel has asked about replacing a file saved elsewhere, and the sandbox allows none beside it.
         let removal = target.isSavedElsewhere ? DownloadRemoval(moveToTrash: nil) : environment.removal
         // Unpacking a large archive takes seconds; keep it off the main actor.
-        let missingFiles = try await Task.detached {
+        let replacement = try await Task.detached {
             guard !target.isArchive else { return try extractor.extract(file, to: target.localURL, removal: removal) }
             // A file saved elsewhere is downloaded in the temporary folder, so its own folder may not exist yet.
             // Not `try`: the sandbox may refuse this for a folder that is already there, and the move reports
@@ -222,9 +225,8 @@ extension LibraryStore {
             )
             return try removal.replace(target.localURL, with: file)
         }.value
-        if missingFiles > 0 {
-            let reason = TrashNotice.Reason.replaced(missingFiles: missingFiles)
-            trashNotices.append(TrashNotice(name: target.remote.displayName, reason: reason))
+        if replacement != .complete {
+            trashNotices.append(TrashNotice(name: target.remote.displayName, reason: .replaced(replacement)))
         }
     }
 

@@ -18,7 +18,7 @@ import Testing
 
         #expect(target.localURL.textFiles() == ["One.pdf": "%PDF-1"])
         #expect(harness.trash.contents["\(target.localURL.lastPathComponent) (old)/My notes.txt"] == "mine")
-        #expect(store.trashNotices.map(\.reason) == [.replaced(missingFiles: 1)])
+        #expect(store.trashNotices.map(\.reason) == [.replaced(.trashed(missingFiles: 1))])
     }
 
     @Test func downloadingAgainWithoutFilesOfTheUserSaysNothing() async throws {
@@ -90,6 +90,11 @@ import Testing
         #expect(title.textFiles() == ["My notes.txt": "mine"])
     }
 
+    @Test func theDemoLeavesTheUsersTrashAlone() {
+        #expect(!LibraryStore(environment: .demo()).deletesToTrash)
+        #expect(harness.makeStore().deletesToTrash)
+    }
+
     /// The save panel has asked about replacing it, and the sandbox lets the app write only that one file.
     @Test func aFileSavedElsewhereIsReplacedWithoutTheTrash() async throws {
         let store = await harness.makeSyncedStore()
@@ -105,8 +110,12 @@ import Testing
 
     @Test(arguments: [
         (TrashNotice.Reason.deleted, "“Book” is in the Trash. Its space is free once you empty the Trash."),
-        (.replaced(missingFiles: 1), "The Trash has a file from your old “Book” that the new download doesn't have."),
-        (.replaced(missingFiles: 3), "The Trash has 3 files from your old “Book” that the new download doesn't have.")
+        (.replaced(.trashed(missingFiles: 1)),
+         "The Trash has a file from your old “Book” that the new download doesn't have."),
+        (.replaced(.trashed(missingFiles: 3)),
+         "The Trash has 3 files from your old “Book” that the new download doesn't have."),
+        (.replaced(.kept(name: "Book (old)")),
+         "Your old “Book” is still there, as “Book (old)”: not all of its files could move to the new one.")
     ]) func noticesSayWhatIsInTheTrash(reason: TrashNotice.Reason, text: String) {
         #expect(TrashNotice(name: "Book", reason: reason).text == text)
     }

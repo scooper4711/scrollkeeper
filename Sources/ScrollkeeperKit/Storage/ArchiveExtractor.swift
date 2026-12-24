@@ -31,7 +31,7 @@ public struct ArchiveExtractor: Sendable {
     /// whole archive has been unpacked. Paizo prefixes file names with an upload identifier
     /// (`beb8a193-…-PZO15223E.pdf`); the prefix is removed. Returns what `DownloadRemoval.replace` does.
     @discardableResult
-    public func extract(_ archive: URL, to directory: URL, removal: DownloadRemoval) throws -> Int {
+    public func extract(_ archive: URL, to directory: URL, removal: DownloadRemoval) throws -> DownloadReplacement {
         let staging = directory.deletingLastPathComponent()
             .appending(path: "." + directory.lastPathComponent + ".unpacking", directoryHint: .isDirectory)
         _ = try? FileManager.default.removeItem(at: staging)

@@ -1,11 +1,10 @@
 import Foundation
 
-/// What to tell the user about an old download that went to the Trash.
+/// What to tell the user about an old download: that it went to the Trash, or couldn't.
 public struct TrashNotice: Identifiable, Equatable, Sendable {
     public enum Reason: Equatable, Sendable {
         case deleted
-        /// The new download lacks this many of the old one's files.
-        case replaced(missingFiles: Int)
+        case replaced(DownloadReplacement)
     }
 
     public let id = UUID()
@@ -21,10 +20,14 @@ public struct TrashNotice: Identifiable, Equatable, Sendable {
         switch reason {
         case .deleted:
             "“\(name)” is in the Trash. Its space is free once you empty the Trash."
-        case .replaced(missingFiles: 1):
+        case .replaced(.complete):
+            "“\(name)” is up to date."
+        case .replaced(.trashed(missingFiles: 1)):
             "The Trash has a file from your old “\(name)” that the new download doesn't have."
-        case let .replaced(count):
+        case let .replaced(.trashed(count)):
             "The Trash has \(count) files from your old “\(name)” that the new download doesn't have."
+        case let .replaced(.kept(oldName)):
+            "Your old “\(name)” is still there, as “\(oldName)”: not all of its files could move to the new one."
         }
     }
 }

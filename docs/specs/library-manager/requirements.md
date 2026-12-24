@@ -164,7 +164,9 @@ once, online or off.
     - Where a download can't go to the Trash, as on some network drives, it is
       deleted for good only when the user agrees. An update moves the files the
       new download doesn't have into the new folder; a file with the same name
-      is replaced.
+      is replaced. If one can't move, the old folder stays beside the new one,
+      and the app names it.
+    - The demo deletes for good: nothing in it is the user's.
     - On an iPad and iPhone it is deleted for good: the app's folder isn't
       shown in Files, and no other can be chosen.
 5.7 An entitlement that has no file attached on Paizo's side is shown as
