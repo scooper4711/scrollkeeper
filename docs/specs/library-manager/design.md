@@ -364,6 +364,10 @@ a step of `replaceList` fails, the owner isn't the new account, and `runSync`,
 the one place every listing goes through, lists nothing until a later launch or
 sign-in has finished the change (`isListOfItsAccount`).
 
+DriveThruRPG has no owner. `signIn` clears its `hasCompletedFullSync` before it
+keeps another key than the kept one, so a listing that is cut off, or never
+starts, runs in full at the next launch; its end drops what it didn't list.
+
 Descriptions, covers and update checks go with the list only when no other
 source has an account or titles in it; otherwise only the source's entitlements
 and the descriptions they alone used go.

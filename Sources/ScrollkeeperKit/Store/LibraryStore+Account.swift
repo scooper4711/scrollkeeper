@@ -24,12 +24,13 @@ extension LibraryStore {
             throw Task.isCancelled ? CancellationError() : SignInFailure(error)
         }
         try Task.checkCancellation()
-        let isNewKey = environment.keepsAnotherKey(than: credentials, for: source)
+        if environment.keepsAnotherKey(than: credentials, for: source) {
+            // Before the key is kept: an app that ends in between would take the old key's list for complete.
+            await requireFullSync(of: source)
+        }
         try await keep(credentials, for: source)
         if !isListOfItsAccount(source) {
             await replaceList(of: source)
-        } else if isNewKey {
-            await requireFullSync(of: source)
         }
         // The working session may still hold the old account's. Failing here is harmless: the sync signs in
         // again with the account just kept.

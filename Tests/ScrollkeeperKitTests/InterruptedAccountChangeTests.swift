@@ -155,7 +155,7 @@ import Testing
 }
 
 /// A Keychain that has an account but refuses another.
-private struct ReadOnlyCredentialStore: CredentialStore {
+struct ReadOnlyCredentialStore: CredentialStore {
     struct Failure: Error {}
     let kept: Credentials
 

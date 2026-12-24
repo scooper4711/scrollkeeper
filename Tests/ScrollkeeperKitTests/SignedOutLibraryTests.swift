@@ -88,6 +88,24 @@ import Testing
         #expect(paizo.http.count(of: "customer-library") > 1)
     }
 
+    @Test func aKeyTheKeychainRefusesCostsOneListingButNoTitles() async throws {
+        harness.otherProviders[.driveThruRPG] = FakeProvider(library: [FakeProvider.entitlement("Book", sku: "DT1")])
+        harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore(.applicationKey("OLD-KEY"))
+        _ = await harness.makeSyncedStore()
+        var environment = harness.environment
+        environment.credentialStores[.driveThruRPG] = ReadOnlyCredentialStore(kept: .applicationKey("OLD-KEY"))
+        let providers = LibraryStore.providers(for: environment).merging(harness.otherProviders) { _, other in other }
+        let store = LibraryStore(environment: environment, providers: providers)
+        await store.start()
+
+        await #expect(throws: SignInFailure.self) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
+        }
+
+        #expect(!environment.settings.hasCompletedFullSync(for: .driveThruRPG))
+        #expect(store.item(id: "DT1") != nil && store.account(for: .driveThruRPG) == .signedIn(email: nil))
+    }
+
     @Test func onlyAnotherKeyListsDriveThruRPGAgain() async throws {
         let provider = FakeProvider(library: [FakeProvider.entitlement("Old Book", sku: "DT1")])
         harness.otherProviders[.driveThruRPG] = provider
