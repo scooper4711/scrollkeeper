@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// A file that can be downloaded, and where it lives on disk once it has been.
 ///

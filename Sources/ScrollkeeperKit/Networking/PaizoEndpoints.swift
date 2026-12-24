@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Where Paizo's store and library app live.
 public struct PaizoEndpoints: Sendable, Equatable {

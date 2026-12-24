@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Reduces entitlement names to the product title they belong to.
 enum TitleNormalizer {

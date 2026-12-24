@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 import TablesideShared
 
 /// Scrollkeeper's side of the library list it shares with the other Tableside Toolkit apps: `library.json` in its

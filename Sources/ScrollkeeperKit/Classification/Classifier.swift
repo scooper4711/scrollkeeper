@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// What the classifier knows about a title.
 public struct ClassificationInput: Sendable {

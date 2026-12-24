@@ -5,12 +5,14 @@ import Foundation
 /// (`ToolkitGroup.scrollkeeperFolder()`) the first time the app runs in the group. Both are on the same volume, so a
 /// library of several gigabytes moves with a rename per item. The old folder itself stays, empty: an iPad's
 /// Documents folder can't be moved.
-struct FolderMove {
-    let fileManager = FileManager.default
+public struct FolderMove {
+    private let fileManager = FileManager.default
+
+    public init() {}
 
     /// The folder to use from now on: `shared`, with the old folder's files moved into it, or `legacy` when they
     /// could not all be moved, in which case those already moved go back.
-    func destination(legacy: URL, shared: URL) -> URL {
+    public func destination(legacy: URL, shared: URL) -> URL {
         let items = visibleItems(in: legacy)
         guard !items.isEmpty, visibleItems(in: shared).isEmpty else { return shared }
         var moved: [URL] = []

@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// What Scrollkeeper keeps about one DriveThruRPG product: the Paizo SKU it was matched to, if any, and the
 /// product details mapped to `ProductMetadata`, which titles without a Paizo SKU are classified from.

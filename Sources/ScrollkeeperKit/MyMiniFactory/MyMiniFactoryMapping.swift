@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// Turns the user's MyMiniFactory downloads into what the library is made of.
 public enum MyMiniFactoryMapping {
