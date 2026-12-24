@@ -82,7 +82,7 @@ import Testing
     /// A store whose Paizo account is kept in `credentials`.
     private func makeStore(keepingIn credentials: CredentialStore) -> LibraryStore {
         var environment = harness.environment
-        environment.credentialStores[.paizo] = credentials
+        environment.paizoPassword = .forgetful(credentials)
         return LibraryStore(environment: environment, providers: LibraryStore.providers(for: environment))
     }
 }

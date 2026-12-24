@@ -110,6 +110,8 @@ public final class LibraryStore {
     var requestedSKUs: Set<String> = []
     var downloadTasks: [String: Task<Void, Never>] = [:]
     var persistTask: Task<Void, Never>?
+    /// Tells `paizoPassword` that the user asked for something; what they asked for waits for it.
+    var userRequest: Task<Void, Never>?
     var updateCheckLog = UpdateCheckLog()
     var updateCheckTask: Task<Void, Never>?
     /// The map index entries last written; nil until the first write.
@@ -168,8 +170,8 @@ public final class LibraryStore {
     nonisolated static func providers(for environment: LibraryEnvironment) -> [LibrarySource: any LibraryProvider] {
         [
             .paizo: PaizoProvider(
-                http: environment.http, credentials: environment.credentials(for: .paizo),
-                refusal: environment.settings.refusedSignIn(to: .paizo), checkingHTTP: environment.makeCheckingHTTP
+                http: environment.http, password: environment.paizoPassword,
+                checkingHTTP: environment.makeCheckingHTTP
             ),
             .driveThruRPG: DriveThruProvider(
                 http: environment.http, credentials: environment.credentials(for: .driveThruRPG),

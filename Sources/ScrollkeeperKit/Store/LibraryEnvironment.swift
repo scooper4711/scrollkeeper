@@ -9,7 +9,9 @@ public struct LibraryEnvironment: Sendable {
     /// Makes a client with no cookies of `http`'s, for a sign-in checked on its own; nil checks through `http`,
     /// which is right for clients that keep no cookies (tests, the demo).
     public var makeCheckingHTTP: (@Sendable () -> HTTPClient)?
-    /// Where each source's account is kept. Every source has one; those not signed in to are empty.
+    /// Sends Paizo's kept password, and stops once Paizo has refused it. One for the app's run, since it counts.
+    public var paizoPassword: KeptPassword
+    /// Where the accounts of the other sources are kept; those not signed in to are empty.
     public var credentialStores: [LibrarySource: CredentialStore]
     /// Holds the catalog, metadata and tags.
     public var dataDirectory: URL
@@ -42,24 +44,16 @@ public struct LibraryEnvironment: Sendable {
     ) {
         self.http = http
         var stores: [LibrarySource: CredentialStore] = [:]
-        for source in LibrarySource.allCases {
-            stores[source] = source == .paizo ? credentials : InMemoryCredentialStore()
+        for source in LibrarySource.allCases where source != .paizo {
+            stores[source] = InMemoryCredentialStore()
         }
         credentialStores = stores
+        paizoPassword = KeptPassword(store: credentials, refusals: settings.signInRefusals(by: .paizo))
         self.dataDirectory = dataDirectory
         defaultDownloadDirectory = dataDirectory.appending(path: "Files", directoryHint: .isDirectory)
         coversDirectory = dataDirectory.appending(path: "Covers", directoryHint: .isDirectory)
         self.settings = settings
         self.removal = removal
-    }
-
-    /// The Paizo account's store.
-    public var credentials: CredentialStore { credentials(for: .paizo) }
-
-    /// Where the account of `source` is kept.
-    public func credentials(for source: LibrarySource) -> CredentialStore {
-        // Every source gets a store in `init`; the fallback only keeps this total.
-        credentialStores[source] ?? InMemoryCredentialStore()
     }
 
     /// The real thing: URLSession, the Keychain and the app's own folders.
@@ -77,7 +71,7 @@ public struct LibraryEnvironment: Sendable {
             settings: .standard,
             removal: .system
         )
-        for source in LibrarySource.allCases {
+        for source in LibrarySource.allCases where source != .paizo {
             environment.credentialStores[source] = SourceKeychainStore(source: source)
         }
         environment.makeCheckingHTTP = { URLSessionHTTPClient() }

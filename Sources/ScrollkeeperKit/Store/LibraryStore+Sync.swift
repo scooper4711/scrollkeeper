@@ -28,6 +28,7 @@ extension LibraryStore {
     /// Fetches, for every account, only entitlements newer than the ones already known. A library that isn't known
     /// to the end is listed in full instead: a refresh stops at the first known page, so it would miss the rest.
     public func startRefresh() {
+        noteUserRequest()
         for source in setUpSources {
             guard let provider = providers[source], environment.settings.hasCompletedFullSync(for: source) else {
                 startFullSync(of: source)
@@ -42,6 +43,12 @@ extension LibraryStore {
                 store.environment.settings.markFullSyncCompleted(for: source)
             }
         }
+    }
+
+    /// The user pressed a button that asks a store for something. After sign-ins that Paizo left unanswered, the
+    /// password may then be sent once more.
+    func noteUserRequest() {
+        userRequest = Task { [environment] in await environment.paizoPassword.userAsked() }
     }
 
     /// Stops the running syncs. What was fetched so far is kept.
@@ -78,6 +85,7 @@ extension LibraryStore {
             guard let self else { return }
             var failure = ""
             var isComplete = false
+            await userRequest?.value
             do {
                 try await work(self)
                 isComplete = true

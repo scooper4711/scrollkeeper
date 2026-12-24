@@ -88,7 +88,7 @@ import TablesideAccounts
         )
         try environment.credentials(for: .driveThruRPG).save(.applicationKey(applicationKey))
 
-        #expect(environment.credentials.load() == FakePaizo.account)
+        #expect(environment.paizoPassword.email == FakePaizo.account.email)
         #expect(environment.credentials(for: .driveThruRPG).load() == .applicationKey(applicationKey))
         #expect(paizo.load() == FakePaizo.account)
     }

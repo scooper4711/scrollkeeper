@@ -24,6 +24,19 @@ function_parameter_count:
   error: 5
 identifier_name:
   min_length: 2
+custom_rules:
+  # Paizo's kept password goes out only through KeptPassword, which stops after a refusal (#189). So the Keychain's
+  # store is made in one place, which hands it to KeptPassword.
+  one_keychain_store:
+    name: "One Keychain store"
+    regex: '(Source|)Keychain(Credential|)Store'
+    included: "Sources/.*\\.swift|ios/App/.*\\.swift"
+    excluded: "Sources/ScrollkeeperKit/Store/LibraryEnvironment\\.swift|Sources/ScrollkeeperKit/.*/SourceKeychainStore\\.swift"
+    match_kinds:
+      - identifier
+      - typeidentifier
+    message: "Use LibraryEnvironment.paizoPassword; only LibraryEnvironment.swift makes the Keychain's stores."
+    severity: error
 opt_in_rules:
   - empty_count
   - first_where

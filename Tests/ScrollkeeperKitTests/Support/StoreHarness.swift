@@ -1,6 +1,7 @@
 import Foundation
 @testable import ScrollkeeperKit
 import TablesideAccounts
+import TablesideShared
 
 /// A `LibraryStore` wired to a fake Paizo, a temporary directory and in-memory credentials.
 @MainActor
@@ -9,7 +10,8 @@ final class StoreHarness {
     let directory = TemporaryDirectory()
     let credentials: MemoryCredentialStore
     /// One store for every environment this harness makes, as the app has one user defaults: a relaunch keeps it.
-    let settings = SettingsStore.inMemory()
+    let settings: SettingsStore
+    let settingsStorage = InMemorySettingsStorage()
     let clock = Clock()
     let trash = FakeTrash()
     var updateCheckPolicy = UpdateCheckPolicy.standard
@@ -33,6 +35,7 @@ final class StoreHarness {
 
     init(account: Credentials? = FakePaizo.account, records: [[String: Any]] = StoreHarness.records) {
         credentials = MemoryCredentialStore(account)
+        settings = SettingsStore(storage: settingsStorage)
         paizo.installSignedInStore()
         paizo.installLibrary(records: records)
         paizo.installDownloads()

@@ -91,10 +91,14 @@ The token behaves in ways that shaped `PaizoSession`:
 token 45 seconds before it lapses, and when the store returns one that is about
 to lapse it waits until it has and asks again. A token request that fails is
 followed by a new sign-in, unless Paizo has refused the kept password before:
-`obtainToken()`, the one place that sends it, then throws
-`PaizoError.keptPasswordRefused` and asks for nothing. `RefusedSignIn` keeps the
-refusal (`paizoRefusedSignIn` in the settings, a yes or no) until a sign-in or Sign Out, and
-`LibraryStore.start()` shows it in the status bar (1.7).
+`obtainToken()` then throws `PaizoError.keptPasswordRefused` and asks for nothing.
+The password goes out only through the kit's `KeptPassword`
+(`LibraryEnvironment.paizoPassword`, one for the app's run), which also counts the
+sign-ins without an answer; the lint rule `one_keychain_store` keeps another way
+to it out. Its `SignInRefusals` keeps the refusal (`paizoRefusedSignIn` in the
+settings) until a sign-in or Sign Out. It is a plain `true`, since our Keychain
+item has no date to compare. `LibraryStore.start()` shows it in the status bar,
+and `noteUserRequest()` tells `KeptPassword` that the user asked for something (1.7).
 
 ### Catalog (app.paizo.com, Next.js)
 

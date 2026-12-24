@@ -30,8 +30,7 @@ public actor PaizoSession {
     static let fallbackLifetime: TimeInterval = 600
 
     private let http: HTTPClient
-    private let credentials: CredentialStore
-    private let refusal: RefusedSignIn
+    private let password: KeptPassword
     private let timing: SessionTiming
     private var endpoints: PaizoEndpoints
     private var cachedToken = ""
@@ -42,18 +41,15 @@ public actor PaizoSession {
     /// A sign-in under way: token requests wait for it, so that they ask as the new customer.
     private var signInUnderWay: Task<Void, Error>?
 
-    /// - Parameter refusal: remembers across launches that Paizo refused the kept password. Without a default, so
-    ///   that no caller forgets it.
+    /// - Parameter password: the only way the kept password is sent; the same one for the whole app.
     public init(
         http: HTTPClient,
-        credentials: CredentialStore,
-        refusal: RefusedSignIn,
+        password: KeptPassword,
         endpoints: PaizoEndpoints = .standard,
         timing: SessionTiming = .live
     ) {
         self.http = http
-        self.credentials = credentials
-        self.refusal = refusal
+        self.password = password
         self.endpoints = endpoints
         self.timing = timing
     }
@@ -82,16 +78,21 @@ public actor PaizoSession {
     }
 
     private func signInToStore(with account: Credentials) async throws {
+        try await openSignInPage()
+        guard try await send(account) == .accepted else { throw PaizoError.signInRejected }
+        await loadEndpoints()
+    }
+
+    private func openSignInPage() async throws {
         let loginPage = endpoints.storeURL("/login.php")
         _ = try await http.send(.get(loginPage)).validated(operation: "Opening Paizo's sign-in page")
+    }
+
+    private func send(_ account: Credentials) async throws -> SignInAnswer {
         let checkLogin = endpoints.storeURL("/login.php", query: [URLQueryItem(name: "action", value: "check_login")])
         let fields = [(name: "login_email", value: account.email), (name: "login_pass", value: account.password)]
         let response = try await http.send(.postForm(checkLogin, fields: fields)).validated(operation: "Signing in")
-        guard response.finalURL?.path.contains("account.php") == true else {
-            throw PaizoError.signInRejected
-        }
-        refusal.clear()
-        await loadEndpoints()
+        return response.finalURL?.path.contains("account.php") == true ? .accepted : .refused(saying: "")
     }
 
     /// A token for the library app, reused until shortly before it expires.
@@ -162,34 +163,33 @@ public actor PaizoSession {
         return try await obtainToken()
     }
 
-    /// The store's current token, signing in first when the store session is not signed in. The one place that
-    /// sends the kept password: once Paizo has refused it, it asks for nothing until the user signs in again.
+    /// The store's current token, signing in first when the store session is not signed in. Once Paizo has refused
+    /// the kept password, it asks for nothing until the user signs in again.
     private func obtainToken() async throws -> String {
-        guard !refusal.isSet else { throw PaizoError.keptPasswordRefused }
+        guard !password.isRefused else { throw PaizoError.keptPasswordRefused }
         if let token = try await requestToken() {
             return token
         }
-        guard let account = credentials.load(), account.isComplete else {
-            throw PaizoError.credentialsMissing
-        }
-        try await signInWithKept(account)
+        guard password.email != nil else { throw PaizoError.credentialsMissing }
+        try await signInWithKeptPassword()
         guard let token = try await requestToken() else {
             throw PaizoError.unexpectedResponse(operation: "Requesting the customer token")
         }
         return token
     }
 
-    private func signInWithKept(_ account: Credentials) async throws {
-        let started = generation
+    private func signInWithKeptPassword() async throws {
+        // First, so that a failure to open it doesn't count as the password sent without an answer.
+        try await openSignInPage()
         do {
-            try await signInToStore(with: account)
-        } catch PaizoError.signInRejected {
-            // Not when the user has signed in meanwhile: the refusal was the old password's.
-            if generation == started {
-                refusal.set()
-            }
-            throw PaizoError.keptPasswordRefused
+            try await password.signIn { try await self.send($0) }
+        } catch let error as KeptPasswordError {
+            throw PaizoError(error)
+        } catch is CancellationError where !Task.isCancelled {
+            // The user signed in or out meanwhile: what is kept now decides.
+            return try await signInWithKeptPassword()
         }
+        await loadEndpoints()
     }
 
     private func remainingLife(until expiry: Date) -> TimeInterval {
@@ -210,6 +210,16 @@ public actor PaizoSession {
             return
         }
         endpoints = endpoints.applying(libraryPageHTML: response.text)
+    }
+}
+
+extension PaizoError {
+    fileprivate init(_ error: KeptPasswordError) {
+        self = switch error {
+        case .noAccount: .credentialsMissing
+        case .refused: .keptPasswordRefused
+        case .unanswered: .signInUnanswered
+        }
     }
 }
 

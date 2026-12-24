@@ -105,7 +105,7 @@ import TablesideAccounts
 
     @Test func demoModeIsChosenByALaunchArgument() {
         let demo = LibraryEnvironment.forLaunch(arguments: ["Scrollkeeper", LibraryEnvironment.demoArgument])
-        #expect(demo.credentials.load()?.email == "demo@example.com")
+        #expect(demo.paizoPassword.email == "demo@example.com")
         #expect(demo.dataDirectory.lastPathComponent.hasPrefix("ScrollkeeperDemo-"))
 
         let live = LibraryEnvironment.forLaunch(arguments: ["Scrollkeeper"])

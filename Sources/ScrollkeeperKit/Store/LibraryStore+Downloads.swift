@@ -31,6 +31,11 @@ extension LibraryStore {
     /// source's as the source allows, it waits for its turn. The zip of a PDF edition is unpacked into its
     /// folder and then removed.
     public func download(_ target: DownloadTarget) {
+        noteUserRequest()
+        enqueue(target)
+    }
+
+    private func enqueue(_ target: DownloadTarget) {
         if downloads[target.id]?.isPending == true {
             return
         }
@@ -54,7 +59,7 @@ extension LibraryStore {
     /// Continues the downloads that were cut off. Called when the app comes back to the front.
     public func resumeInterruptedDownloads() {
         for job in downloadJobs where job.state == .interrupted {
-            download(job.target)
+            enqueue(job.target)
         }
     }
 
@@ -177,6 +182,7 @@ extension LibraryStore {
 
     private func performDownload(_ target: DownloadTarget) async {
         let partial = target.partialURL
+        await userRequest?.value
         do {
             let source = try await downloadURL(of: target.remote)
             try await environment.http.download(.get(source), to: partial) { [weak self] fraction in
