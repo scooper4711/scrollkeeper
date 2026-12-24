@@ -33,6 +33,7 @@ public struct ScrollkeeperApp: App {
         Settings {
             SettingsView()
                 .environment(store)
+                .environment(session)
         }
         #else
         AboutWindow(info: .scrollkeeper)

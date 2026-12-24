@@ -7,9 +7,33 @@ final class AccountsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testSigningOutOfTheDemoPaizoLibraryInTheAccountsSheet() {
+    /// The demo's Accounts takes no password (#186): it only offers the way out, to the user's own accounts.
+    func testAccountsInTheDemoOnlyOffersToLeaveIt() {
         let app = XCUIApplication()
         app.launchArguments = ["-viewMode", "list"]
+        app.launch()
+        app.openDemoAccounts()
+        let words = "This is the demo library. To use your own accounts, leave the demo first."
+        XCTAssertTrue(app.staticTexts[words].exists, "Accounts doesn't say that this is the demo")
+        XCTAssertFalse(app.staticTexts["Paizo Library Account"].exists, "the demo's account is on show")
+        XCTAssertFalse(app.buttons["Update Password…"].exists, "the demo takes a password")
+
+        // The banner behind the sheet has a Leave Demo too.
+        let leave = app.collectionViews.containing(.staticText, identifier: words).buttons["Leave Demo"].firstMatch
+        XCTAssertTrue(leave.exists, "Accounts offers no way out")
+        leave.tap()
+
+        XCTAssertTrue(app.staticTexts["Paizo Library Account"].waitForExistence(timeout: 30),
+                      "leaving the demo didn't show the user's own accounts")
+        XCTAssertEqual(app.buttons.matching(identifier: "Sign In…").count, 2, "an account is signed in")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Try the Demo Library"].waitForExistence(timeout: 10), "the demo is still open")
+    }
+
+    /// With the demo's accounts kept on show, as the only accounts a test can sign out of.
+    func testSigningOutOfTheDemoPaizoLibraryInTheAccountsSheet() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-viewMode", "list", "-demoAccounts"]
         app.launch()
         app.openDemoAccounts()
         XCTAssertTrue(app.staticTexts["Paizo Library Account"].exists, "the sheet has no Paizo Library account")

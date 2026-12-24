@@ -628,6 +628,8 @@ is parked. It signs in and out through `LibraryStore`:
   replaces it with one on `live()`. Views, `LibraryCommands` and `HandoffCoordinator` read `session.store` when
   they need it, so they follow the switch. `EmptyLibraryView` offers **Try the Demo Library** while signed out;
   `DemoBanner` above the catalog shows while `isDemo`, with **Leave Demo**.
+- **Accounts in the demo** (13.9): `StoreAccountSections` shows `LeaveDemoSection` in place of the accounts. The
+  launch argument `-demoAccounts` keeps the demo's accounts on show, for the UI test that signs out.
 
 - **DriveThruRPG** (`DemoDriveThru`, 17.9): `DemoHTTPClient` answers `api.drivethrurpg.com` from inside the app:
   a key sign-in, one listing page, product lookups with no SKU, and downloads prepared at once from the demo's
