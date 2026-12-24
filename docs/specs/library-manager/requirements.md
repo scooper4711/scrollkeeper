@@ -77,7 +77,8 @@ once, online or off.
     away. It signs out of every store and removes the list, covers and
     descriptions. Two boxes, off to begin with, add the tags with the chosen
     types and game systems, and all downloaded files, with their number and
-    size. Files the app didn't download stay, and so does the download
+    size. On the Mac, tags stay in Finder on files that are kept, and the
+    sheet says so. Files the app didn't download stay, and so does the download
     folder. When something can't be removed, the app says so and it can be
     asked again. The demo doesn't have it.
 

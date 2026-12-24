@@ -38,6 +38,11 @@ private struct RemoveLibrarySheet: View {
                 } footer: {
                     if !downloads.isEmpty { Text(filesNote) }
                 }
+                #if os(macOS)
+                if also.userData, !also.downloads, !downloads.isEmpty {
+                    Text("Finder tags on the files you keep stay with the files.")
+                }
+                #endif
                 if let problem {
                     Label(problem, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
