@@ -65,7 +65,11 @@ once, online or off.
     not at a launch, a sync, an update check or a download, nor after a
     restart (#189). It says so, and only a sign-in under Accounts sends a
     password. A success or Sign Out ends this. No network, a timeout and an
-    error status are not refusals.
+    error status are not refusals, but Paizo may have refused the password
+    without the app hearing of it: after two sign-ins without an answer in one
+    run, the app sends it once more only when the user asks for something
+    (Load Library, Reload Entire Library, Check for New Titles, a download,
+    Retry or Resume).
 
 ## 2. Catalog sync
 

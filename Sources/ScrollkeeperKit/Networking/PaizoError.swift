@@ -6,6 +6,8 @@ public enum PaizoError: Error, Equatable, LocalizedError {
     case signInRejected
     /// Paizo refused the kept password, now or earlier. It isn't sent again until the user signs in (#189).
     case keptPasswordRefused
+    /// The kept password was sent as often as it may be, and no answer came back.
+    case signInUnanswered
     case http(operation: String, status: Int)
     case unexpectedResponse(operation: String)
     case tokenExpired
@@ -20,6 +22,8 @@ public enum PaizoError: Error, Equatable, LocalizedError {
             "Signing in failed: Paizo did not accept the email and password."
         case .keptPasswordRefused:
             "Signing in failed: Paizo did not accept the email and password. Update your password under Accounts."
+        case .signInUnanswered:
+            "Signing in failed: Paizo did not answer. Try again later."
         case let .http(operation, status):
             "\(operation) failed: Paizo answered with status \(status)."
         case let .unexpectedResponse(operation):

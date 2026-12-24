@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 import TablesideShared
 
 /// User settings: kept in the app's user defaults (`standard`), or in memory (`inMemory()`).
@@ -43,9 +44,9 @@ public struct SettingsStore: Sendable {
         defaults.removeObject(forKey: Self.completedFullSyncKey(for: source))
     }
 
-    /// Whether the source has refused the kept password: `paizoRefusedSignIn` for Paizo.
-    public func refusedSignIn(to source: LibrarySource) -> RefusedSignIn {
-        RefusedSignIn(storage: defaults, key: source.rawValue + "RefusedSignIn")
+    /// Remembers that the source has refused the kept password: `paizoRefusedSignIn` for Paizo (#189).
+    public func signInRefusals(by source: LibrarySource) -> SignInRefusals {
+        SignInRefusals(storage: defaults, key: source.rawValue + "RefusedSignIn")
     }
 
     /// The `ProductMetadata.schemaVersion` the stored metadata was fetched with.

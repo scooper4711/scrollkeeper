@@ -119,11 +119,11 @@ import Testing
     @Test func signingOutForgetsTheRefusal() async throws {
         refusePassword()
         let store = await harness.makeSyncedStore()
-        #expect(harness.settings.refusedSignIn(to: .paizo).isSet)
+        #expect(storedRefusal == true)
 
         try await store.signOut(from: .paizo)
 
-        #expect(!harness.settings.refusedSignIn(to: .paizo).isSet)
+        #expect(storedRefusal == nil)
     }
 
     @Test func aTimeoutAndAnErrorStatusAreNoRefusal() async {
@@ -132,29 +132,63 @@ import Testing
         harness.paizo.http.on(signIn) { _ in throw URLError(.timedOut) }
         _ = await harness.makeSyncedStore()
         #expect(signIns > 0)
-        #expect(!harness.settings.refusedSignIn(to: .paizo).isSet)
+        #expect(storedRefusal == nil)
 
         let before = signIns
         harness.paizo.http.on(signIn, text: "", status: 503)
         _ = await harness.makeSyncedStore()
         #expect(signIns > before)
-        #expect(!harness.settings.refusedSignIn(to: .paizo).isSet)
+        #expect(storedRefusal == nil)
     }
 
     @Test func aLateRefusalOfTheOldPasswordDoesNotCountForTheNewOne() async throws {
         refusePassword()
         let client = InterruptedSignInHTTPClient(inner: harness.paizo.http)
-        let refusal = harness.settings.refusedSignIn(to: .paizo)
-        let session = PaizoSession(http: client, credentials: harness.credentials, refusal: refusal)
+        let password = harness.environment.paizoPassword
+        let session = PaizoSession(http: client, password: password)
         client.duringFirstSignIn { [harness] in
             await MainActor.run { harness.paizo.installSignedInStore() }
+            try? await password.keep(FakePaizo.account)
             try? await session.signIn(with: FakePaizo.account)
         }
 
         _ = try? await session.customerToken()
 
-        #expect(!harness.settings.refusedSignIn(to: .paizo).isSet)
+        #expect(storedRefusal == nil)
     }
+
+    /// What an update can find under the key: nothing (2.2.0 and earlier store no refusal), the plain `true` of
+    /// 2.3.0's build 484, and the date that `KeptPassword` stores for a Keychain item that has one.
+    enum StoredRefusal: CaseIterable {
+        case nothing, plainTrue, date
+
+        var value: Any? {
+            switch self {
+            case .nothing: nil
+            case .plainTrue: true
+            case .date: Date(timeIntervalSince1970: 1_800_000_000)
+            }
+        }
+
+        /// How often three launches after the update send the password that Paizo refuses.
+        var expectedSignIns: Int { self == .nothing ? 1 : 0 }
+    }
+
+    @Test(arguments: StoredRefusal.allCases)
+    func afterAnUpdateARefusedPasswordIsNotSentAgain(stored: StoredRefusal) async {
+        refusePassword()
+        harness.settingsStorage.set(stored.value, forKey: "paizoRefusedSignIn")
+
+        for _ in 1...3 {
+            let store = await harness.makeSyncedStore()
+            #expect(store.visibleSyncs.map(\.progress.failure) == [refusal])
+        }
+
+        #expect(signIns == stored.expectedSignIns)
+    }
+
+    /// Nil when nothing is stored; our Keychain item has no date, so a refusal is a plain `true`.
+    private var storedRefusal: Bool? { harness.settingsStorage.object(forKey: "paizoRefusedSignIn") as? Bool }
 
     private let refusal = PaizoError.keptPasswordRefused.localizedDescription
 

@@ -23,9 +23,9 @@ extension LibraryStore {
             throw Task.isCancelled ? CancellationError() : SignInFailure(error)
         }
         try Task.checkCancellation()
-        let replacesAnotherAccount = isAnotherAccount(credentials, than: environment.credentials(for: source).load())
+        let replacesAnotherAccount = isAnotherAccount(credentials, than: environment.keptAccount(of: source))
         do {
-            try environment.credentials(for: source).save(credentials)
+            try await environment.keep(credentials, for: source)
         } catch {
             throw SignInFailure(error)
         }
@@ -49,8 +49,7 @@ extension LibraryStore {
     /// password change, say) loses nothing the user made.
     /// Throws when the stored credentials can't be removed; the account then stays as it is.
     public func signOut(from source: LibrarySource = .paizo) async throws {
-        try environment.credentials(for: source).delete()
-        environment.settings.refusedSignIn(to: source).clear()
+        try await environment.removeAccount(of: source)
         accounts[source] = .signedOut
         await stopWork(ofAccount: source)
         if case .signedIn = account(for: source) {
@@ -66,28 +65,27 @@ extension LibraryStore {
 
     /// The email of the stored Paizo account, or an empty string.
     public var storedEmail: String {
-        environment.credentials(for: .paizo).load()?.email ?? ""
+        environment.paizoPassword.email ?? ""
     }
 
     /// Takes each stored account as signed in; it is checked when it is next used.
     func restoreAccounts() {
         for source in LibrarySource.allCases where providers[source] != nil {
-            if let stored = environment.credentials(for: source).load(), stored.isComplete {
-                accounts[source] = .signedIn(email: stored.isApplicationKey ? nil : stored.email)
+            let kept = environment.keptAccount(of: source)
+            if kept != .signedOut {
+                accounts[source] = kept
             }
         }
     }
 
-    /// The kept account is a new one: what its predecessor was refused no longer counts.
     private func markSignedIn(to source: LibrarySource, with credentials: Credentials) {
-        environment.settings.refusedSignIn(to: source).clear()
         syncs[source]?.failure = ""
         accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
     }
 
     /// Says from the start that Paizo refused the kept password, since nothing is asked of Paizo until it is replaced.
     func showRefusedSignIn() {
-        guard hasAccount(.paizo), environment.settings.refusedSignIn(to: .paizo).isSet else { return }
+        guard environment.paizoPassword.isRefused else { return }
         syncs[.paizo] = SyncProgress(
             source: .paizo, failure: PaizoError.keptPasswordRefused.localizedDescription
         )
@@ -95,9 +93,9 @@ extension LibraryStore {
 
     /// True when `new` is a Paizo account with another email than `kept`. An application key can't tell: a new key
     /// is usually the same DriveThruRPG account's, so it keeps the titles.
-    private func isAnotherAccount(_ new: Credentials, than kept: Credentials?) -> Bool {
-        guard let kept, kept.isComplete, !kept.isApplicationKey, !new.isApplicationKey else { return false }
-        return Self.normalized(kept.email) != Self.normalized(new.email)
+    private func isAnotherAccount(_ new: Credentials, than kept: AccountState) -> Bool {
+        guard case .signedIn(let email?) = kept, !new.isApplicationKey else { return false }
+        return Self.normalized(email) != Self.normalized(new.email)
     }
 
     private static func normalized(_ email: String) -> String {
@@ -146,7 +144,7 @@ extension LibraryStore {
         if case .signedIn = account(for: source) {
             return true
         }
-        return environment.credentials(for: source).load()?.isComplete == true
+        return environment.keptAccount(of: source) != .signedOut
     }
 
     /// Stops the source's sync, its downloads and, for a source that answers them, the update checks. Waits only
