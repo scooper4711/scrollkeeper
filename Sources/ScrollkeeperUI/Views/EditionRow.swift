@@ -158,9 +158,11 @@ struct EditionRow: View {
                 store.deleteDownload(target)
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Image(systemName: "ellipsis.circle").fingerRoom(FingerRoom.downloadOptions)
         }
         .compactMenuStyle()
+        .overlappingRoom(FingerRoom.downloadOptions)
+        .accessibilityLabel("Download options")
         .help("More actions for this download")
     }
 

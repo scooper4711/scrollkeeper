@@ -252,6 +252,11 @@ once, online or off.
       the Mac and as a preview of all of them on the iPad.
 6.5 Selecting a title shows its details: cover, summary, metadata, editions
     with their download actions, and tags.
+6.5a On iPad and iPhone the details' small buttons (a download's menu, the tag
+    menu, the pencil beside Game, the x on a tag) and the x in Downloads react
+    to a finger within 44 by 44 points, as Apple asks, while the icons keep
+    their size. Tags sit close together: there it is as high as fits.
+    VoiceOver has a name for each (#205).
 6.6 Space previews the selected title in Quick Look, as in Finder, in every
     view: the files of the copy Open would open, starting with the book and
     with arrows to its maps or posters, or the cover when nothing is

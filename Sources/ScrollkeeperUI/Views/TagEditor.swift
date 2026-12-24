@@ -25,9 +25,11 @@ struct TagEditor: View {
                         Button(tag) { store.addTag(tag, to: item.id) }
                     }
                 } label: {
-                    Image(systemName: "tag")
+                    Image(systemName: "tag").fingerRoom(FingerRoom.tagMenu)
                 }
                 .compactMenuStyle()
+                .overlappingRoom(FingerRoom.tagMenu)
+                .accessibilityLabel("Tags you have used")
                 .disabled(suggestions.isEmpty)
                 .help("Add a tag you have used before")
             }
@@ -56,9 +58,11 @@ private struct TagChip: View {
         HStack(spacing: 4) {
             Text(tag)
             Button(action: onRemove) {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: "xmark.circle.fill").fingerRoom(FingerRoom.removeTag)
             }
             .buttonStyle(.plain)
+            .overlappingRoom(FingerRoom.removeTag)
+            .accessibilityLabel("Remove the tag \(tag)")
             .foregroundStyle(.secondary)
             .help("Remove the tag \(tag)")
         }

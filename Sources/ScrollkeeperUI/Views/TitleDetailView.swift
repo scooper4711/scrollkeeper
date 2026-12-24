@@ -82,12 +82,15 @@ private struct FactsGrid: View {
                       automatic: item.automaticClassification.productLine, label: \.label) { EmptyView() }
             ChoiceRow(title: "Game", selection: gameSystem, values: store.allGameSystems,
                       automatic: item.automaticClassification.gameSystem, label: \.label) {
-                Button("Type a Game", systemImage: "pencil") {
+                Button {
                     gameName = ""
                     isNamingGame = true
+                } label: {
+                    Image(systemName: "pencil").fingerRoom(FingerRoom.typeGame)
                 }
-                .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
+                .overlappingRoom(FingerRoom.typeGame)
+                .accessibilityLabel("Type a Game")
                 .help("Type the name of a game that isn't in the list")
             }
             ForEach(facts, id: \.label) { fact in
