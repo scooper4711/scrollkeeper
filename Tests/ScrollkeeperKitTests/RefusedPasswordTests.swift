@@ -157,15 +157,34 @@ import Testing
         #expect(storedRefusal == nil)
     }
 
-    /// Build 484 stores a plain `true` under this key.
-    @Test func aRefusalStoredByAnEarlierVersionStillCounts() async {
+    /// What an update can find under the key: nothing (2.2.0 and earlier store no refusal), the plain `true` of
+    /// 2.3.0's build 484, and the date that `KeptPassword` stores for a Keychain item that has one.
+    enum StoredRefusal: CaseIterable {
+        case nothing, plainTrue, date
+
+        var value: Any? {
+            switch self {
+            case .nothing: nil
+            case .plainTrue: true
+            case .date: Date(timeIntervalSince1970: 1_800_000_000)
+            }
+        }
+
+        /// How often three launches after the update send the password that Paizo refuses.
+        var expectedSignIns: Int { self == .nothing ? 1 : 0 }
+    }
+
+    @Test(arguments: StoredRefusal.allCases)
+    func afterAnUpdateARefusedPasswordIsNotSentAgain(stored: StoredRefusal) async {
         refusePassword()
-        harness.settingsStorage.set(true, forKey: "paizoRefusedSignIn")
+        harness.settingsStorage.set(stored.value, forKey: "paizoRefusedSignIn")
 
-        let store = await harness.makeSyncedStore()
+        for _ in 1...3 {
+            let store = await harness.makeSyncedStore()
+            #expect(store.visibleSyncs.map(\.progress.failure) == [refusal])
+        }
 
-        #expect(signIns == 0)
-        #expect(store.visibleSyncs.map(\.progress.failure) == [refusal])
+        #expect(signIns == stored.expectedSignIns)
     }
 
     /// Nil when nothing is stored; our Keychain item has no date, so a refusal is a plain `true`.
