@@ -51,7 +51,7 @@ private struct TitleRow: View {
             Image(systemName: isOutdated ? "arrow.triangle.2.circlepath.circle.fill" : "arrow.down.circle.fill")
                 .foregroundStyle(isOutdated ? .orange : .green)
                 .opacity(store.downloadedItemIDs.contains(item.id) ? 1 : 0)
-                .help(isOutdated ? "Downloaded; Paizo has a newer version" : "Downloaded")
+                .help(store.downloadNote(for: item) ?? "")
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())

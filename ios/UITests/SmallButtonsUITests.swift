@@ -39,8 +39,11 @@ final class SmallButtonsUITests: XCTestCase {
     @MainActor
     func testTheDownloadsListsButtonHasRoomAndAName() {
         let app = launchDemo(downloadSeconds: 300)
-        openDetails(in: app)
-        app.buttons["Download"].firstMatch.tap()
+        // From the list: on an iPhone a title's details would cover the Downloads button.
+        app.titleRow(title).press(forDuration: 1.2)
+        let download = app.buttons["Download"].firstMatch
+        XCTAssertTrue(download.waitForExistence(timeout: 5), "the title's menu didn't open")
+        download.tap()
         app.buttons["downloads-button"].firstMatch.tap()
         let cancel = app.buttons["Cancel this download"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 10), "the row's x has no name")

@@ -262,6 +262,9 @@ once, online or off.
     to a finger within 44 by 44 points, as Apple asks, while the icons keep
     their size. Tags sit close together: there it is as high as fits.
     VoiceOver has a name for each (#205).
+6.5b In the cover grid VoiceOver reads each cover as one button: the title and
+    the line below it, whether it is selected, and what its badge means. The
+    quick actions of its menu (6.4b) are available there too (#206).
 6.6 Space previews the selected title in Quick Look, as in Finder, in every
     view: the files of the copy Open would open, starting with the book and
     with arrows to its maps or posters, or the cover when nothing is

@@ -30,7 +30,7 @@ final class PhoneLayoutUITests: XCTestCase {
     @MainActor
     func testChoosingATitleOpensItsDetails() {
         launchDemo(viewMode: "covers")
-        app.staticTexts["Sample Adventure: The Lighthouse"].firstMatch.tap()
+        app.cover("Sample Adventure: The Lighthouse").tap()
         XCTAssertTrue(app.links["View on paizo.com"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
@@ -99,7 +99,9 @@ final class PhoneLayoutUITests: XCTestCase {
         app.launchArguments = ["-ScrollkeeperDemo"] + (viewMode.map { ["-viewMode", $0] } ?? [])
         app.launch()
         // One of the account's first titles: a list has no rows yet for those below the edge of a small screen.
-        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sample Adventure Path #1'"))
+        // The list has it as a text, the covers as a button.
+        let title = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Sample Adventure Path #1'"))
         XCTAssertTrue(title.firstMatch.waitForExistence(timeout: 30), "library did not load")
     }
 

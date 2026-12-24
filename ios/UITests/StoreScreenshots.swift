@@ -19,7 +19,7 @@ final class StoreScreenshots: XCTestCase {
     func testLibrary() throws {
         app.launchArguments = ["-ScrollkeeperDemo", "-viewMode", "covers"]
         app.launch()
-        let title = app.staticTexts["Sample Adventure: The Lighthouse"].firstMatch
+        let title = app.cover("Sample Adventure: The Lighthouse")
         XCTAssertTrue(title.waitForExistence(timeout: 30), app.debugDescription)
         // The covers come from the network.
         Thread.sleep(forTimeInterval: 10)
