@@ -527,7 +527,7 @@ is parked. It signs in and out through `LibraryStore`:
 - **Catalog** (`DemoCatalog`): the invented titles, each edition naming the file it serves, plus the PDFs' own
   titles (pawn collections, token set, Battle Cards, Field Guide's two sample sourcebooks). `LibraryEnvironment.demo()`
   adds `BuiltInTitles.all`.
-- **Settings** (13.1): `SettingsStore.inMemory()`, an `InMemorySettingsStorage` instead of user defaults, so a demo
+- **Settings** (13.1): `SettingsStore.inMemory()`, the kit's `InMemorySettingsStorage` instead of user defaults, so a demo
   launch writes no preferences file. The tests use it too; only `live()` uses `SettingsStore.standard`.
 - **Files** (`Demo/Files`, a resource of `ScrollkeeperKit`): written by tabletop-kit's `DemoLibraryTool` from a
   checkout beside this one (the battle maps at Flip-Mat size, 24 by 30 inches), with the Community Use art from

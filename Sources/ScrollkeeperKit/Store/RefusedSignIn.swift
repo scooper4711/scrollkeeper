@@ -1,3 +1,5 @@
+import TablesideShared
+
 /// Remembers that a store has refused the kept password, which then isn't sent again until the user signs in (#189).
 /// Only a yes or no is stored, under `key`; missing means no.
 public struct RefusedSignIn: Sendable {
