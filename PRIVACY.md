@@ -14,7 +14,7 @@ download tells it, under Paizo's own privacy policy; the developer sees none of 
 
 Sign Out, in your Paizo Library account under Accounts, removes your email address and password from the Keychain.
 
-- **Up to version 2.2**, it also removes your Paizo titles from your device; their cover pictures and descriptions go
+- **In versions before 2.3.0**, it also removes your Paizo titles from your device; their cover pictures and descriptions go
   too unless your DriveThruRPG account is still set up.
 - **From version 2.3.0 on**, the list of your Paizo titles, their cover pictures and their descriptions stay on your
   device, so signing out and in again costs nothing, and anyone who uses the device can see them. The list goes when
@@ -35,7 +35,7 @@ under its own privacy policy; the developer sees none of it.
 
 Sign Out, in your DriveThruRPG account, removes the key from the Keychain.
 
-- **Up to version 2.2**, it also removes your DriveThruRPG titles from your device, with the product details it looked
+- **In versions before 2.3.0**, it also removes your DriveThruRPG titles from your device, with the product details it looked
   up; their cover pictures and descriptions go too unless your Paizo Library account is still set up.
 - **From version 2.3.0 on**, the list of your DriveThruRPG titles, their cover pictures and their descriptions stay on
   your device, as for Paizo. The details of the DriveThruRPG products the app has listed stay too, until it recognizes
