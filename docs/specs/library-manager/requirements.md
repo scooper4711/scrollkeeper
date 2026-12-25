@@ -445,6 +445,9 @@ once, online or off.
      Leave Demo, which returns to signing in and leaves none of the demo's
      own data behind (what it shared through the App Group stays for the
      other apps, as 13.7 says). The launch argument (13.1) still opens it.
+13.9 While the demo is open, Accounts only says that this is the demo library
+     and offers Leave Demo, after which it shows the user's own accounts. It
+     takes no password, so nobody believes they signed in there (#186).
 
 ## 14. Checking for updated files
 

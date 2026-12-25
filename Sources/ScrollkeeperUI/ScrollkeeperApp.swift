@@ -10,7 +10,6 @@ public struct ScrollkeeperApp: App {
     #else
     @State private var session = LibrarySession()
     #endif
-    private var store: LibraryStore { session.store }
 
     public init() {}
 
@@ -32,7 +31,7 @@ public struct ScrollkeeperApp: App {
         #if os(macOS)
         Settings {
             SettingsView()
-                .environment(store)
+                .showing(session)
         }
         #else
         AboutWindow(info: .scrollkeeper)
@@ -41,8 +40,7 @@ public struct ScrollkeeperApp: App {
 
     private var libraryWindow: some View {
         LibraryWindow()
-            .environment(store)
-            .environment(session)
+            .showing(session)
         #if os(macOS)
             .environment(appDelegate.handoff)
             .frame(minWidth: 900, minHeight: 520)

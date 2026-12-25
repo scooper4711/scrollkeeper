@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import ScrollkeeperKit
+import SwiftUI
 
 /// The library the app shows: the user's own, or the demo library, which anyone can try from the sign-in screen
 /// without an account and leave again (#44). Views take `store` from here, so switching shows the other library.
@@ -35,5 +36,13 @@ public final class LibrarySession {
     private func show(_ environment: LibraryEnvironment) {
         store = LibraryStore(environment: environment)
         Task { await store.start() }
+    }
+}
+
+extension View {
+    /// Gives a window all that its views read from their surroundings. Every scene uses this: a view that misses one of
+    /// them crashes when it is shown, and no test opens the Mac's Settings.
+    func showing(_ session: LibrarySession) -> some View {
+        environment(session.store).environment(session)
     }
 }
