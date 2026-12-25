@@ -181,8 +181,9 @@ import Testing
         #expect(keysSent == 3)
     }
 
-    /// Being offline uses up what may be sent without an answer, so one request of the user's has to be enough.
-    @Test func afterALaunchWithoutAConnectionOneRefreshIsEnough() async {
+    /// A failure that doesn't say which address failed uses up what may be sent without an answer (`UnsentKeyTests` has
+    /// the ones that do), so one request of the user's has to be enough.
+    @Test func afterALaunchWithAnUnclearFailureOneRefreshIsEnough() async {
         answer { throw URLError(.notConnectedToInternet) }
         let store = await harness.makeSyncedStore()
         let offline = FailureMessage.text(for: URLError(.notConnectedToInternet))

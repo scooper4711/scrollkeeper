@@ -107,8 +107,10 @@ once, online or off.
     is a refusal. 401, 403, a request to slow down, a server's fault and a
     timeout are not, so none of them locks out a good key. After two tries
     without an answer the status line says to try again, and only then names
-    the key, since the device may just have been offline. Books already
-    downloaded stay usable. A refusal is kept on this device only, as the
+    the key, since the site may just have been out of order. A try in which the
+    key certainly never left the device, as when it is offline, doesn't count,
+    so a later one still signs in by itself. Books already downloaded stay
+    usable. A refusal is kept on this device only, as the
     password and the key are.
 
 ## 2. Catalog sync
