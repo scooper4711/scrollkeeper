@@ -87,8 +87,11 @@ struct FakeDriveThru {
         return ["data": ["site": ["search": ["searchProducts": ["products": ["edges": edges]]]]]]
     }
 
+    /// One time for the whole run, so that asking twice gives the same token.
+    private static let tokenExpiry = Date().addingTimeInterval(6 * 3_600)
+
     static func validToken(label: String = "dt") -> String {
-        FakePaizo.makeToken(expiresAt: Date().addingTimeInterval(6 * 3_600), label: label)
+        FakePaizo.makeToken(expiresAt: tokenExpiry, label: label)
     }
 
     /// One file of a listing item.

@@ -31,8 +31,11 @@ final class TwoCustomerPaizo: @unchecked Sendable {
         install()
     }
 
+    /// One time for the whole run, so that asking twice gives the same token.
+    private static let tokenExpiry = Date().addingTimeInterval(900)
+
     static func token(for email: String) -> String {
-        FakePaizo.makeToken(expiresAt: Date().addingTimeInterval(900), label: email)
+        FakePaizo.makeToken(expiresAt: tokenExpiry, label: email)
     }
 
     private func install() {
