@@ -9,6 +9,7 @@ struct RuleCases: Codable {
     var normalizeTitle: [RuleCase<TitleInput, NormalizedTitle>]
     var group: [RuleCase<GroupInput, [GroupedTitle]>]
     var dates: [RuleCase<DateInput, String>]
+    var search: [RuleCase<SearchInput, Bool>]
     var sortKey: [RuleCase<TitleInput, String>]
 
     static let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -26,6 +27,7 @@ struct RuleCases: Codable {
             normalizeTitle: normalizeTitle.map { $0.recorded { $0.normalized } },
             group: group.map { $0.recorded { $0.result } },
             dates: dates.map { $0.recorded { $0.result } },
+            search: search.map { $0.recorded { $0.result } },
             sortKey: sortKey.map { $0.recorded { LibraryTitle.naturalSortKey($0.title) } }
         )
     }
@@ -178,6 +180,31 @@ struct GroupInput: Codable {
     var result: [GroupedTitle] {
         EntitlementGrouper().makeItems(from: CatalogSnapshot(entitlements: entitlements.map(\.entitlement)))
             .map(GroupedTitle.init)
+    }
+}
+
+/// Words typed in the search field, and the one title they may find.
+struct SearchInput: Codable {
+    var search: String
+    var entitlement: GroupInput.Package
+    var author: String?
+    var summary: String?
+    var tags: [String]?
+
+    var result: Bool {
+        var query = LibraryQuery()
+        query.searchText = search
+        return !query.filter(EntitlementGrouper().makeItems(from: snapshot), downloads: LibraryDownloads()).isEmpty
+    }
+
+    private var snapshot: CatalogSnapshot {
+        let sku = entitlement.providedBySKU ?? ""
+        var metadata = ProductMetadata(sku: sku)
+        metadata.author = author ?? ""
+        metadata.summary = summary ?? ""
+        return CatalogSnapshot(
+            entitlements: [entitlement.entitlement], metadata: [sku: metadata], tags: [sku: tags ?? []]
+        )
     }
 }
 

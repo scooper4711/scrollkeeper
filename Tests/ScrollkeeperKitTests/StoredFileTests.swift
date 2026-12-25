@@ -14,8 +14,9 @@ import Testing
         let directory = TemporaryDirectory()
         try await Self.save(in: directory.url)
 
-        let written = try String(contentsOf: directory.url.appending(path: name), encoding: .utf8)
-        #expect(try written == String(contentsOf: StoredFileSamples.folder.appending(path: name), encoding: .utf8))
+        // As bytes: two strings are equal even when an accent is stored as one character in one and two in the other.
+        let written = try Data(contentsOf: directory.url.appending(path: name))
+        #expect(try written == Data(contentsOf: StoredFileSamples.folder.appending(path: name)))
     }
 
     @Test(.enabled(if: !isRecording))
