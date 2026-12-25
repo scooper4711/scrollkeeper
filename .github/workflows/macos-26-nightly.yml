@@ -8,8 +8,8 @@ on:
     - cron: '21 4 * * *'
   workflow_dispatch:
     inputs:
-      intel:
-        description: Run the tests on an Intel Mac too, whatever the usual Mac says
+      apple-silicon:
+        description: Use an Apple silicon Mac, which GitHub is often short of, and not an Intel one
         type: boolean
         default: false
 
@@ -23,6 +23,6 @@ concurrency:
 
 jobs:
   nightly:
-    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@882989e6b524abc5aee05b101c3f09c8ce170eac # main, 2026-12-25
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@edeb062efeba2dcf604a8f596e1483b59a07f7a2 # main, 2026-12-25
     with:
-      intel: ${{ inputs.intel || false }}
+      apple-silicon: ${{ inputs.apple-silicon || false }}
