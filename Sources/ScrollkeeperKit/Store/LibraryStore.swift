@@ -93,7 +93,7 @@ public final class LibraryStore {
     var requestedSKUs: Set<String> = []
     var downloadTasks: [String: Task<Void, Never>] = [:]
     var persistTask: Task<Void, Never>?
-    /// Tells `paizoPassword` that the user asked for something; what they asked for waits for it.
+    /// Tells the kept passwords that the user asked for something; what they asked for waits for it.
     var userRequest: Task<Void, Never>?
     /// Whose account each store's list came from.
     var owners: LibraryOwners
@@ -150,7 +150,7 @@ public final class LibraryStore {
         rebuildItems()
         renameFilesSavedUnderPlaceholderNames()
         importFinderTags()
-        showRefusedSignIn()
+        showRefusedSignIns()
         isLoaded = true
         enqueueMissingMetadata()
         downloadMissingBuiltInCovers()
@@ -166,11 +166,11 @@ public final class LibraryStore {
     nonisolated static func providers(for environment: LibraryEnvironment) -> [LibrarySource: any LibraryProvider] {
         [
             .paizo: PaizoProvider(
-                http: environment.http, password: environment.paizoPassword,
+                http: environment.http, password: environment.password(of: .paizo),
                 checkingHTTP: environment.makeCheckingHTTP
             ),
             .driveThruRPG: DriveThruProvider(
-                http: environment.http, credentials: environment.credentials(for: .driveThruRPG),
+                http: environment.http, password: environment.password(of: .driveThruRPG),
                 directory: environment.dataDirectory
             ),
             .myMiniFactory: MyMiniFactoryProvider(directory: environment.dataDirectory)

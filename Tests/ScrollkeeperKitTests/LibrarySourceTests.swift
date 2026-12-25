@@ -79,17 +79,18 @@ import TablesideAccounts
         #expect(!settings.hasCompletedFullSync(for: .paizo))
     }
 
-    @Test func eachSourceHasItsOwnCredentialStore() throws {
+    @Test func eachSourceKeepsItsOwnAccount() async throws {
         let paizo = MemoryCredentialStore(FakePaizo.account)
         let environment = LibraryEnvironment(
             http: StubHTTPClient(), credentials: paizo,
             dataDirectory: FileManager.default.temporaryDirectory, settings: .inMemory(),
             removal: DownloadRemoval(moveToTrash: nil)
         )
-        try environment.credentials(for: .driveThruRPG).save(.applicationKey(applicationKey))
+        try await environment.password(of: .driveThruRPG).keep(.applicationKey(applicationKey))
 
-        #expect(environment.paizoPassword.email == FakePaizo.account.email)
-        #expect(environment.credentials(for: .driveThruRPG).load() == .applicationKey(applicationKey))
+        #expect(environment.keptAccount(of: .paizo) == .signedIn(email: FakePaizo.account.email))
+        #expect(environment.keptAccount(of: .driveThruRPG) == .signedIn(email: nil))
+        #expect(environment.keptAccount(of: .myMiniFactory) == .signedOut)
         #expect(paizo.load() == FakePaizo.account)
     }
 }

@@ -24,8 +24,9 @@ extension LibraryStore {
             throw Task.isCancelled ? CancellationError() : SignInFailure(error)
         }
         try Task.checkCancellation()
-        if environment.keepsAnotherKey(than: credentials, for: source) {
-            // Before the key is kept: an app that ends in between would take the old key's list for complete.
+        if credentials.isApplicationKey {
+            // It may be another account's. Before the key is kept: an app that ends in between would take the old key's
+            // list for complete.
             await requireFullSync(of: source)
         }
         try await keep(credentials, for: source)
@@ -46,7 +47,7 @@ extension LibraryStore {
         do {
             try await prepareChange(of: source, to: credentials.email)
             try markOwner(of: source)
-            try await environment.keep(credentials, for: source)
+            try await environment.password(of: source).keep(credentials)
         } catch {
             throw SignInFailure(error)
         }
@@ -63,7 +64,7 @@ extension LibraryStore {
         try Task.checkCancellation()
         // Without an owner the list would go at the next sign-in, whoever that is.
         try? markOwner(of: source)
-        try await environment.removeAccount(of: source)
+        try await environment.password(of: source).forget()
         accounts[source] = .signedOut
         await stopWork(ofAccount: source)
         if case .signedIn = account(for: source) {
@@ -84,7 +85,7 @@ extension LibraryStore {
 
     /// The email of the stored Paizo account, or an empty string.
     public var storedEmail: String {
-        environment.paizoPassword.email ?? ""
+        environment.password(of: .paizo).email ?? ""
     }
 
     /// Makes the source's next sync a full one, after stopping the one that runs.
@@ -104,12 +105,14 @@ extension LibraryStore {
         }
     }
 
-    /// Says from the start that Paizo refused the kept password, since nothing is asked of Paizo until it is replaced.
-    func showRefusedSignIn() {
-        guard environment.paizoPassword.isRefused else { return }
-        syncs[.paizo] = SyncProgress(
-            source: .paizo, failure: PaizoError.keptPasswordRefused.localizedDescription
-        )
+    /// Says from the start which sources refused what is kept for them, since they are asked nothing until it is
+    /// replaced.
+    func showRefusedSignIns() {
+        for source in LibrarySource.allCases where environment.password(of: source).isRefused {
+            var progress = SyncProgress(source: source)
+            progress.stop(for: source == .paizo ? PaizoError.keptPasswordRefused : DriveThruError.keptKeyRefused)
+            syncs[source] = progress
+        }
     }
 
     /// True when no other source has an account: removing this one's leaves nothing of the accounts on the device.

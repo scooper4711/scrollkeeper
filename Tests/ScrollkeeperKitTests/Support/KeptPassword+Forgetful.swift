@@ -19,3 +19,9 @@ extension PaizoProvider {
         self.init(http: http, password: .forgetful(credentials), checkingHTTP: checkingHTTP)
     }
 }
+
+extension DriveThruSession {
+    init(http: HTTPClient, credentials: CredentialStore, timing: SessionTiming = .live) {
+        self.init(http: http, password: .forgetful(credentials), timing: timing)
+    }
+}

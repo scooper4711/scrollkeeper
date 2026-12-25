@@ -93,7 +93,7 @@ to lapse it waits until it has and asks again. A token request that fails is
 followed by a new sign-in, unless Paizo has refused the kept password before:
 `obtainToken()` then throws `PaizoError.keptPasswordRefused` and asks for nothing.
 The password goes out only through the kit's `KeptPassword`
-(`LibraryEnvironment.paizoPassword`, one for the app's run), which also counts the
+(`LibraryEnvironment.password(of:)`, one per source for the app's run), which also counts the
 sign-ins without an answer; the lint rule `one_keychain_store` keeps another way
 to it out. Its `SignInRefusals` keeps the refusal (`paizoRefusedSignIn` in the
 settings) until a sign-in or Sign Out. It is a plain `true`, since our Keychain
@@ -154,7 +154,10 @@ All requests go to `https://api.drivethrurpg.com/api/vBeta/` with `Accept: appli
 answers are JSON:API documents) and the suite's user agent.
 
 1. **Sign-in** (`DriveThruSession`): `POST auth_key?applicationKey=<key>` returns a JWT good for six hours. It is
-   reused until two minutes before it expires; a 401 renews it once. 496 means the key was refused.
+   reused until two minutes before it expires; a 401 renews it once. The kept key goes out through
+   `KeptPassword` too, and only 496, the answer to an unknown key noted when this was written, is kept as a refusal
+   (`driveThruRPGRefusedSignIn` in the settings). We know of no DriveThruRPG document about it, nor what else it may
+   answer: 401 is shown as a wrong key, but counts as no answer.
 2. **Listing** (`DriveThruCatalogClient.fetchPage`): `GET order_products?page=<n>&pageSize=50`, oldest first, with
    no total; a short page is the last. Each item has its files (one entitlement per pdf, epub or zip), a cover, a
    short description and the store's filters. An item without its identifiers counts as unreadable.
@@ -188,7 +191,7 @@ Scrollkeeper makes no request to MyMiniFactory (requirement 18.1); the web view 
 
 1. **Account**: `LibrarySource.myMiniFactory` (Keychain server `www.myminifactory.com`). Adding it stores
    `Credentials.browserSignIn`, a marker with no secret; the browser keeps its own sign-in.
-2. **Filing** (`LibraryStore.fileMyMiniFactoryDownload`): `PDFArchive` lists the PDFs of the file (none: removed,
+2. **Filing** (`LibraryStore.fileMyMiniFactoryDownload`): `PDFArchive` (in ScrollkeeperFiles) lists the PDFs of the file (none: removed,
    `MyMiniFactoryError.noPDFs`). The download is recorded (`MyMiniFactoryRecords`, `myminifactory.json`), its
    entitlement added, and `ArchiveExtractor.pdfsOnly` unpacks the PDFs into the edition's folder, which
    `FileLocator` names "<name> (MyMiniFactory)". Filing waits for a MyMiniFactory sync that read the records before
@@ -368,7 +371,7 @@ the one place every listing goes through, lists nothing until a later launch or
 sign-in has finished the change (`isListOfItsAccount`).
 
 DriveThruRPG has no owner. `signIn` clears its `hasCompletedFullSync` before it
-keeps another key than the kept one, so a listing that is cut off, or never
+keeps a key the user entered, so a listing that is cut off, or never
 starts, runs in full at the next launch. `AccountComparison` holds its pages
 back until one has a package that is already known; from then on they are added
 as they come. Added at once, the first pages of another account's listing that

@@ -61,7 +61,7 @@ once, online or off.
 1.5b The same account after Sign Out keeps its list, and a full sync runs
     behind it. A new password while signed in (Update Password…) starts none.
     A DriveThruRPG application key does not say whose account it is: a key
-    entered after Sign Out, or another than the kept one, starts a full sync,
+    the user enters starts a full sync, also the kept one entered again,
     which drops what it doesn't list when it has run to its end. When it then
     has no package in common with the titles before, it is another account.
     Until one is found, the titles before stay and nothing is added to them.
@@ -101,7 +101,13 @@ once, online or off.
     without the app hearing of it: after two sign-ins without an answer in one
     run, the app sends it once more only when the user asks for something
     (Load Library, Reload Entire Library, Check for New Titles, a download,
-    Retry or Resume).
+    Retry or Resume). The status line leads to the accounts when only a
+    sign-in helps.
+1.7b The same goes for a DriveThruRPG application key (#190). Only status 496
+    is a refusal. 401, 403, a request to slow down, a server's fault and a
+    timeout are not, so none of them locks out a good key. Books already
+    downloaded stay usable. A refusal is kept on this device only, as the
+    password and the key are.
 
 ## 2. Catalog sync
 

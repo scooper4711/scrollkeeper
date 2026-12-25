@@ -35,7 +35,7 @@ custom_rules:
     match_kinds:
       - identifier
       - typeidentifier
-    message: "Use LibraryEnvironment.paizoPassword; only LibraryEnvironment.swift makes the Keychain's stores."
+    message: "Use LibraryEnvironment.password(of:); only LibraryEnvironment.swift makes the Keychain's stores."
     severity: error
 opt_in_rules:
   - empty_count

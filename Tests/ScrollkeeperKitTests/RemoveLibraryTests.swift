@@ -133,7 +133,7 @@ import Testing
     @Test func aKeychainThatKeepsTheAccountLosesNothing() async throws {
         _ = await harness.makeSyncedStore()
         var environment = harness.environment
-        environment.paizoPassword = .forgetful(ReadOnlyCredentialStore(kept: TwoCustomerPaizo.first))
+        environment.passwords[.paizo] = .forgetful(ReadOnlyCredentialStore(kept: TwoCustomerPaizo.first))
         let store = LibraryStore(environment: environment)
         await store.start()
 

@@ -131,7 +131,7 @@ import Testing
         let fake = FakeDriveThru(http: http)
         fake.installSignIn()
         let credentials = MemoryCredentialStore(.applicationKey(FakeDriveThru.key))
-        let provider = DriveThruProvider(http: http, credentials: credentials, directory: directory.url,
+        let provider = DriveThruProvider(http: http, password: .forgetful(credentials), directory: directory.url,
                                          timing: clock.timing)
         _ = try await provider.session.token()
 

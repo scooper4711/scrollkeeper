@@ -59,7 +59,7 @@ final class StoreHarness {
         environment.builtInTitles = builtInTitles
         environment.now = { [clock] in clock.now }
         for (source, store) in otherCredentials {
-            environment.credentialStores[source] = store
+            environment.keepAccount(of: source, in: store)
         }
         if usesToolkitFolder { environment.useToolkitFolder(toolkitFolder) }
         return environment

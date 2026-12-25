@@ -17,6 +17,15 @@ public enum FailureMessage {
         return error.localizedDescription
     }
 
+    /// True when what the user can do about it is under Accounts.
+    static func leadsToAccounts(_ error: Error) -> Bool {
+        switch error {
+        case PaizoError.keptPasswordRefused, PaizoError.credentialsMissing, DriveThruError.keptKeyRefused,
+             DriveThruError.signInRejected, DriveThruError.signInUnanswered, DriveThruError.credentialsMissing: true
+        default: false
+        }
+    }
+
     /// True when Paizo's pages or answers no longer look the way Scrollkeeper reads them.
     public static func isSiteChange(_ error: Error) -> Bool {
         switch error {

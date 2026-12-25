@@ -9,10 +9,20 @@ public struct SyncProgress: Equatable, Sendable {
     public var total = 0
     /// Why the last sync stopped early; empty when it did not.
     public var failure = ""
+    /// Whether only the user can help against the failure, under Accounts.
+    public var leadsToAccounts = false
     /// A refresh checks pages until one holds nothing new, so it can't tell how far it has to go.
     public var isRefresh = false
     public var pagesChecked = 0
     public var newDownloads = 0
+
+    /// Ends the sync. An `error` other than being canceled is its failure.
+    mutating func stop(for error: Error?) {
+        isRunning = false
+        let shown = error is CancellationError ? nil : error
+        failure = shown.map(FailureMessage.text) ?? ""
+        leadsToAccounts = shown.map(FailureMessage.leadsToAccounts) ?? false
+    }
 
     public var fraction: Double { total > 0 ? min(1, Double(fetched) / Double(total)) : 0 }
 

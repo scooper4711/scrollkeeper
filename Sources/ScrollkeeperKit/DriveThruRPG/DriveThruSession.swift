@@ -10,25 +10,31 @@ public actor DriveThruSession {
     static let minimumUsableLife: TimeInterval = 120
     /// Assumed life of a token whose expiry cannot be read.
     static let fallbackLifetime: TimeInterval = 3_600
-    /// DriveThruRPG answers an unknown application key with 496; 401 is taken the same way.
-    static let rejectingStatuses: Set<Int> = [401, 496]
+    /// DriveThruRPG's answer to an unknown application key, as noted when this was written (2026-12-14). We know of no
+    /// document of theirs that says so. Only this one is remembered (#190): nothing else
+    /// may lock out a good key.
+    static let refusedKeyStatus = 496
+    /// Taken for a wrong key when the user enters one. Whether DriveThruRPG ever answers a key with 401 isn't known.
+    static let rejectingStatuses: Set<Int> = [401, refusedKeyStatus]
 
     private let http: HTTPClient
-    private let credentials: CredentialStore
+    private let password: KeptPassword
     private let endpoints: DriveThruEndpoints
     private let timing: SessionTiming
     private var cachedToken = ""
+    /// The token the kept key brought, until it is known that the key is still the kept one.
+    private var arrivedToken = ""
     private var tokenExpiry = Date.distantPast
     private var pendingRenewal: Task<String, Error>?
 
     public init(
         http: HTTPClient,
-        credentials: CredentialStore,
+        password: KeptPassword,
         endpoints: DriveThruEndpoints = .standard,
         timing: SessionTiming = .live
     ) {
         self.http = http
-        self.credentials = credentials
+        self.password = password
         self.endpoints = endpoints
         self.timing = timing
     }
@@ -50,6 +56,7 @@ public actor DriveThruSession {
         pendingRenewal?.cancel()
         pendingRenewal = nil
         cachedToken = ""
+        arrivedToken = ""
         tokenExpiry = .distantPast
     }
 
@@ -70,7 +77,7 @@ public actor DriveThruSession {
         if let pendingRenewal {
             return try await pendingRenewal.value
         }
-        let renewal = Task { try await self.exchangeStoredKey() }
+        let renewal = Task { try await self.exchangeKeptKey() }
         pendingRenewal = renewal
         defer { pendingRenewal = nil }
         keep(try await renewal.value)
@@ -82,20 +89,39 @@ public actor DriveThruSession {
         tokenExpiry = TokenClaims.expiry(of: token) ?? timing.now().addingTimeInterval(Self.fallbackLifetime)
     }
 
-    private func exchangeStoredKey() async throws -> String {
-        guard let account = credentials.load(), account.isComplete else {
-            throw DriveThruError.credentialsMissing
+    private func exchangeKeptKey() async throws -> String {
+        do {
+            try await password.signIn { try await self.answer(to: $0.password) }
+        } catch let error as KeptPasswordError {
+            throw DriveThruError(error)
+        } catch is CancellationError where !Task.isCancelled {
+            // The user entered a key or signed out meanwhile: what is kept now decides.
+            return try await exchangeKeptKey()
         }
-        return try await exchange(account.password)
+        return arrivedToken
+    }
+
+    private func answer(to key: String) async throws -> SignInAnswer {
+        let response = try await send(key)
+        guard response.statusCode != Self.refusedKeyStatus else { return .refused(saying: "") }
+        arrivedToken = try token(in: response)
+        return .accepted
     }
 
     private func exchange(_ key: String) async throws -> String {
-        let operation = "Signing in to DriveThruRPG"
+        try token(in: try await send(key))
+    }
+
+    private func send(_ key: String) async throws -> HTTPResponse {
         let query = [URLQueryItem(name: "applicationKey", value: key)]
         var request = URLRequest(url: endpoints.apiURL("auth_key", query: query))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let response = try await http.send(request)
+        return try await http.send(request)
+    }
+
+    private func token(in response: HTTPResponse) throws -> String {
+        let operation = "Signing in to DriveThruRPG"
         if Self.rejectingStatuses.contains(response.statusCode) {
             throw DriveThruError.signInRejected
         }
@@ -108,5 +134,15 @@ public actor DriveThruSession {
 
     private struct AuthRecord: Decodable {
         let token: String
+    }
+}
+
+extension DriveThruError {
+    fileprivate init(_ error: KeptPasswordError) {
+        self = switch error {
+        case .noAccount: .credentialsMissing
+        case .refused: .keptKeyRefused
+        case .unanswered: .signInUnanswered
+        }
     }
 }
