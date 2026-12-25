@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage app run install dmg appstore icon demo-pdfs ipad-simulator ipad-install ipad-uitest iphone-uitest clean
+.PHONY: build test lint lint-staged hooks coverage app run install dmg appstore icon demo-pdfs ipad-simulator ipad-install ipad-uitest iphone-uitest clean
 
 build:
 	swift build
@@ -8,6 +8,14 @@ test:
 
 lint:
 	swiftlint --strict --quiet
+
+# Lints as CI does and fails only for the files the commit holds; the pre-commit hook runs it.
+lint-staged:
+	@scripts/lint-staged.sh
+
+# Turns on the pre-commit hook in .githooks for this clone and all its worktrees.
+hooks:
+	git config core.hooksPath .githooks
 
 coverage:
 	scripts/coverage.sh
