@@ -105,7 +105,9 @@ once, online or off.
     sign-in helps.
 1.7b The same goes for a DriveThruRPG application key (#190). Only status 496
     is a refusal. 401, 403, a request to slow down, a server's fault and a
-    timeout are not, so none of them locks out a good key. Books already
+    timeout are not, so none of them locks out a good key. After two tries
+    without an answer the status line says to try again, and only then names
+    the key, since the device may just have been offline. Books already
     downloaded stay usable. A refusal is kept on this device only, as the
     password and the key are.
 

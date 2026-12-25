@@ -181,6 +181,38 @@ import Testing
         #expect(keysSent == 3)
     }
 
+    /// Being offline uses up what may be sent without an answer, so one request of the user's has to be enough.
+    @Test func afterALaunchWithoutAConnectionOneRefreshIsEnough() async {
+        answer { throw URLError(.notConnectedToInternet) }
+        let store = await harness.makeSyncedStore()
+        let offline = FailureMessage.text(for: URLError(.notConnectedToInternet))
+        #expect(store.syncs[.driveThruRPG]?.failure == offline)
+        #expect(store.syncs[.driveThruRPG]?.leadsToAccounts == false)
+        store.startFullSync(of: .driveThruRPG)
+        await store.waitUntilIdle()
+
+        fake.installSignIn()
+        store.startFullSync(of: .driveThruRPG)
+        await store.waitUntilIdle()
+        #expect(store.syncs[.driveThruRPG]?.failure == "Scrollkeeper couldn't sign in to DriveThruRPG. Try again. "
+            + "If it keeps failing, enter a new application key under Accounts.")
+
+        store.startRefresh()
+        await store.waitUntilIdle()
+        #expect(store.visibleSyncs.isEmpty && store.items.count == 2)
+        #expect(storedRefusal == nil)
+    }
+
+    @Test func aTimeoutNamesTheStoreThatDidNotAnswer() async {
+        answer(with: nil)
+        let store = await harness.makeSyncedStore()
+        #expect(store.syncs[.driveThruRPG]?.failure.hasPrefix("DriveThruRPG's website did not answer.") == true)
+
+        await #expect(throws: SignInFailure(URLError(.timedOut), from: .driveThruRPG)) {
+            try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeDriveThru.key))
+        }
+    }
+
     @Test func aServerFaultLeadsNobodyToTheAccounts() async {
         answer(with: 500)
         let store = await harness.makeSyncedStore()
@@ -198,9 +230,15 @@ import Testing
 
     /// Every key is answered with `status` from now on; nil lets the request time out.
     private func answer(with status: Int?) {
-        harness.paizo.http.on("POST \(FakeDriveThru.api)auth_key") { request in
+        answer {
             guard let status else { throw URLError(.timedOut) }
-            return HTTPResponse(data: Data(), statusCode: status, finalURL: request.url)
+            return status
+        }
+    }
+
+    private func answer(_ status: @escaping @Sendable () throws -> Int) {
+        harness.paizo.http.on("POST \(FakeDriveThru.api)auth_key") { request in
+            HTTPResponse(data: Data(), statusCode: try status(), finalURL: request.url)
         }
     }
 

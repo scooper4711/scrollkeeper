@@ -21,7 +21,7 @@ extension LibraryStore {
         do {
             try await provider.checkSignIn(with: credentials)
         } catch {
-            throw Task.isCancelled ? CancellationError() : SignInFailure(error)
+            throw Task.isCancelled ? CancellationError() : SignInFailure(error, from: source)
         }
         try Task.checkCancellation()
         if credentials.isApplicationKey {
@@ -49,7 +49,7 @@ extension LibraryStore {
             try markOwner(of: source)
             try await environment.password(of: source).keep(credentials)
         } catch {
-            throw SignInFailure(error)
+            throw SignInFailure(error, from: source)
         }
         syncs[source]?.failure = ""
         accounts[source] = .signedIn(email: credentials.isApplicationKey ? nil : credentials.email)
@@ -170,8 +170,8 @@ extension LibraryStore {
 public struct SignInFailure: Error, LocalizedError, Equatable {
     public let message: String
 
-    init(_ error: Error) {
-        message = FailureMessage.text(for: error)
+    init(_ error: Error, from source: LibrarySource = .paizo) {
+        message = FailureMessage.text(for: error, from: source)
     }
 
     init(message: String) {

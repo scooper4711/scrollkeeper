@@ -6,7 +6,8 @@ public enum DriveThruError: Error, Equatable, LocalizedError {
     case signInRejected
     /// DriveThruRPG refused the kept key, now or earlier. It isn't sent again until the user enters one (#190).
     case keptKeyRefused
-    /// The kept key was sent as often as it may be, and DriveThruRPG neither took nor refused it.
+    /// The kept key was tried as often as it may be, and DriveThruRPG neither took nor refused it. Perhaps the device
+    /// was only offline, so this blames nobody.
     case signInUnanswered
     case http(operation: String, status: Int)
     case unexpectedResponse(operation: String)
@@ -25,8 +26,8 @@ public enum DriveThruError: Error, Equatable, LocalizedError {
         case .keptKeyRefused:
             "Signing in failed: DriveThruRPG did not accept the application key. Enter a new one under Accounts."
         case .signInUnanswered:
-            "Signing in failed: DriveThruRPG did not let Scrollkeeper in. Try again later. If that doesn't help, "
-                + "enter a new application key under Accounts."
+            "Scrollkeeper couldn't sign in to DriveThruRPG. Try again. If it keeps failing, enter a new application "
+                + "key under Accounts."
         case let .http(operation, status) where status >= 500:
             "\(operation) failed: DriveThruRPG's website is not working right now (status \(status)). Try again later."
         case let .http(operation, status):

@@ -20,7 +20,7 @@ public struct SyncProgress: Equatable, Sendable {
     mutating func stop(for error: Error?) {
         isRunning = false
         let shown = error is CancellationError ? nil : error
-        failure = shown.map(FailureMessage.text) ?? ""
+        failure = shown.map { FailureMessage.text(for: $0, from: source) } ?? ""
         leadsToAccounts = shown.map(FailureMessage.leadsToAccounts) ?? false
     }
 
