@@ -22,7 +22,20 @@ import Testing
         expectSame(cases.normalizeTitle, recorded.normalizeTitle)
         expectSame(cases.group, recorded.group)
         expectSame(cases.dates, recorded.dates)
+        expectSame(cases.search, recorded.search)
         expectSame(cases.sortKey, recorded.sortKey)
+    }
+
+    /// The two spellings of é look the same, and an editor may quietly turn one into the other.
+    @Test func theSearchCasesHoldAnAccentAsOneAndAsTwoCharacters() {
+        let combiningAcute: Unicode.Scalar = "\u{301}"
+        let titles = cases.search.map(\.input.entitlement.displayName.unicodeScalars)
+        let searches = cases.search.map(\.input.search.unicodeScalars)
+
+        for texts in [titles, searches] {
+            #expect(texts.contains { $0.contains(combiningAcute) })
+            #expect(texts.contains { $0.contains("\u{E9}") })
+        }
     }
 
     @Test(.enabled(if: environment["RECORD_RULE_CASES"] != nil))

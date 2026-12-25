@@ -3494,6 +3494,299 @@
       "name" : "a name twice, after its suffixes"
     }
   ],
+  "search" : [
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "The Café PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "café"
+      },
+      "name" : "accent: one character in the search, two in the title"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "The Café PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "café"
+      },
+      "name" : "accent: two characters in the search, one in the title"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "été",
+        "tags" : [
+          "été"
+        ]
+      },
+      "name" : "accent: one character in the search, two in a tag"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "The Café PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "CAFÉ"
+      },
+      "name" : "accent: a capital finds a small letter"
+    },
+    {
+      "expected" : false,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "The Café PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "cafe"
+      },
+      "name" : "accent: a plain letter doesn't find one with an accent"
+    },
+    {
+      "expected" : false,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "The Café PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "cafe"
+      },
+      "name" : "accent: a plain letter doesn't find one with an accent as two characters"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "BESTIARY"
+      },
+      "name" : "words: capitals don't matter"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "besti"
+      },
+      "name" : "words: part of a word"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "bestiary sample"
+      },
+      "name" : "words: in any order"
+    },
+    {
+      "expected" : false,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "bestiary cantina"
+      },
+      "name" : "words: each must be found"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "bestiary played",
+        "tags" : [
+          "Played"
+        ]
+      },
+      "name" : "words: in different fields"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "  sample   bestiary "
+      },
+      "name" : "words: spaces around and between them"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "   "
+      },
+      "name" : "words: only spaces find everything"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "pzo1e"
+      },
+      "name" : "field: SKU"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - File per Chapter",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "chapter"
+      },
+      "name" : "field: edition name"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "author" : "A. Player",
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "a. player"
+      },
+      "name" : "field: author"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "heroes",
+        "summary" : "For 1st- to 4th-level heroes."
+      },
+      "name" : "field: summary"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Sample Bestiary PDF - Single File",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "table 10",
+        "tags" : [
+          "Table 10"
+        ]
+      },
+      "name" : "field: tag"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Pathfinder Flip-Mat: Carnival PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "maps"
+      },
+      "name" : "field: type"
+    },
+    {
+      "expected" : true,
+      "input" : {
+        "entitlement" : {
+          "assetCount" : 1,
+          "displayName" : "Starfinder Second Edition: Sample Core PDF",
+          "fileName" : "book.pdf",
+          "packageID" : "a",
+          "providedBySKU" : "PZO1E"
+        },
+        "search" : "starfinder 2e"
+      },
+      "name" : "field: game"
+    }
+  ],
   "sortKey" : [
     {
       "expected" : "bounty #000010",
