@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '21 4 * * *'
   workflow_dispatch:
+    inputs:
+      intel:
+        description: Run the tests on an Intel Mac too, whatever the usual Mac says
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,4 +23,6 @@ concurrency:
 
 jobs:
   nightly:
-    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@742bc8ca607ec7eb22f9aa423b98ae1c234272a3 # main, 2026-12-22
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@882989e6b524abc5aee05b101c3f09c8ce170eac # main, 2026-12-25
+    with:
+      intel: ${{ inputs.intel || false }}

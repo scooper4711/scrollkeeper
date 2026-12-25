@@ -55,6 +55,10 @@ Match the code around your change, and:
 
 `make lint` (SwiftLint, strict) must be clean.
 
+`make hooks` turns on a pre-commit hook for your clone and its worktrees. It runs `make lint-staged`, which lints the
+whole repository as CI does and fails only when a problem is in a file the commit holds. It judges the file as it is
+on disk, so a partly staged file can fail on lines the commit doesn't hold. CI remains the judge.
+
 A module holds at most 5,000 lines of code, comments and blank lines not counted, or its own ceiling in
 `code-lines.tsv`; CI fails one that is over. After a build, `ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb`
 shows each one's size. A module may import only what `Package.swift` lists for it, and what those modules depend on.

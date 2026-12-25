@@ -1,0 +1,3 @@
+#!/bin/sh
+# Turned on with `make hooks`. Lints the staged Swift files as CI does (scripts/lint-staged.sh).
+exec make --no-print-directory lint-staged
