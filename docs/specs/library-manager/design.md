@@ -158,6 +158,9 @@ answers are JSON:API documents) and the suite's user agent.
    `KeptPassword` too, and only 496, the answer to an unknown key noted when this was written, is kept as a refusal
    (`driveThruRPGRefusedSignIn` in the settings). We know of no DriveThruRPG document about it, nor what else it may
    answer: 401 is shown as a wrong key, but counts as no answer.
+   A try doesn't count as sent (`PasswordNotSent`) when the device was offline or couldn't reach the server, and the
+   address that failed is the one the key was meant for. `URLSession` follows redirects by itself, and when a later
+   address fails, the first server has the key: that counts.
 2. **Listing** (`DriveThruCatalogClient.fetchPage`): `GET order_products?page=<n>&pageSize=50`, oldest first, with
    no total; a short page is the last. Each item has its files (one entitlement per pdf, epub or zip), a cover, a
    short description and the store's filters. An item without its identifiers counts as unreadable.

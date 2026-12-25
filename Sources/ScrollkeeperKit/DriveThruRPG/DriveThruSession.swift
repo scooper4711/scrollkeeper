@@ -102,22 +102,28 @@ public actor DriveThruSession {
     }
 
     private func answer(to key: String) async throws -> SignInAnswer {
-        let response = try await send(key)
+        let request = signInRequest(with: key)
+        let response: HTTPResponse
+        do {
+            response = try await http.send(request)
+        } catch let error as URLError where error.cameBeforeSending(request) {
+            throw PasswordNotSent(because: error)
+        }
         guard response.statusCode != Self.refusedKeyStatus else { return .refused(saying: "") }
         arrivedToken = try token(in: response)
         return .accepted
     }
 
     private func exchange(_ key: String) async throws -> String {
-        try token(in: try await send(key))
+        try token(in: try await http.send(signInRequest(with: key)))
     }
 
-    private func send(_ key: String) async throws -> HTTPResponse {
+    private func signInRequest(with key: String) -> URLRequest {
         let query = [URLQueryItem(name: "applicationKey", value: key)]
         var request = URLRequest(url: endpoints.apiURL("auth_key", query: query))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        return try await http.send(request)
+        return request
     }
 
     private func token(in response: HTTPResponse) throws -> String {
@@ -144,5 +150,16 @@ extension DriveThruError {
         case .refused: .keptKeyRefused
         case .unanswered: .signInUnanswered
         }
+    }
+}
+
+extension URLError {
+    /// Failures to reach a server at all. A timeout or a lost connection can come after the request went out.
+    private static let unreached: Set<Code> = [.notConnectedToInternet, .cannotFindHost, .cannotConnectToHost]
+
+    /// Whether `request` certainly never left the device. `URLSession` follows redirects by itself, and then the
+    /// address that failed is another one, after the first server had the request. An unknown address counts as sent.
+    fileprivate func cameBeforeSending(_ request: URLRequest) -> Bool {
+        Self.unreached.contains(code) && failingURL != nil && failingURL == request.url
     }
 }
