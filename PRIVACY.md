@@ -1,6 +1,6 @@
 # Scrollkeeper Privacy Policy
 
-Effective December 24, 2026. This policy covers Scrollkeeper for Mac and iPad.
+Effective December 25, 2026. This policy covers Scrollkeeper for Mac and iPad.
 
 **Scrollkeeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer.
@@ -64,8 +64,8 @@ files go to the Trash; on an iPad and iPhone they are deleted for good.
   you remove the library: the names and sizes of the files and, after a change of Paizo Library account, the same kind
   of code (`formerDownloads.json`). Scrollkeeper uses it to offer to remove those files, and removes none without
   asking.
-- **Whether Paizo refused your saved password** is remembered on your device from version 2.3.0 on, so Scrollkeeper
-  doesn't send that password again. Signing in or signing out clears it.
+- **Whether Paizo refused your saved password, or DriveThruRPG your application key,** is remembered on your device from
+  version 2.3.0 on, so Scrollkeeper doesn't send it again. Signing in or signing out clears it.
 - **Your settings**, such as the view you last used, are saved on your device.
 
 Sign out of your accounts before you delete the app: deleting it can leave your email address and password, or your

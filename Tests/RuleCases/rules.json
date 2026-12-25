@@ -3566,7 +3566,7 @@
         },
         "search" : "cafe"
       },
-      "name" : "accent: a plain letter doesn't find one with an accent"
+      "name" : "accent, today's behavior (#214): a plain letter doesn't find one with an accent"
     },
     {
       "expected" : false,
@@ -3580,7 +3580,7 @@
         },
         "search" : "cafe"
       },
-      "name" : "accent: a plain letter doesn't find one with an accent as two characters"
+      "name" : "accent, today's behavior (#214): a plain letter doesn't find one with an accent as two characters"
     },
     {
       "expected" : true,

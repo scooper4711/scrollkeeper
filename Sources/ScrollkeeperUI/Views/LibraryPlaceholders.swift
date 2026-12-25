@@ -68,6 +68,19 @@ struct EmptyLibraryView: View {
     }
 }
 
+/// Leads to the accounts: the sheet `openAccounts` shows on iPad and iPhone, Settings on the Mac.
+struct AccountsButton: View {
+    let openAccounts: () -> Void
+
+    var body: some View {
+        #if os(macOS)
+        SettingsLink { Text("Accounts…") }
+        #else
+        Button("Accounts…", action: openAccounts)
+        #endif
+    }
+}
+
 /// Across the top of the library while it lists titles of a store nobody is signed in to (#185).
 struct SignedOutBanner: View {
     @Environment(LibraryStore.self) private var store
@@ -81,11 +94,7 @@ struct SignedOutBanner: View {
                       systemImage: "person.crop.circle.badge.questionmark")
                     .font(.callout)
             } buttons: {
-                #if os(macOS)
-                SettingsLink { Text("Accounts…") }
-                #else
-                Button("Accounts…", action: openAccounts)
-                #endif
+                AccountsButton(openAccounts: openAccounts)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)

@@ -1,4 +1,5 @@
 import Foundation
+import ScrollkeeperFiles
 
 /// What became of a file downloaded in the MyMiniFactory browser.
 public struct MyMiniFactoryFiling: Sendable, Equatable {

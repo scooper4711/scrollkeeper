@@ -9,10 +9,9 @@ public struct LibraryEnvironment: Sendable {
     /// Makes a client with no cookies of `http`'s, for a sign-in checked on its own; nil checks through `http`,
     /// which is right for clients that keep no cookies (tests, the demo).
     public var makeCheckingHTTP: (@Sendable () -> HTTPClient)?
-    /// Sends Paizo's kept password, and stops once Paizo has refused it. One for the app's run, since it counts.
-    public var paizoPassword: KeptPassword
-    /// Where the accounts of the other sources are kept; those not signed in to are empty.
-    public var credentialStores: [LibrarySource: CredentialStore]
+    /// Sends each source's kept password or application key, and stops once the source has refused it. One each for
+    /// the app's run, since they count; that of a source not signed in to is empty.
+    public var passwords: [LibrarySource: KeptPassword] = [:]
     /// Holds the catalog, metadata and tags.
     public var dataDirectory: URL
     /// Where downloaded files go unless the user chooses another folder.
@@ -43,17 +42,14 @@ public struct LibraryEnvironment: Sendable {
         removal: DownloadRemoval
     ) {
         self.http = http
-        var stores: [LibrarySource: CredentialStore] = [:]
-        for source in LibrarySource.allCases where source != .paizo {
-            stores[source] = InMemoryCredentialStore()
-        }
-        credentialStores = stores
-        paizoPassword = KeptPassword(store: credentials, refusals: settings.signInRefusals(by: .paizo))
         self.dataDirectory = dataDirectory
         defaultDownloadDirectory = dataDirectory.appending(path: "Files", directoryHint: .isDirectory)
         coversDirectory = dataDirectory.appending(path: "Covers", directoryHint: .isDirectory)
         self.settings = settings
         self.removal = removal
+        for source in LibrarySource.allCases {
+            keepAccount(of: source, in: source == .paizo ? credentials : InMemoryCredentialStore())
+        }
     }
 
     /// The real thing: URLSession, the Keychain and the app's own folders.
@@ -72,7 +68,7 @@ public struct LibraryEnvironment: Sendable {
             removal: .system
         )
         for source in LibrarySource.allCases where source != .paizo {
-            environment.credentialStores[source] = SourceKeychainStore(source: source)
+            environment.keepAccount(of: source, in: SourceKeychainStore(source: source))
         }
         environment.makeCheckingHTTP = { URLSessionHTTPClient() }
         environment.builtInTitles = BuiltInTitles.all
@@ -152,7 +148,7 @@ extension LibraryEnvironment {
         )
         environment.isDemo = true
         // Signed in to the demo's DriveThruRPG part too, so the demo shows a title bought from both stores.
-        environment.credentialStores[.driveThruRPG] = InMemoryCredentialStore(.applicationKey(DemoDriveThru.key))
+        environment.keepAccount(of: .driveThruRPG, in: InMemoryCredentialStore(.applicationKey(DemoDriveThru.key)))
         // The free titles every library has, downloaded from Paizo as in a real one (13.6).
         environment.builtInTitles = BuiltInTitles.all
         // Not on an iPad, where the UI tests need each demo launch to start with nothing downloaded.

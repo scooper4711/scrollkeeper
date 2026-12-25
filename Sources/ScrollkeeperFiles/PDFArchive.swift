@@ -1,12 +1,11 @@
 import Foundation
-import ScrollkeeperFiles
 import ZIPFoundation
 
 /// Finds the PDFs a MyMiniFactory download holds.
-enum PDFArchive {
+public enum PDFArchive {
     /// The paths of the PDFs in a zip, or the file's own name for a PDF; empty for anything else. Throws when a zip
     /// can't be read.
-    static func pdfPaths(in file: URL, named fileName: String) throws -> [String] {
+    public static func pdfPaths(in file: URL, named fileName: String) throws -> [String] {
         switch (fileName as NSString).pathExtension.lowercased() {
         case "pdf":
             return [fileName]

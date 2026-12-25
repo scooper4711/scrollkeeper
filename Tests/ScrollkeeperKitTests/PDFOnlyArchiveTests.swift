@@ -1,5 +1,5 @@
 import Foundation
-import ScrollkeeperFiles
+@testable import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import Testing
 import ZIPFoundation

@@ -5,6 +5,7 @@ import SwiftUI
 /// shown along the bottom of the window.
 struct SyncStatusBar: View {
     @Environment(LibraryStore.self) private var store
+    let openAccounts: () -> Void
 
     var body: some View {
         if !store.visibleSyncs.isEmpty || store.artwork.isRunning || !store.trashNotices.isEmpty || tellsOfFormerFiles {
@@ -13,9 +14,7 @@ struct SyncStatusBar: View {
                     if sync.progress.isRunning {
                         catalogProgress(sync.progress)
                     } else {
-                        Label(sync.progress.failure, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red)
-                            .font(.callout)
+                        failure(of: sync.progress)
                     }
                 }
                 if store.artwork.isRunning {
@@ -37,6 +36,18 @@ struct SyncStatusBar: View {
     }
 
     private var tellsOfFormerFiles: Bool { store.tellsOfFormerFiles && !store.formerFiles.isEmpty }
+
+    private func failure(of sync: SyncProgress) -> some View {
+        NoticeLayout {
+            Label(sync.failure, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.red)
+                .font(.callout)
+        } buttons: {
+            if sync.leadsToAccounts {
+                AccountsButton(openAccounts: openAccounts)
+            }
+        }
+    }
 
     private func catalogProgress(_ sync: SyncProgress) -> some View {
         HStack(spacing: 10) {

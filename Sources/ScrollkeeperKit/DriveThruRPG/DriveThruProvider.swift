@@ -13,12 +13,12 @@ public struct DriveThruProvider: LibraryProvider {
     /// `directory` keeps the product details (`DriveThruProductCatalog`).
     public init(
         http: HTTPClient,
-        credentials: CredentialStore,
+        password: KeptPassword,
         directory: URL,
         endpoints: DriveThruEndpoints = .standard,
         timing: SessionTiming = .live
     ) {
-        session = DriveThruSession(http: http, credentials: credentials, endpoints: endpoints, timing: timing)
+        session = DriveThruSession(http: http, password: password, endpoints: endpoints, timing: timing)
         client = DriveThruCatalogClient(http: http, session: session, endpoints: endpoints, timing: timing)
         products = DriveThruProductCatalog(
             client: client, resolver: DriveThruSKUResolver(storefront: StorefrontClient(http: http)),

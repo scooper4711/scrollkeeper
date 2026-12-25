@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ScrollkeeperFiles
 @testable import ScrollkeeperKit
 import Testing
 import TablesideAccounts
@@ -113,6 +114,31 @@ struct SourceKeychainStoreTests {
         try store.delete()
         try store.delete()
         #expect(store.load() == nil)
+    }
+
+    /// The item as version 2.2.0 writes it, spelled out here so that a change in how the store reads it shows.
+    @Test func aKeyKeptByTheReleasedVersionIsFoundAndSentAfterTheUpdate() async throws {
+        let server = "test-\(UUID().uuidString).paizo-library-manager.invalid"
+        let item: [String: Any] = [
+            kSecClass as String: kSecClassInternetPassword, kSecAttrServer as String: server,
+            kSecAttrProtocol as String: kSecAttrProtocolHTTPS, kSecAttrAccount as String: "application-key",
+            kSecValueData as String: Data("OLD-KEY".utf8), kSecAttrLabel as String: "Scrollkeeper (\(server))"
+        ]
+        #expect(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
+        let store = SourceKeychainStore(server: server)
+        defer { try? store.delete() }
+        var environment = LibraryEnvironment(
+            http: StubHTTPClient(), credentials: InMemoryCredentialStore(),
+            dataDirectory: FileManager.default.temporaryDirectory, settings: .inMemory(),
+            removal: DownloadRemoval(moveToTrash: nil)
+        )
+        environment.keepAccount(of: .driveThruRPG, in: store)
+
+        #expect(environment.keptAccount(of: .driveThruRPG) == .signedIn(email: nil))
+        try await environment.password(of: .driveThruRPG).signIn { key in
+            #expect(key == .applicationKey("OLD-KEY"))
+            return .accepted
+        }
     }
 
     @Test func keychainErrorsNameTheOperation() {

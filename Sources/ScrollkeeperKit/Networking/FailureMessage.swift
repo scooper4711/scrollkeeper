@@ -1,20 +1,29 @@
 import Foundation
 
-/// What to tell the user when talking to Paizo fails: one message for each kind of failure, so none of them
+/// What to tell the user when talking to a store fails: one message for each kind of failure, so none of them
 /// ends as an empty library or a spinner that never stops.
 public enum FailureMessage {
-    /// The message for `error`, as Settings and the library show it.
-    public static func text(for error: Error) -> String {
+    /// The message for `error` from `source`, as Settings and the library show it.
+    public static func text(for error: Error, from source: LibrarySource = .paizo) -> String {
         if isSiteChange(error) {
             return siteChanged
         }
         if let urlError = error as? URLError {
-            return text(for: urlError)
+            return text(for: urlError, from: source)
         }
         if case let PaizoError.http(operation, status) = error, status >= 500 {
             return "\(operation) failed: Paizo's website is not working right now (status \(status)). Try again later."
         }
         return error.localizedDescription
+    }
+
+    /// True when what the user can do about it is under Accounts.
+    static func leadsToAccounts(_ error: Error) -> Bool {
+        switch error {
+        case PaizoError.keptPasswordRefused, PaizoError.credentialsMissing, DriveThruError.keptKeyRefused,
+             DriveThruError.signInRejected, DriveThruError.signInUnanswered, DriveThruError.credentialsMissing: true
+        default: false
+        }
     }
 
     /// True when Paizo's pages or answers no longer look the way Scrollkeeper reads them.
@@ -35,12 +44,12 @@ public enum FailureMessage {
         + "for a moment, so try again in a few minutes. If it keeps happening, Paizo's website may have changed: "
         + "check the App Store for an update of Scrollkeeper."
 
-    private static func text(for error: URLError) -> String {
+    private static func text(for error: URLError, from source: LibrarySource) -> String {
         switch error.code {
         case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff:
             "You are not connected to the internet. Connect and try again."
         case .networkConnectionLost, .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
-            "Paizo's website did not answer. Check your connection, or try again later."
+            "\(source.label)'s website did not answer. Check your connection, or try again later."
         default:
             error.localizedDescription
         }

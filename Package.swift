@@ -23,7 +23,6 @@ let package = Package(
             name: "ScrollkeeperKit",
             dependencies: [
                 "ScrollkeeperFiles",
-                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
                 .product(name: "TablesideShared", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit")
             ],

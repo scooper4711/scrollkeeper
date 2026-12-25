@@ -48,10 +48,12 @@ extension LibraryStore {
         }
     }
 
-    /// The user pressed a button that asks a store for something. After sign-ins that Paizo left unanswered, the
-    /// password may then be sent once more.
+    /// The user pressed a button that asks a store for something. After sign-ins that a store left unanswered, its
+    /// password or key may then be sent once more.
     func noteUserRequest() {
-        userRequest = Task { [environment] in await environment.paizoPassword.userAsked() }
+        userRequest = Task { [environment] in
+            for password in environment.passwords.values { await password.userAsked() }
+        }
     }
 
     /// Stops the running syncs. What was fetched so far is kept.
@@ -87,29 +89,24 @@ extension LibraryStore {
         syncs[source] = started
         syncTasks[source] = Task { [weak self] in
             guard let self else { return }
-            var failure = ""
-            var isComplete = false
+            var failure: Error?
             await userRequest?.value
             do {
                 try await work(self)
-                isComplete = true
-            } catch is CancellationError {
-                failure = ""
             } catch {
-                failure = FailureMessage.text(for: error)
+                failure = error
             }
             finishSync(of: source, failure: failure)
             // Only after a sync that ran to its end, so that canceling one does not start another.
-            if isComplete {
+            if failure == nil {
                 await refreshFormerFiles()
                 checkForFileUpdates()
             }
         }
     }
 
-    private func finishSync(of source: LibrarySource, failure: String) {
-        syncs[source, default: SyncProgress()].isRunning = false
-        syncs[source, default: SyncProgress()].failure = failure
+    private func finishSync(of source: LibrarySource, failure: Error?) {
+        syncs[source, default: SyncProgress()].stop(for: failure)
         let entitlements = snapshot.entitlements
         persist { try await $0.save(entitlements: entitlements) }
     }

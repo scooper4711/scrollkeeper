@@ -93,7 +93,7 @@ import Testing
         harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore(.applicationKey("OLD-KEY"))
         _ = await harness.makeSyncedStore()
         var environment = harness.environment
-        environment.credentialStores[.driveThruRPG] = ReadOnlyCredentialStore(kept: .applicationKey("OLD-KEY"))
+        environment.passwords[.driveThruRPG] = .forgetful(ReadOnlyCredentialStore(kept: .applicationKey("OLD-KEY")))
         let providers = LibraryStore.providers(for: environment).merging(harness.otherProviders) { _, other in other }
         let store = LibraryStore(environment: environment, providers: providers)
         await store.start()
@@ -106,7 +106,8 @@ import Testing
         #expect(store.item(id: "DT1") != nil && store.account(for: .driveThruRPG) == .signedIn(email: nil))
     }
 
-    @Test func onlyAnotherKeyListsDriveThruRPGAgain() async throws {
+    /// Whose key it is only the listing says, so also the kept one, entered again, lists the library.
+    @Test func everyKeyThatIsEnteredListsDriveThruRPGAgain() async throws {
         let provider = FakeProvider(library: [FakeProvider.entitlement("Old Book", sku: "DT1")])
         harness.otherProviders[.driveThruRPG] = provider
         harness.otherCredentials[.driveThruRPG] = MemoryCredentialStore(.applicationKey("OLD-KEY"))
@@ -117,9 +118,9 @@ import Testing
         await store.waitUntilIdle()
         #expect(store.item(id: "DT2") != nil && store.item(id: "DT1") == nil)
 
-        provider.library = []
+        provider.library.append(FakeProvider.entitlement("Newer Book", sku: "DT3"))
         try await store.signIn(to: .driveThruRPG, with: .applicationKey(FakeProvider.acceptedKey))
         await store.waitUntilIdle()
-        #expect(store.item(id: "DT2") != nil, "the kept key listed the library again")
+        #expect(store.item(id: "DT2") != nil && store.item(id: "DT3") != nil)
     }
 }
