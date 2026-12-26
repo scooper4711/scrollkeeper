@@ -19,7 +19,8 @@ Sign Out, in your Paizo Library account under Accounts, removes your email addre
 - **From version 2.3.0 on**, the list of your Paizo titles, their cover pictures and their descriptions stay on your
   device, so signing out and in again costs nothing, and anyone who uses the device can see them. The list goes when
   another Paizo Library account signs in, with the cover pictures and descriptions unless a DriveThruRPG account is
-  set up or its titles are listed too. All of it goes when you choose Remove Library from This Device.
+  set up or its titles are listed too. All of it goes when you choose Remove Library from This Device. On a Mac, a list
+  made for another app can remain (see "Other apps on your device").
 
 In every version, your tags, the types and games you chose for titles, and the files you downloaded stay.
 
@@ -56,7 +57,7 @@ From version 2.3.0 on, Remove Library from This Device, under Accounts, signs yo
 list of your titles, their cover pictures and descriptions, and the DriveThruRPG product details. Your tags, with the
 types and games you chose, and the downloads Scrollkeeper knows of go too if you choose so there. On a Mac, removed
 files go to the Trash; on an iPad and iPhone they are deleted for good. Finder tags on files you keep stay with the
-files.
+files, and a list made for another app can remain (see "Other apps on your device").
 
 ## What stays on your device
 
@@ -109,6 +110,11 @@ The cover pictures, the list of your titles and, unless you chose another folder
 folder Scrollkeeper shares with the developer's other apps (Pluck, Mapsmith, Pawn Shop, Field Guide and Turnkeeper), so
 they can open the titles you own. Those apps can also ask Scrollkeeper to download a title. All of this stays on your
 device; each app's own policy covers what it does.
+
+On a Mac, when Pluck, Mapsmith or Field Guide asks which titles you own, Scrollkeeper also writes a list of them for
+that app into its own saved data: names and product numbers, no account details. That list can remain after you remove
+the library or another account signs in, until you delete the Scrollkeeper folder in the Containers folder of your
+Library folder.
 
 ## Versions downloaded from GitHub
 
