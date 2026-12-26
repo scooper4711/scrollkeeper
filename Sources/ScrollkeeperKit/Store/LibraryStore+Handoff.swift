@@ -48,6 +48,16 @@ extension LibraryStore {
         return url
     }
 
+    /// Deletes the lists written for other apps. Each app gets a new one whenever it asks.
+    func removeTitleIndexes() async throws {
+        let lists = HandoffApp.allCases.map(environment.titleIndexURL)
+        try await persistNow { _ in
+            for list in lists where FileManager.default.fileExists(atPath: list.path) {
+                try FileManager.default.removeItem(at: list)
+            }
+        }
+    }
+
     /// The copy on disk when it is up to date, otherwise the edition the quick actions download.
     func handoffTarget(for item: LibraryTitle) -> DownloadTarget? {
         let actions = quickActions(for: item)

@@ -72,7 +72,8 @@ entry. `HandoffApp.lists(_:)` picks the titles an app lists: maps for Mapsmith,
 every title for Pluck. `handoffIndex(for:)` waits for `isLoaded`, refuses with `.noCatalog`
 while there are no titles, writes `TitleIndex.entries(from:downloaded:for:)`
 to `LibraryEnvironment.titleIndexURL(for:)` and returns it; a failed write is
-`.indexNotWritten`. `scripts/build-app.sh` exports the file's type in
+`.indexNotWritten`. `removeTitleIndexes()` deletes them for every `HandoffApp` (3.7).
+`scripts/build-app.sh` exports the file's type in
 `UTExportedTypeDeclarations`.
 
 ## Resolving a request (`Store/LibraryStore+Handoff.swift`)
