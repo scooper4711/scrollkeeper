@@ -50,7 +50,7 @@ final class DemoLibraryUITests: XCTestCase {
 
         app.buttons["filter-button"].firstMatch.tap()
         app.chooseFilters(["DriveThruRPG"], in: "Store")
-        app.closeFiltersOnAnIPad()
+        app.closeFilters()
 
         XCTAssertTrue(app.titleRow("Sample Third-Party Adventure: The Sunken Vault").exists,
                       "the DriveThruRPG title is missing")
@@ -81,7 +81,7 @@ final class DemoLibraryUITests: XCTestCase {
         app.keepScreenshot(named: "filters open")
         XCTAssertTrue(app.buttons["filter-panel-clear"].isHittable, "Clear Filters is out of reach")
         app.chooseFilters(["Bounties"], in: "Type")
-        app.closeFiltersOnAnIPad()
+        app.closeFilters()
 
         XCTAssertEqual(app.buttons["filter-button"].firstMatch.label, "Filter, 2 on")
         XCTAssertEqual(app.staticTexts["active-filters"].label, "Bounties · Level 1, 2, 3")
@@ -102,27 +102,54 @@ extension XCUIApplication {
     func chooseFilters(_ values: [String], in filter: String) {
         let panel = collectionViews["filter-panel"]
         XCTAssertTrue(panel.waitForExistence(timeout: 10), "the filters didn't open")
-        panel.buttons[filter].tap()
+        openFilterSheetFully()
+        let row = panel.buttons[filter]
+        bringIntoTheClear(row, in: panel)
+        row.tap()
         for value in values {
             let choice = panel.buttons[value]
-            // A row behind Clear Filters counts as hittable, but a tap there misses it.
-            let bottom = buttons["filter-panel-clear"].frame.minY
-            for _ in 0..<8 where !choice.waitForExistence(timeout: 1) || choice.frame.maxY > bottom {
-                panel.swipeUp(velocity: .slow)
-            }
+            bringIntoTheClear(choice, in: panel)
             choice.tap()
             let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: choice)
             XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "\(value) isn't selected")
         }
         XCTAssertTrue(panel.exists, "the filters closed after a choice")
-        for _ in 0..<8 where !panel.buttons[filter].exists || !panel.buttons[filter].isHittable {
+        scrollFiltersToTheTop(panel)
+    }
+
+    /// An upright iPhone opens the filters at half its height, where a drag in the list moves the sheet instead.
+    private func openFilterSheetFully() {
+        let bar = navigationBars["Filters"]
+        guard bar.exists, bar.frame.minY > frame.height * 0.3 else { return }
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+    }
+
+    /// Scrolls down to a row until it is above Clear Filters. Behind it, a row counts as hittable, but a tap misses it.
+    private func bringIntoTheClear(_ row: XCUIElement, in panel: XCUIElement) {
+        // A filter just opened takes a moment to show its values.
+        _ = row.waitForExistence(timeout: 1)
+        for _ in 0..<20 {
+            if row.exists, row.frame.maxY <= buttons["filter-panel-clear"].frame.minY { return }
+            panel.scrollDownWithoutCoasting()
+        }
+    }
+
+    /// Where the next filter is looked for. Game is the first row every library has; behind an iPhone's title bar it
+    /// counts as hittable too.
+    private func scrollFiltersToTheTop(_ panel: XCUIElement) {
+        let first = panel.buttons["Game"]
+        let bar = navigationBars["Filters"]
+        for _ in 0..<8 {
+            if first.exists, first.frame.minY >= (bar.exists ? bar.frame.maxY : panel.frame.minY) { return }
             panel.swipeDown(velocity: .slow)
         }
     }
 
-    /// Closes the filters with a tap beside them; an iPhone's sheet has Done.
-    func closeFiltersOnAnIPad() {
-        coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.95)).tap()
+    /// Closes the filters: with Done in an iPhone's sheet, with a tap beside the panel on an iPad.
+    func closeFilters() {
+        let done = buttons["Done"].firstMatch
+        if done.exists { done.tap() } else { coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.95)).tap() }
         XCTAssertTrue(collectionViews["filter-panel"].waitForNonExistence(timeout: 10), "the filters stayed open")
     }
 
