@@ -130,7 +130,8 @@ Xcode and press Run. Open the project itself, not the package folder, and pick
 the Scrollkeeper-iPad scheme.
 
 `make ipad-simulator` builds the app and starts it in an iPad simulator.
-`make ipad-uitest` runs the UI tests there.
+`make ipad-uitest` runs the UI tests there, and `make iphone-uitest` runs them on an
+iPhone simulator.
 
 The same app runs on the iPhone. To install it on one, turn on Developer Mode
 on the iPhone too and run `IPAD=<the iPhone's name> make ipad-install`.

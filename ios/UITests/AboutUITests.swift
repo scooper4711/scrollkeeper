@@ -1,6 +1,7 @@
 import XCTest
 
-/// About in Settings on iPad (#204): which version this is, and the links Paizo's policy and the App Store ask for.
+/// About in Settings on iPad and iPhone (#204): which version this is, and the links Paizo's policy and the App Store
+/// ask for.
 final class AboutUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -9,9 +10,9 @@ final class AboutUITests: XCTestCase {
     func testAboutShowsTheVersionAndTheLinks() {
         let app = XCUIApplication()
         app.launch()
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 30), "the library has no Settings")
-        settings.tap()
+        let downloads = app.buttons["downloads-button"].firstMatch
+        XCTAssertTrue(downloads.waitForExistence(timeout: 30), "the library didn't open")
+        app.openSettingsMenu()
         let open = app.buttons["Settings…"]
         XCTAssertTrue(open.waitForExistence(timeout: 10), "the Settings menu has no Settings…")
         open.tap()

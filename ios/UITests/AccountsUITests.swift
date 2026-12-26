@@ -60,14 +60,18 @@ extension XCUIApplication {
         XCTAssertTrue(tryDemo.waitForExistence(timeout: 30), "the sign-in screen offers no demo")
         tryDemo.tap()
         XCTAssertTrue(titleRow("Sample Creature Rulebook").exists, "the demo library didn't load")
-        // An iPhone has Settings in its More menu.
-        let settings = buttons["Settings"].firstMatch
-        if !settings.exists { buttons["More"].firstMatch.tap() }
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), "there is no Settings menu")
-        settings.tap()
+        openSettingsMenu()
         let accounts = buttons["Accounts…"]
         XCTAssertTrue(accounts.waitForExistence(timeout: 10), "the Settings menu has no Accounts…")
         accounts.tap()
         XCTAssertTrue(navigationBars["Accounts"].waitForExistence(timeout: 10), "Accounts… opened no sheet")
+    }
+
+    /// Opens the Settings menu, which an iPhone has inside its More menu.
+    func openSettingsMenu() {
+        let settings = buttons["Settings"].firstMatch
+        if !settings.exists { buttons["More"].firstMatch.tap() }
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "there is no Settings menu")
+        settings.tap()
     }
 }

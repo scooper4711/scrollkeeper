@@ -8,11 +8,11 @@ final class RequestLinkUITests: XCTestCase {
     }
 
     func testTheLinkBringsTheAppForwardInTheWindowItHas() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-ScrollkeeperDemo"]
-        app.launch()
+        let app = launchDemo()
         let scope = app.staticTexts["Downloaded"].firstMatch
-        XCTAssertTrue(scope.waitForExistence(timeout: 30), "the sidebar didn't appear")
+        // An iPhone starts in the library, with the sidebar behind Back.
+        if !scope.exists { app.navigationBars["All Titles"].buttons["Back"].tap() }
+        XCTAssertTrue(scope.waitForExistence(timeout: 10), "the sidebar didn't appear")
         scope.tap()
         let library = app.navigationBars["Downloaded"]
         XCTAssertTrue(library.waitForExistence(timeout: 5), app.debugDescription)
@@ -31,10 +31,17 @@ final class RequestLinkUITests: XCTestCase {
 
         XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "scrollkeeper://download?sku=DEMO1003E&app=mapsmith")))
 
+        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        if isPhone {
+            // The title's details, a sheet over the Downloads button.
+            XCTAssertTrue(app.staticTexts["DEMO1003E"].waitForExistence(timeout: 30), "the title isn't shown")
+            app.swipeDown(velocity: .fast)
+        }
         let downloads = app.buttons["downloads-button"].firstMatch
         let isDownloading = NSPredicate(format: "label == %@", "Downloads, 1 in progress")
         let started = expectation(for: isDownloading, evaluatedWith: downloads)
         wait(for: [started], timeout: 30)
+        if isPhone { return }
         let cover = app.cover("Sample Creature Rulebook")
         XCTAssertTrue(cover.waitForExistence(timeout: 5), "the title isn't shown")
         XCTAssertTrue(cover.isSelected, "the title isn't selected")
@@ -51,9 +58,10 @@ final class RequestLinkUITests: XCTestCase {
 
     private func launchDemo(downloadSeconds: Int = 8) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ScrollkeeperDemo", "-demoDownloadSeconds", "\(downloadSeconds)"]
+        app.launchArguments = ["-ScrollkeeperDemo", "-viewMode", "covers", "-demoDownloadSeconds", "\(downloadSeconds)"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Downloaded"].firstMatch.waitForExistence(timeout: 30), "the library didn't load")
+        let title = app.cover("Field Guide Sample Monster Core")
+        XCTAssertTrue(title.waitForExistence(timeout: 30), "the library didn't load")
         return app
     }
 }

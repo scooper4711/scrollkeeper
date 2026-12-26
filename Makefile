@@ -67,11 +67,11 @@ ipad-uitest:
 	swift package resolve
 	$(UITESTS) ios/Scrollkeeper.xcodeproj Scrollkeeper-iPad ScrollkeeperUITests
 
-# The UI tests that only an iPhone can run; CI runs the UI tests on an iPad, which skips them. Run it before an upload:
-# all must pass, with none skipped. ONLY names other tests, IPAD_SIMULATOR another iPhone.
+# The same UI tests on an iPhone, which CI doesn't have: it runs them on an iPad, where PhoneLayoutUITests skip. Run it
+# before an upload: all must pass, and only the store pictures may skip. ONLY names fewer tests, IPAD_SIMULATOR the
+# iPhone.
 iphone-uitest:
-	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult \
-		ONLY="$${ONLY:-PhoneLayoutUITests}" $(MAKE) ipad-uitest
+	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult $(MAKE) ipad-uitest
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
