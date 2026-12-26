@@ -147,6 +147,8 @@ public final class LibraryStore {
         discardOutdatedMetadata()
         restoreAccounts()
         await finishAccountChange()
+        // Versions up to 2.2.0 left them behind when the account changed.
+        try? await removeTitleIndexes()
         rebuildItems()
         renameFilesSavedUnderPlaceholderNames()
         importFinderTags()

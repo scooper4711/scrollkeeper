@@ -99,6 +99,10 @@ does the same for any title with a PDF.
     them.
 3.6 Before a catalog exists the request is refused with an alert that says to
     sign in.
+3.7 The written indexes are deleted when the library is removed, when another
+    account's titles replace the list, and at every launch. Signing out keeps
+    them, as it keeps the library. One that can't be deleted stops nothing
+    else: Remove Library says so, and the next launch tries again.
 
 ## 4. Status for the requesting app
 
