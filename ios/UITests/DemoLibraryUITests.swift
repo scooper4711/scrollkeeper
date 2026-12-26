@@ -102,32 +102,49 @@ extension XCUIApplication {
     func chooseFilters(_ values: [String], in filter: String) {
         let panel = collectionViews["filter-panel"]
         XCTAssertTrue(panel.waitForExistence(timeout: 10), "the filters didn't open")
+        openFilterSheetFully()
         let row = panel.buttons[filter]
-        for _ in 0..<8 where !row.exists || row.frame.maxY > filterRowsBottom { panel.swipeUp(velocity: .slow) }
+        bringIntoTheClear(row, in: panel)
         row.tap()
         for value in values {
             let choice = panel.buttons[value]
-            for _ in 0..<8 where !choice.waitForExistence(timeout: 1) || choice.frame.maxY > filterRowsBottom {
-                panel.swipeUp(velocity: .slow)
-            }
+            bringIntoTheClear(choice, in: panel)
             choice.tap()
             let selected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: choice)
             XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "\(value) isn't selected")
         }
         XCTAssertTrue(panel.exists, "the filters closed after a choice")
-        // Back to the top, where the next filter is looked for. Game is the first row every library has.
-        let first = panel.buttons["Game"]
-        for _ in 0..<8 where !first.exists || first.frame.minY < filterRowsTop { panel.swipeDown(velocity: .slow) }
+        scrollFiltersToTheTop(panel)
     }
 
-    /// Where the panel's rows are in the clear. A row behind an iPhone's title bar or behind Clear Filters counts as
-    /// hittable, but a tap there misses it.
-    private var filterRowsTop: CGFloat {
+    /// An upright iPhone opens the filters at half its height, where a drag in the list moves the sheet instead.
+    private func openFilterSheetFully() {
         let bar = navigationBars["Filters"]
-        return bar.exists ? bar.frame.maxY : collectionViews["filter-panel"].frame.minY
+        guard bar.exists, bar.frame.minY > frame.height * 0.3 else { return }
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
     }
 
-    private var filterRowsBottom: CGFloat { buttons["filter-panel-clear"].frame.minY }
+    /// Scrolls down to a row until it is above Clear Filters. Behind it, a row counts as hittable, but a tap misses it.
+    private func bringIntoTheClear(_ row: XCUIElement, in panel: XCUIElement) {
+        // A filter just opened takes a moment to show its values.
+        _ = row.waitForExistence(timeout: 1)
+        for _ in 0..<20 {
+            if row.exists, row.frame.maxY <= buttons["filter-panel-clear"].frame.minY { return }
+            panel.scrollDownWithoutCoasting()
+        }
+    }
+
+    /// Where the next filter is looked for. Game is the first row every library has; behind an iPhone's title bar it
+    /// counts as hittable too.
+    private func scrollFiltersToTheTop(_ panel: XCUIElement) {
+        let first = panel.buttons["Game"]
+        let bar = navigationBars["Filters"]
+        for _ in 0..<8 {
+            if first.exists, first.frame.minY >= (bar.exists ? bar.frame.maxY : panel.frame.minY) { return }
+            panel.swipeDown(velocity: .slow)
+        }
+    }
 
     /// Closes the filters: with Done in an iPhone's sheet, with a tap beside the panel on an iPad.
     func closeFilters() {

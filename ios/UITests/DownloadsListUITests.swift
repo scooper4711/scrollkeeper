@@ -97,10 +97,12 @@ extension XCUIApplication {
     func cover(_ title: String) -> XCUIElement {
         buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
     }
+}
 
-    /// Moves the list on by a third of the screen and holds it there. A swipe lets the list coast, and a list
+extension XCUIElement {
+    /// Moves a list on by a third of its height and holds it there. A swipe lets the list coast, and a list
     /// that coasts past the row has dropped it again by the time the row is looked for.
-    private func scrollDownWithoutCoasting() {
+    func scrollDownWithoutCoasting() {
         let lower = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
         let upper = coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         lower.press(forDuration: 0.1, thenDragTo: upper, withVelocity: .default, thenHoldForDuration: 0.3)
