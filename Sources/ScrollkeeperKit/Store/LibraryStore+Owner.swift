@@ -62,6 +62,8 @@ extension LibraryStore {
         await providers[source]?.endSession()
         do {
             try await forgetList(of: source)
+            // A list that can't be deleted doesn't stop the change: the next launch tries again.
+            try? await removeTitleIndexes()
             // Signed out meanwhile: the empty list stays nobody's.
             guard let account = signedInOwner(of: source) else { return }
             try owners.setOwner(account, of: source.rawValue)
@@ -94,7 +96,6 @@ extension LibraryStore {
     private func forgetEntitlements(of source: LibrarySource) async throws {
         syncs[source] = nil
         dropEntitlements(of: source)
-        try await removeTitleIndexes()
         try await saveCatalog()
     }
 
@@ -112,8 +113,9 @@ extension LibraryStore {
         let listed = Set(snapshot.entitlements.filter { $0.source == source }.map(\.resolvedSKU))
         // An empty listing shows no account, and could be a mistake of the store's.
         if !listed.isEmpty { await providers[source]?.forgetLibrary(keeping: listed) }
-        try await removeTitleIndexes()
         try await saveCatalog()
+        // A list that can't be deleted doesn't stop the change: the next launch tries again.
+        try? await removeTitleIndexes()
     }
 
     private func dropEntitlements(of source: LibrarySource) {
@@ -147,7 +149,6 @@ extension LibraryStore {
         rebuildItems()
         // The free titles are in every library.
         downloadMissingBuiltInCovers()
-        try await removeTitleIndexes()
         try await persistNow { try await $0.removeAccountData() }
     }
 

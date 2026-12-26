@@ -59,6 +59,46 @@ import Testing
         #expect(remaining(lists).isEmpty)
     }
 
+    @Test func oneThatCanNotBeDeletedKeepsNothingElseAndIsSaid() async throws {
+        let store = await harness.makeSyncedStore()
+        let lists = try await writeLists(of: store)
+        try setListsDeletable(false)
+        defer { try? setListsDeletable(true) }
+
+        await #expect(throws: SignInFailure(message: LibraryOwners.libraryNotRemoved)) {
+            try await store.removeLibrary(AlsoRemoved())
+        }
+
+        #expect(remaining(lists) == lists)
+        #expect(store.items.isEmpty && !store.hasAnyAccount)
+        let data = harness.environment.dataDirectory
+        let left = try FileManager.default.contentsOfDirectory(atPath: data.path)
+        #expect(!left.contains("catalog.json") && !left.contains("metadata.json"))
+        #expect(!left.contains(LibraryOwners.fileName))
+    }
+
+    @Test(arguments: [LibrarySource.paizo, .driveThruRPG])
+    func oneThatCanNotBeDeletedDoesNotStopAnotherAccount(of source: LibrarySource) async throws {
+        addDriveThruRPG()
+        let store = await harness.makeSyncedStore()
+        let lists = try await writeLists(of: store)
+        try setListsDeletable(false)
+        defer { try? setListsDeletable(true) }
+        provider.library = [FakeProvider.entitlement("Other Book", sku: "DT9")]
+
+        let isPaizo = source == .paizo
+        try await store.signIn(
+            to: source, with: isPaizo ? TwoCustomerPaizo.second : .applicationKey(FakeProvider.acceptedKey)
+        )
+        await store.waitUntilIdle()
+
+        #expect(remaining(lists) == lists)
+        #expect(store.item(id: isPaizo ? "PZO2E" : "DT9") != nil)
+        #expect(store.item(id: isPaizo ? "PZO1E" : "DT1") == nil)
+        #expect(store.syncs[source]?.failure.isEmpty != false)
+        #expect(harness.environment.settings.hasCompletedFullSync(for: source))
+    }
+
     /// Versions up to 2.2.0 left them behind, so the next launch clears them.
     @Test func theNextLaunchRemovesThem() async throws {
         let lists = try await writeLists(of: await harness.makeSyncedStore())
@@ -78,6 +118,12 @@ import Testing
         await store.waitUntilIdle()
 
         #expect(remaining(lists) == lists)
+    }
+
+    private func setListsDeletable(_ isDeletable: Bool) throws {
+        try FileManager.default.setAttributes(
+            [.posixPermissions: isDeletable ? 0o755 : 0o555], ofItemAtPath: harness.environment.sharedDirectory.path
+        )
     }
 
     private func addDriveThruRPG() {

@@ -101,7 +101,8 @@ does the same for any title with a PDF.
     sign in.
 3.7 The written indexes are deleted when the library is removed, when another
     account's titles replace the list, and at every launch. Signing out keeps
-    them, as it keeps the library.
+    them, as it keeps the library. One that can't be deleted stops nothing
+    else: Remove Library says so, and the next launch tries again.
 
 ## 4. Status for the requesting app
 

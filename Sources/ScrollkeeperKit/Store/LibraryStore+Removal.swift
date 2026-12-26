@@ -27,6 +27,8 @@ extension LibraryStore {
             if also.userData { try await removeUserData() }
             try await forgetLibrary()
             try owners.removeAll()
+            // Last, so that a list that can't be deleted keeps nothing else.
+            try await removeTitleIndexes()
             guard left.isEmpty else { throw SignInFailure(message: LibraryOwners.libraryNotRemoved) }
         } catch {
             refreshDownloadedItems()
