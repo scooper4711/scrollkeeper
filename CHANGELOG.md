@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove Library from This Device, under Accounts, for when you give a device away. You choose whether your tags and
   your downloaded files go too.
 - About on iPad and iPhone shows which version you have, and links to where you can reach the author.
+- When one store can't be reached, Try Again beside the message asks only that store, not the others too.
 
 ### Changed
 
@@ -55,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   using it and asks for a new one. Before, it tried the old one again by itself.
 - When Scrollkeeper can't sign in and a new password or key may help, the line that says so has a button that opens
   Accounts.
+- When Paizo turns the connection away, as it does with some VPNs, the message says so, and that your password isn't the
+  reason.
 - When DriveThruRPG doesn't answer, the message no longer says that Paizo's website didn't.
 - On the Mac, a download you delete goes to the Trash, and so does the old one when you update a book or download it
   again. Before, a file of your own in a book's folder was deleted with it. Where there is no Trash, as on some network
