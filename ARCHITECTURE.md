@@ -139,12 +139,12 @@ A subsystem isn't always a module: six of the eight are in `ScrollkeeperKit`, an
 | --- | --- | --- | --- |
 | Screens | selection and layout | the system | main actor |
 | Library | the catalog in memory, one sync for each store, the download queue | Screens, Sharing | main actor |
-| Stores | sessions and tokens, DriveThruRPG's product details, MyMiniFactory's records | Library | an actor for each session, and for each of the two files |
+| Stores | sessions and tokens, DriveThruRPG's product details, MyMiniFactory's records | Library | an actor for each session, for Paizo's storefront, and for each of the two files |
 | Titles | nothing | all but Files | anywhere: values only |
 | Storage | the catalog, tags, choices and update checks on disk | Library, Sharing, Screens | an actor for the JSON files |
 | Files | covers, and the records of earlier accounts | all but Demo | anywhere; unpacking off the main actor |
 | Sharing | the lists for other apps | Library, Screens | main actor; writes run behind it |
-| Demo | a temporary folder | Library, Screens | anywhere |
+| Demo | a temporary folder | Library | anywhere |
 
 ### Library
 
