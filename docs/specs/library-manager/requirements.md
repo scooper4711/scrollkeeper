@@ -103,6 +103,9 @@ once, online or off.
     (Load Library, Reload Entire Library, Check for New Titles, a download,
     Retry or Resume). The status line leads to the accounts when only a
     sign-in helps.
+1.7a Status 403 at the sign-in, as Paizo gives some VPNs, is no refusal: the
+    message says that the connection was turned away, not the password, and the
+    sync doesn't try again by itself (#221).
 1.7b The same goes for a DriveThruRPG application key (#190). Only status 496
     is a refusal. 401, 403, a request to slow down, a server's fault and a
     timeout are not, so none of them locks out a good key. After two tries
@@ -547,7 +550,9 @@ library listing. Field Guide reads two of them for deities' lore.
 17.7 Quick download prefers paizo.com's edition between equally good ones. A DriveThruRPG copy never renames a
      Paizo file: its file name always ends in " (DriveThruRPG)", so it doesn't change when Paizo lists a namesake.
 17.8 The status bar shows each running sync with its store's name; a DriveThruRPG full sync, which has no total,
-     counts the downloads listed and the pages read.
+     counts the downloads listed and the pages read. A sync that failed has Try Again beside its message, which
+     starts only that store's sync, as the kind it was (#221). It isn't offered while only the user can help, as
+     after a refused password. The message stays until that store's next sync, a sign-in or Sign Out.
 17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy
      of a demo Paizo rulebook, found by name in the demo's Paizo store.
 

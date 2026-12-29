@@ -26,6 +26,11 @@ public enum FailureMessage {
         }
     }
 
+    /// True when the same request may well succeed later. A refused or missing account needs the user first.
+    static func isWorthAnotherTry(_ error: Error) -> Bool {
+        !leadsToAccounts(error) || error as? DriveThruError == .signInUnanswered
+    }
+
     /// True when Paizo's pages or answers no longer look the way Scrollkeeper reads them.
     public static func isSiteChange(_ error: Error) -> Bool {
         switch error {

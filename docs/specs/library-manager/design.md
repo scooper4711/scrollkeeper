@@ -125,7 +125,9 @@ and `noteUserRequest()` tells `KeptPassword` that the user asked for something (
 `FailureMessage.text(for:)` turns an error into the sentence Settings and the
 library show (requirement 1.6). A `PayloadError`, an unexpected answer or a
 404/410 from Paizo counts as a site change; a `URLError` for no connection or
-no answer, and a 5xx status, have their own wording; everything else keeps the
+no answer, and a 5xx status, have their own wording. `PaizoSession` turns a 403
+at the sign-in into `PaizoError.turnedAway`; a 403 elsewhere, such as a file link
+that has lapsed, stays a plain status. Everything else keeps the
 error's own description. The site-changed text says to try again first, then points to the App Store.
 
 ### Downloads

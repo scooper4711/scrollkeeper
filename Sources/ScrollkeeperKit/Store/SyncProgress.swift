@@ -11,6 +11,8 @@ public struct SyncProgress: Equatable, Sendable {
     public var failure = ""
     /// Whether only the user can help against the failure, under Accounts.
     public var leadsToAccounts = false
+    /// Whether the failed sync can be started again as it is (`LibraryStore.tryAgain(_:)`).
+    public var canTryAgain = false
     /// A refresh checks pages until one holds nothing new, so it can't tell how far it has to go.
     public var isRefresh = false
     public var pagesChecked = 0
@@ -22,6 +24,7 @@ public struct SyncProgress: Equatable, Sendable {
         let shown = error is CancellationError ? nil : error
         failure = shown.map { FailureMessage.text(for: $0, from: source) } ?? ""
         leadsToAccounts = shown.map(FailureMessage.leadsToAccounts) ?? false
+        canTryAgain = shown.map(FailureMessage.isWorthAnotherTry) ?? false
     }
 
     public var fraction: Double { total > 0 ? min(1, Double(fetched) / Double(total)) : 0 }

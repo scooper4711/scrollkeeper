@@ -8,6 +8,8 @@ public enum PaizoError: Error, Equatable, LocalizedError {
     case keptPasswordRefused
     /// The kept password was sent as often as it may be, and no answer came back.
     case signInUnanswered
+    /// Paizo answered the sign-in with 403, as it does to some VPNs: it says nothing about the password (#221).
+    case turnedAway
     case http(operation: String, status: Int)
     case unexpectedResponse(operation: String)
     case tokenExpired
@@ -24,6 +26,9 @@ public enum PaizoError: Error, Equatable, LocalizedError {
             "Signing in failed: Paizo did not accept the email and password. Update your password under Accounts."
         case .signInUnanswered:
             "Signing in failed: Paizo did not answer. Try again later."
+        case .turnedAway:
+            "Paizo turned this connection away (status 403). It doesn't mean that your password is wrong. If you use "
+                + "a VPN, turn it off and try again, or try again later."
         case let .http(operation, status):
             "\(operation) failed: Paizo answered with status \(status)."
         case let .unexpectedResponse(operation):

@@ -32,19 +32,30 @@ extension LibraryStore {
     /// to the end is listed in full instead: a refresh stops at the first known page, so it would miss the rest.
     public func startRefresh() {
         noteUserRequest()
-        for source in setUpSources {
-            guard let provider = providers[source], environment.settings.hasCompletedFullSync(for: source) else {
-                startFullSync(of: source)
-                continue
+        setUpSources.forEach(startRefresh(of:))
+    }
+
+    /// Starts the source's failed sync again, as the kind it was, and leaves the other stores alone (#221).
+    public func tryAgain(_ source: LibrarySource) {
+        noteUserRequest()
+        if syncs[source]?.isRefresh == true {
+            startRefresh(of: source)
+        } else {
+            startFullSync(of: source)
+        }
+    }
+
+    private func startRefresh(of source: LibrarySource) {
+        guard let provider = providers[source], environment.settings.hasCompletedFullSync(for: source) else {
+            return startFullSync(of: source)
+        }
+        let known = Set(snapshot.entitlements.filter { $0.source == source }.map(\.packageID))
+        let progress = SyncProgress(isRunning: true, total: syncs[source]?.total ?? 0, isRefresh: true)
+        runSync(of: source, from: progress) { store in
+            try await provider.fetchNew(knownIDs: known) { page in
+                await store.merge(page, from: source)
             }
-            let known = Set(snapshot.entitlements.filter { $0.source == source }.map(\.packageID))
-            let progress = SyncProgress(isRunning: true, total: syncs[source]?.total ?? 0, isRefresh: true)
-            runSync(of: source, from: progress) { store in
-                try await provider.fetchNew(knownIDs: known) { page in
-                    await store.merge(page, from: source)
-                }
-                store.environment.settings.markFullSyncCompleted(for: source)
-            }
+            store.environment.settings.markFullSyncCompleted(for: source)
         }
     }
 

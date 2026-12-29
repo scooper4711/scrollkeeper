@@ -85,13 +85,14 @@ public actor PaizoSession {
 
     private func openSignInPage() async throws {
         let loginPage = endpoints.storeURL("/login.php")
-        _ = try await http.send(.get(loginPage)).validated(operation: "Opening Paizo's sign-in page")
+        _ = try await http.send(.get(loginPage)).validatedSignIn(operation: "Opening Paizo's sign-in page")
     }
 
     private func send(_ account: Credentials) async throws -> SignInAnswer {
         let checkLogin = endpoints.storeURL("/login.php", query: [URLQueryItem(name: "action", value: "check_login")])
         let fields = [(name: "login_email", value: account.email), (name: "login_pass", value: account.password)]
-        let response = try await http.send(.postForm(checkLogin, fields: fields)).validated(operation: "Signing in")
+        let response = try await http.send(.postForm(checkLogin, fields: fields))
+            .validatedSignIn(operation: "Signing in")
         return response.finalURL?.path.contains("account.php") == true ? .accepted : .refused(saying: "")
     }
 
@@ -210,6 +211,13 @@ public actor PaizoSession {
             return
         }
         endpoints = endpoints.applying(libraryPageHTML: response.text)
+    }
+}
+
+extension HTTPResponse {
+    fileprivate func validatedSignIn(operation: String) throws -> HTTPResponse {
+        guard statusCode != 403 else { throw PaizoError.turnedAway }
+        return try validated(operation: operation)
     }
 }
 

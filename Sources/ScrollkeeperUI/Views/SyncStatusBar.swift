@@ -43,6 +43,10 @@ struct SyncStatusBar: View {
                 .foregroundStyle(.red)
                 .font(.callout)
         } buttons: {
+            if sync.canTryAgain {
+                Button("Try Again") { store.tryAgain(sync.source) }
+                    .accessibilityLabel("Try Again, \(sync.source.label)")
+            }
             if sync.leadsToAccounts {
                 AccountsButton(openAccounts: openAccounts)
             }
