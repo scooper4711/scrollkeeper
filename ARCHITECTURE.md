@@ -155,7 +155,6 @@ A subsystem isn't always a module: six of the eight are in `ScrollkeeperKit`, an
 flowchart TB
     screens["Screens"] --> store["LibraryStore"]
     store --> provider["LibraryProvider"]
-    store --> grouper["EntitlementGrouper"]
     store --> repository["LibraryRepository"]
 ```
 
@@ -219,7 +218,7 @@ flowchart TB
 
 ### Titles
 
-A pure function turns what the stores list into what the user sees. An arrow means "becomes".
+A pure function, `EntitlementGrouper`, turns what the stores list into what the user sees. An arrow means "becomes".
 
 ```mermaid
 flowchart TB
