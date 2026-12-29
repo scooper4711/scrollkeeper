@@ -104,7 +104,8 @@ once, online or off.
     Retry or Resume). The status line leads to the accounts when only a
     sign-in helps.
 1.7a Status 403 at the sign-in, as Paizo gives some VPNs, is no refusal: the
-    message says that the connection was turned away, not the password (#221).
+    message says that the connection was turned away, not the password, and the
+    sync doesn't try again by itself (#221).
 1.7b The same goes for a DriveThruRPG application key (#190). Only status 496
     is a refusal. 401, 403, a request to slow down, a server's fault and a
     timeout are not, so none of them locks out a good key. After two tries

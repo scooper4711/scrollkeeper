@@ -84,8 +84,9 @@ public struct CatalogSynchronizer: Sendable {
             try Task.checkCancellation()
             do {
                 return try await client.fetchPage(number)
-            } catch is CancellationError {
-                throw CancellationError()
+            } catch let error where error is CancellationError || error as? PaizoError == .turnedAway {
+                // Turned away at the sign-in, a second try would only send the password again (#221).
+                throw error
             } catch {
                 lastError = error
             }

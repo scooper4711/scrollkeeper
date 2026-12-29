@@ -50,8 +50,9 @@ import Testing
     }
 
     /// Paizo's 403 can come for the page or for the sign-in itself. Neither says anything about the password.
-    @Test(arguments: [signInPage, signIn])
-    func aConnectionTurnedAwayIsNoRefusedPassword(at request: String) async {
+    /// The launch and Try Again send the password once each, unless the page before it didn't open.
+    @Test(arguments: [(signInPage, 0), (signIn, 2)])
+    func aConnectionTurnedAwayIsNoRefusedPassword(at request: String, passwordsSent: Int) async {
         turnAway(at: request)
         let store = await harness.makeSyncedStore()
         store.tryAgain(.paizo)
@@ -61,6 +62,7 @@ import Testing
         #expect(paizo?.failure == PaizoError.turnedAway.localizedDescription)
         #expect(paizo?.canTryAgain == true)
         #expect(paizo?.leadsToAccounts == false)
+        #expect(harness.paizo.http.count(of: "check_login") == passwordsSent)
         #expect(!harness.environment.password(of: .paizo).isRefused)
         #expect(harness.environment.password(of: .paizo).email == FakePaizo.account.email)
     }
