@@ -156,7 +156,7 @@ An overview first; the parts with something to show have a diagram below.
 | Subsystem | Responsible for | Not responsible for | Runs on |
 | --- | --- | --- | --- |
 | Screens | windows, menus, opening files, taking links | any decision about the library | main actor |
-| Library | what is shown; accounts, syncs, downloads, tags, choices | how a store answers, how a title is sorted | main actor |
+| Library | what is shown; accounts, syncs, downloads, tags, choices, search and filters | how a store answers, how a title is sorted | main actor |
 | Stores | signing in, listing, download links, product details | keeping the list, deciding when to ask | an actor for each session |
 | Titles | what a title is; grouping and sorting | network, files | anywhere: values only |
 | Storage | the JSON files; where a download belongs | deciding what to save | an actor for the files' reads and writes |
