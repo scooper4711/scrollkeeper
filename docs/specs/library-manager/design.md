@@ -2,7 +2,7 @@
 
 ## Overview
 
-A Swift package with three targets, plus an Xcode project for the iPad app:
+A Swift package with four targets, plus an Xcode project for the iPad app:
 
 | Target | Kind | Contents |
 |---|---|---|

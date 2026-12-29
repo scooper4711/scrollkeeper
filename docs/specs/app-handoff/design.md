@@ -2,23 +2,25 @@
 
 ## Overview
 
-The contract between Scrollkeeper and a requesting app is a small JSON file
-and a URL. Requesting apps do not link `ScrollkeeperKit`; credentials,
+The contract between Scrollkeeper and a requesting app is a JSON file and a
+URL. Requesting apps do not link `ScrollkeeperKit`; credentials,
 downloads and the Paizo rate limits stay inside Scrollkeeper.
 
 ```
 Mapsmith                     Scrollkeeper
- search ── reads ──▶ Application Support/Scrollkeeper/Shared/maps.json
+ search ── reads ──▶ library.json in the shared folder (Library list, below)
  pick   ── opens ──▶ scrollkeeper://open?sku=PZO31005&app=mapsmith
                       → find the title, pick the edition
                       → download through the queue when missing or outdated
                       → NSWorkspace.open(files, withApplicationAt: Mapsmith)
 ```
 
-This document is the source of truth for both formats. Mapsmith's design
+This document is the source of truth for the formats. Mapsmith's design
 refers here.
 
 ## Map index (`Sharing/MapIndex.swift`)
+
+Only Mapsmith 1.1 and earlier read this file; the library list replaced it.
 
 ```json
 {
@@ -153,7 +155,7 @@ The apps that import many titles at once read Scrollkeeper's downloads
 directly; asking for each title through the handoff would be too slow for
 them. In the sandbox that needs a folder both sides may reach:
 
-- **App Group.** Scrollkeeper, Pawn Shop, Field Guide and Turnkeeper get the
+- **App Group.** Scrollkeeper, Mapsmith, Pluck, Pawn Shop, Field Guide and Turnkeeper get the
   `com.apple.security.application-groups` entitlement for one group,
   `<team ID>.io.github.scooper4711.tableside`. On the Mac the identifier must
   start with the team ID, and the apps must be signed by that team; an
