@@ -353,7 +353,7 @@ after a newer one, so a new field needs a default.
 | `Covers` | shared folder | Files | Mapsmith, Pluck |
 | `Files`, the downloads | shared folder, or one the user chose on the Mac | Library | the five apps above |
 | title lists | data folder, `Shared` | Sharing | Pluck, Field Guide |
-| `maps.json` | data folder, `Shared` | Sharing | nobody today; written for Mapsmith 1.1 and earlier |
+| `maps.json` | data folder, `Shared` | Sharing | Mapsmith 1.1 and earlier |
 
 **Elsewhere:**
 
@@ -396,5 +396,5 @@ Before step 2, the way back up from Titles to Stores has to go: `LibrarySource` 
 - **Stores stay in `ScrollkeeperKit` for now.** They are the next to leave if it fills up again. That move takes every
   sign-in with it, so it needs a reason of its own.
 - **`LibraryStore` stays one object.** Its parts share one state, and splitting it would change how the app behaves.
-- **Two things to settle on the way:** `maps.json`, which no app reads anymore, and what becomes of the parked
-  MyMiniFactory code.
+- **Two things to settle on the way:** `maps.json`, which only Mapsmith 1.1 and earlier read, and what becomes of
+  the parked MyMiniFactory code.
