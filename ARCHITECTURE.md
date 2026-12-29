@@ -69,9 +69,12 @@ flowchart TB
 | a list of titles handed over as a file, on the Mac only | Pluck, Field Guide |
 | a title's files, opened in the app that asked, on the Mac only | Mapsmith, Pluck, Field Guide |
 
-It takes links from Mapsmith, Pluck and Field Guide, and no data. The formats are in the
-[app-handoff design](docs/specs/app-handoff/design.md), and how all the apps work together is described in
-[tabletop-kit](https://github.com/scooper4711/tabletop-kit).
+It takes links from Mapsmith, Pluck and Field Guide, and no data. How the apps work together
+is described in tabletop-kit: [the shared folder][folder], [the links][links] and [the title list][title-list].
+
+[folder]: https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder
+[links]: https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links
+[title-list]: https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-title-list-file
 
 ## Dependency graph
 

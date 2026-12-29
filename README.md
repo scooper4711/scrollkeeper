@@ -78,9 +78,8 @@ Starfinder games in person. Like any good toolkit, each one grants a +1 item bon
   characters: their sessions, XP, level, reputation and Fame.
 
 On the Mac, Mapsmith's File › Open from Scrollkeeper… searches the maps you own. Scrollkeeper downloads the one you
-pick, if it is not on disk already, and opens it in Mapsmith. Mapsmith finds your maps in a list Scrollkeeper keeps
-for it (`Shared/maps.json`, titles and SKUs only) and asks for one with a `scrollkeeper://open?sku=…&app=mapsmith`
-link. Scrollkeeper opens files only in the toolkit apps it knows, and only through its normal download queue.
+pick, if it is not on disk already, and opens it in Mapsmith. Mapsmith finds your maps in the library list
+Scrollkeeper shares with the toolkit apps, and asks for one with a `scrollkeeper://open?sku=…&app=mapsmith` link. Scrollkeeper opens files only in the toolkit apps it knows, and only through its normal download queue.
 
 ## Supporting the project
 
@@ -167,6 +166,8 @@ and the iPad each keep their own catalog, tags and downloads.
 | DriveThruRPG product details | `dtrpgproducts.json` beside the catalog |
 
 ## Documentation
+
+How the app is built, with diagrams, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 The requirements and design are in [`docs/specs/library-manager`](docs/specs/library-manager), and those for
 opening titles in other apps in [`docs/specs/app-handoff`](docs/specs/app-handoff).

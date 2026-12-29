@@ -2,23 +2,25 @@
 
 ## Overview
 
-The contract between Scrollkeeper and a requesting app is a small JSON file
-and a URL. Requesting apps do not link `ScrollkeeperKit`; credentials,
+The contract between Scrollkeeper and a requesting app is a JSON file and a
+URL. Requesting apps do not link `ScrollkeeperKit`; credentials,
 downloads and the Paizo rate limits stay inside Scrollkeeper.
 
 ```
 Mapsmith                     Scrollkeeper
- search ── reads ──▶ Application Support/Scrollkeeper/Shared/maps.json
+ search ── reads ──▶ library.json in the shared folder (Library list, below)
  pick   ── opens ──▶ scrollkeeper://open?sku=PZO31005&app=mapsmith
                       → find the title, pick the edition
                       → download through the queue when missing or outdated
                       → NSWorkspace.open(files, withApplicationAt: Mapsmith)
 ```
 
-This document is the source of truth for both formats. Mapsmith's design
+This document is the source of truth for the formats. Mapsmith's design
 refers here.
 
 ## Map index (`Sharing/MapIndex.swift`)
+
+Only Mapsmith 1.1 and earlier read this file; the library list replaced it.
 
 ```json
 {
