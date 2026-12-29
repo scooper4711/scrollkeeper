@@ -153,7 +153,7 @@ The apps that import many titles at once read Scrollkeeper's downloads
 directly; asking for each title through the handoff would be too slow for
 them. In the sandbox that needs a folder both sides may reach:
 
-- **App Group.** Scrollkeeper, Pawn Shop, Field Guide and Turnkeeper get the
+- **App Group.** Scrollkeeper, Mapsmith, Pluck, Pawn Shop, Field Guide and Turnkeeper get the
   `com.apple.security.application-groups` entitlement for one group,
   `<team ID>.io.github.scooper4711.tableside`. On the Mac the identifier must
   start with the team ID, and the apps must be signed by that team; an
