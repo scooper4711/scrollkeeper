@@ -3,15 +3,6 @@
 Read from the code at commit `3985da7`. The details of each part are in the design documents:
 [library-manager](docs/specs/library-manager/design.md) and [app-handoff](docs/specs/app-handoff/design.md).
 
-- [In short](#in-short)
-- [Components](#components)
-- [Dependency graph](#dependency-graph)
-- [Subsystems](#subsystems)
-- [How data moves](#how-data-moves)
-- [Rules that hold it together](#rules-that-hold-it-together)
-- [What is stored where](#what-is-stored-where)
-- [Where it should go](#where-it-should-go)
-
 ## In short
 
 Scrollkeeper lists, sorts and downloads the PDFs a person has bought from Paizo and DriveThruRPG. It is one Swift
@@ -22,46 +13,36 @@ folder, and ask for a title with a link.
 
 ## Components
 
-The app has four parts of its own. An arrow means "calls".
+What Scrollkeeper exchanges with the world around it. An arrow means "gives data to".
 
 ```mermaid
 flowchart TB
-    entry["Entry points: Mac, iOS"] --> ui["ScrollkeeperUI"]
-    ui --> kit["ScrollkeeperKit"]
-    kit --> files["ScrollkeeperFiles"]
+    paizo["Paizo"]
+    dtrpg["DriveThruRPG"]
+    keeper["Scrollkeeper"]
+    shared[("Shared folder")]
+    keychain[("Keychain")]
+    data[("Data folder")]
+    others["Other toolkit apps"]
+    paizo <--> keeper
+    dtrpg <--> keeper
+    keeper <--> others
+    keeper --> shared
+    keeper <--> keychain
+    keeper <--> data
+    shared --> others
 ```
 
-| Part | What it is |
+| Module | What it is |
 | --- | --- |
-| Entry points | one small file each, for the Mac and for iPad and iPhone. They start the same app |
+| Entry points | one small file each, for the Mac and for iPad and iPhone. Both start the same app |
 | `ScrollkeeperUI` | the windows and views |
 | `ScrollkeeperKit` | the library: accounts, stores, titles, downloads |
 | `ScrollkeeperFiles` | what happens to files on disk |
-
-It talks to two stores over the internet. An arrow means "sends requests to".
-
-```mermaid
-flowchart TB
-    kit["ScrollkeeperKit"] --> paizo["Paizo"]
-    kit --> dtrpg["DriveThruRPG"]
-```
-
-On the device it keeps things in three places. An arrow means "writes to".
-
-```mermaid
-flowchart TB
-    kit["ScrollkeeperKit"] --> data["Data folder"]
-    kit --> shared["Shared folder"]
-    kit --> keychain["Keychain"]
-```
-
-Other apps come in by two doors. An arrow means "uses".
-
-```mermaid
-flowchart TB
-    others["Other toolkit apps"] --> shared["Shared folder"]
-    others --> links["scrollkeeper:// links"]
-```
+| `TablesideShared`, from [tabletop-kit](https://github.com/scooper4711/tabletop-kit) | the shared folder, the format of the library list, settings storage |
+| `TablesideAccounts`, from tabletop-kit | credentials, and `KeptPassword`, which decides when a password may be sent |
+| `AppNotices`, from tabletop-kit | About and the licenses |
+| `ZIPFoundation` | unpacking archives |
 
 | Scrollkeeper gives | To |
 | --- | --- |
@@ -69,8 +50,8 @@ flowchart TB
 | a list of titles handed over as a file, on the Mac only | Pluck, Field Guide |
 | a title's files, opened in the app that asked, on the Mac only | Mapsmith, Pluck, Field Guide |
 
-It takes links from Mapsmith, Pluck and Field Guide, and no data. How the apps work together
-is described in tabletop-kit: [the shared folder][folder], [the links][links] and [the title list][title-list].
+It takes links from Mapsmith, Pluck and Field Guide. How the apps work together is described in tabletop-kit:
+[the shared folder][folder], [the links][links] and [the title list][title-list].
 
 [folder]: https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder
 [links]: https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links
@@ -78,48 +59,38 @@ is described in tabletop-kit: [the shared folder][folder], [the links][links] an
 
 ## Dependency graph
 
-Our own modules. An arrow means "imports".
+Which module depends on which. An arrow means "depends on".
 
 ```mermaid
 flowchart TB
-    mac["Scrollkeeper"] --> ui["ScrollkeeperUI"]
-    ios["iOS app target"] --> ui
-    ui --> kit["ScrollkeeperKit"]
-    ui --> files["ScrollkeeperFiles"]
-    kit --> files
+    ScrollkeeperFiles --> ZIPFoundation
+    ScrollkeeperKit --> ScrollkeeperFiles
+    ScrollkeeperKit --> TablesideShared
+    ScrollkeeperKit --> TablesideAccounts
+    ScrollkeeperUI --> ScrollkeeperFiles
+    ScrollkeeperUI --> ScrollkeeperKit
+    ScrollkeeperUI --> TablesideShared
+    ScrollkeeperUI --> TablesideAccounts
+    ScrollkeeperUI --> AppNotices
+    Scrollkeeper --> ScrollkeeperUI
 ```
 
-What `ScrollkeeperUI` imports from outside:
-
-```mermaid
-flowchart TB
-    ui["ScrollkeeperUI"] --> notices["AppNotices"]
-    ui --> shared["TablesideShared"]
-    ui --> accounts["TablesideAccounts"]
-```
-
-What the two below it import from outside:
-
-```mermaid
-flowchart TB
-    kit["ScrollkeeperKit"] --> shared["TablesideShared"]
-    kit --> accounts["TablesideAccounts"]
-    files["ScrollkeeperFiles"] --> zip["ZIPFoundation"]
-```
-
-`TablesideShared`, `TablesideAccounts` and `AppNotices` are packages of
-[tabletop-kit](https://github.com/scooper4711/tabletop-kit). The graphs come from the manifest, except for the iOS app
-target, which is in the Xcode project:
+These lines are the output of this command, without those of the test target, which depends on everything but
+`Scrollkeeper`:
 
 ```sh
-swift package dump-package | jq -r '.targets[] | .name as $t | .dependencies[]
-  | (.byName // .product // .target)[0] as $d | "\($t) -> \($d)"'
+swift package dump-package |
+  jq -r '.targets[] | .name as $from | .dependencies[] | "\($from) --> \((.byName // .product)[0])"'
 ```
+
+`Scrollkeeper` is the Mac app. The iPad and iPhone app isn't in `Package.swift`: it is `ios/Scrollkeeper.xcodeproj`,
+which links `ScrollkeeperUI` and has the UI tests.
 
 ### Inside ScrollkeeperKit
 
 `ScrollkeeperKit` is one module, so the compiler doesn't check who uses whom inside it. Its folders form six groups,
-one above the other. An arrow means "uses". Each group may also use the ones further down.
+one above the other, each a subsystem described below. An arrow means "uses"; a group may also use the ones further
+down.
 
 ```mermaid
 flowchart TB
@@ -151,29 +122,29 @@ flowchart TB
 
 ## Subsystems
 
-An overview first; the parts with something to show have a diagram below.
+A subsystem isn't always a module: six of the eight are in `ScrollkeeperKit`, and Sharing has parts in two.
 
-| Subsystem | Responsible for | Not responsible for | Runs on |
+| Subsystem | Module | Responsible for | Not responsible for |
 | --- | --- | --- | --- |
-| Screens | windows, menus, opening files, taking links | any decision about the library | main actor |
-| Library | what is shown; accounts, syncs, downloads, tags, choices, search and filters | how a store answers, how a title is sorted | main actor |
-| Stores | signing in, listing, download links, product details | keeping the list, deciding when to ask | an actor for each session |
-| Titles | what a title is; grouping and sorting | network, files | anywhere: values only |
-| Storage | the JSON files; where a download belongs | deciding what to save | an actor for the files' reads and writes |
-| Files | archives, covers, Finder tags, the Trash, whose list is there | titles and stores: it knows neither | anywhere |
-| Sharing | the lists for other apps, reading their links | downloading: it asks Library | main actor; writes run behind it |
-| Demo | an invented library | anything real | anywhere |
+| Screens | `ScrollkeeperUI` | windows, menus, opening files | any decision about the library |
+| Library | `ScrollkeeperKit` | what is shown; accounts, syncs, downloads, tags, choices, search and filters | how a store answers, how a title is sorted |
+| Stores | `ScrollkeeperKit` | signing in, listing, download links, product details | keeping the list, deciding when to ask |
+| Titles | `ScrollkeeperKit` | what a title is; grouping and sorting | network, files |
+| Storage | `ScrollkeeperKit` | the JSON files; where a download belongs | deciding what to save |
+| Files | `ScrollkeeperFiles` | archives, covers, Finder tags, the Trash, whose list is there | titles and stores: it knows neither |
+| Sharing | `ScrollkeeperKit`: the lists, what a link says. `ScrollkeeperUI`: taking links and answering them | what other apps get | downloading: it asks Library |
+| Demo | `ScrollkeeperKit` | an invented library | anything real |
 
-| Subsystem | Owns | Called by |
-| --- | --- | --- |
-| Screens | selection and layout | the system |
-| Library | the catalog in memory, one sync for each store, the download queue | Screens |
-| Stores | sessions and tokens, DriveThruRPG's product details, MyMiniFactory's records | Library |
-| Titles | nothing | Library, Stores |
-| Storage | the catalog, tags, choices and update checks on disk | Library, Sharing |
-| Files | covers, and the records of earlier accounts | Library, Storage, Screens |
-| Sharing | the list for other apps | Library, Screens |
-| Demo | a temporary folder | Library |
+| Subsystem | Owns | Used by | Runs on |
+| --- | --- | --- | --- |
+| Screens | selection and layout | the system | main actor |
+| Library | the catalog in memory, one sync for each store, the download queue | Screens, Sharing | main actor |
+| Stores | sessions and tokens, DriveThruRPG's product details, MyMiniFactory's records | Library | an actor for each session, and for each of the two files |
+| Titles | nothing | all but Files | anywhere: values only |
+| Storage | the catalog, tags, choices and update checks on disk | Library, Sharing, Screens | an actor for the JSON files |
+| Files | covers, and the records of earlier accounts | all but Demo | anywhere; unpacking off the main actor |
+| Sharing | the lists for other apps | Library, Screens | main actor; writes run behind it |
+| Demo | a temporary folder | Library, Screens | anywhere |
 
 ### Library
 
@@ -196,16 +167,7 @@ flowchart TB
 
 ### Stores
 
-Each store has a provider, so `LibraryStore` treats them alike. An arrow means "is one of".
-
-```mermaid
-flowchart TB
-    paizo["PaizoProvider"] --> provider["LibraryProvider"]
-    dtrpg["DriveThruProvider"] --> provider
-    mmf["MyMiniFactoryProvider"] --> provider
-```
-
-They can do different things:
+Each store has a `LibraryProvider`, so `LibraryStore` treats them alike. What they can do differs:
 
 | | Paizo | DriveThruRPG | MyMiniFactory |
 | --- | --- | --- | --- |
@@ -214,28 +176,33 @@ They can do different things:
 | Says if a file has changed | for one file | in the list | no |
 | Downloads at once | 5 | 2 | 1 |
 
-**Paizo.** An arrow means "calls".
+How a library is listed. An arrow means "calls".
 
 ```mermaid
 flowchart TB
-    provider["PaizoProvider"] --> sync["CatalogSynchronizer"]
-    sync --> client["LibraryCatalogClient"]
-    client --> session["PaizoSession"]
-    session --> password["KeptPassword"]
+    paizo["PaizoProvider"]
+    psync["CatalogSynchronizer"]
+    pclient["LibraryCatalogClient"]
+    psession["PaizoSession"]
+    dtrpg["DriveThruProvider"]
+    dsync["DriveThruSynchronizer"]
+    products["DriveThruProductCatalog"]
+    dclient["DriveThruCatalogClient"]
+    dsession["DriveThruSession"]
+    password["KeptPassword"]
+    paizo --> psync
+    psync --> pclient
+    pclient --> psession
+    psession --> password
+    dtrpg --> dsync
+    dsync --> products
+    dsync --> dclient
+    products --> dclient
+    dclient --> dsession
+    dsession --> password
 ```
 
-**DriveThruRPG.** An arrow means "calls". The product catalog keeps what it learns, since a book taken off sale can't
-be asked about again.
-
-```mermaid
-flowchart TB
-    provider["DriveThruProvider"] --> sync["DriveThruSynchronizer"]
-    sync --> client["DriveThruCatalogClient"]
-    sync --> products["DriveThruProductCatalog"]
-    products --> client
-    client --> session["DriveThruSession"]
-    session --> password["KeptPassword"]
-```
+`DriveThruProductCatalog` keeps what it learns, since a book taken off sale can't be asked about again.
 
 **MyMiniFactory is parked.** Its provider answers from records on the device and makes no requests. The code that files
 a download for it has no caller in the app today, and Accounts doesn't offer it.
@@ -270,25 +237,30 @@ code, which is why the UI tests run on it.
 
 ## How data moves
 
+In these diagrams a solid arrow is a request or a step, and a dashed one an answer.
+
 ### Checking for new titles
 
 Shown for Paizo. Each store has its own sync, and they run side by side.
 
 ```mermaid
 sequenceDiagram
-    participant L as LibraryStore
-    participant P as Paizo
-    participant D as Disk
-    loop Until nothing is new
-        L->>P: Next page
-        P-->>L: Editions, newest first
-        L->>L: Group and sort
-        L->>D: library.json
+    participant Store as LibraryStore
+    participant Provider as PaizoProvider
+    participant Paizo
+    participant Disk
+    Note over Store: The user checks for new titles
+    Store->>Provider: what is new since these?
+    loop Until a page has nothing new
+        Provider->>Paizo: the next page, newest first
+        Paizo-->>Provider: editions
+        Provider-->>Store: the new ones
+        Store->>Store: group and sort them
+        Store->>Disk: library.json, if it changed
     end
-    L->>D: catalog.json
+    Store->>Disk: catalog.json
 ```
 
-- **`library.json`** is written only when it changed.
 - **Afterward, in the background**, it fetches missing product details and covers, and asks about changes to downloaded
   files, within a daily limit.
 - **If the list was never read to its end**, the same button reads all of it. Only such a full sync drops titles that
@@ -298,37 +270,41 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant L as LibraryStore
-    participant S as Store
-    participant D as Disk
-    L->>L: Wait for a turn
-    L->>S: Ask for a link
-    S-->>L: Link
-    L->>S: Download
-    S-->>D: Partial file
-    L->>D: Move or unpack it
-    L->>D: library.json
+    participant Store as LibraryStore
+    participant Provider as LibraryProvider
+    participant Server as The store's server
+    participant Disk
+    Note over Store: The user chooses Download
+    Store->>Store: wait for a turn
+    Store->>Provider: where is this file?
+    Provider->>Server: ask for a link
+    Server-->>Provider: a link
+    Provider-->>Store: a link
+    Store->>Server: download
+    Server-->>Disk: a partial file
+    Store->>Disk: move or unpack it into place
+    Store->>Disk: library.json
 ```
 
 On the Mac an older copy goes to the Trash.
 
 ### A title another app asks for
 
-This is the Mac.
+On the Mac:
 
 ```mermaid
 sequenceDiagram
-    participant A as Other app
-    participant H as Link handler
-    participant L as LibraryStore
-    A->>H: scrollkeeper://open
-    H->>L: Files for this title?
-    opt Missing or outdated
-        L->>L: Download
-        H-->>A: Progress
+    participant App as Other app
+    participant Handler as HandoffCoordinator
+    participant Store as LibraryStore
+    App->>Handler: a scrollkeeper://open link
+    Handler->>Store: the files of this title?
+    opt Missing or out of date
+        Store->>Store: download it
+        Handler->>App: links that report the progress
     end
-    L-->>H: Files
-    H->>A: Opens them there
+    Store-->>Handler: the files
+    Handler->>App: opens them there
 ```
 
 On the iPad and iPhone the link brings Scrollkeeper forward, which selects the title and downloads it. Nothing is sent
@@ -340,13 +316,15 @@ back: the other app finds the title in the shared list.
 - **`ScrollkeeperKit` never imports `ScrollkeeperUI` or SwiftUI.**
 - **A view never talks to a store's server.** It asks `LibraryStore`.
 - **A new store is a new `LibraryProvider`.**
-- **A kept password or key goes out only through `KeptPassword`.** A lint rule keeps every other way to the Keychain
-  out.
+- **A kept password or key goes out only through `KeptPassword`.**
 - **Tags and choices that can't be read are never written over.**
 - **File paths come from what the store lists**, never from product details that arrive later, so they stay the same. A
   file counts as downloaded when it is where `FileLocator` puts it; there is no other record.
 - **Signing out keeps the list and the files.** The list goes when another account signs in. The files stay until the
   user removes them.
+
+`Package.swift` enforces the first rule and half of the second, and a lint rule the one about passwords. The rest are
+agreements.
 
 ## What is stored where
 
@@ -395,12 +373,16 @@ a sign-in, a download or a stored format. An arrow means "imports".
 
 ```mermaid
 flowchart TB
-    demo["ScrollkeeperDemo"] --> kit["ScrollkeeperKit"]
-    kit --> titles["ScrollkeeperTitles"]
-    titles --> files["ScrollkeeperFiles"]
+    ScrollkeeperUI --> ScrollkeeperDemo
+    ScrollkeeperUI --> ScrollkeeperKit
+    ScrollkeeperUI --> ScrollkeeperTitles
+    ScrollkeeperUI --> ScrollkeeperFiles
+    ScrollkeeperDemo --> ScrollkeeperKit
+    ScrollkeeperDemo --> ScrollkeeperTitles
+    ScrollkeeperKit --> ScrollkeeperTitles
+    ScrollkeeperKit --> ScrollkeeperFiles
+    ScrollkeeperTitles --> ScrollkeeperFiles
 ```
-
-`ScrollkeeperUI` stays on top and imports all four.
 
 | Step | What moves | Why | `ScrollkeeperKit` after it |
 | --- | --- | --- | --- |
