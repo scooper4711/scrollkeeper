@@ -11,6 +11,7 @@ struct TitleTableView: View {
 
     var body: some View {
         content
+            .modifier(NewListWhenNeeded(selection: selection))
             .quickPreview($preview)
     }
 

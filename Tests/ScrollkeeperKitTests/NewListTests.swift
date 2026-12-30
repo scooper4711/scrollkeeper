@@ -1,0 +1,157 @@
+#if os(macOS)
+import AppKit
+@testable import ScrollkeeperKit
+@testable import ScrollkeeperUI
+import SwiftUI
+import Testing
+
+/// Clearing a search froze the Mac's list for seconds and its table for minutes (#226). AppKit doesn't freeze where
+/// nobody is logged in, as on the CI Macs, so these look at what prevents it, not at the time.
+@MainActor
+@Suite struct NewListTests {
+    private let harness = StoreHarness(account: nil)
+
+    @Test func theListIsNewWhenTitlesComeInAndNotWhenTheyOnlyGo() {
+        let store = harness.makeStore(titles: 600)
+        expect(store, isNew: false) { store.query.searchText = "Title 45" }
+        expect(store, isNew: false) { store.query.searchText = "Title 450" }
+        expect(store, isNew: true) { store.query.searchText = "Title 45" }
+        expect(store, isNew: true) { store.query.searchText = "" }
+        expect(store, isNew: false) { store.query.downloadStates = [.downloaded] }
+        expect(store, isNew: true) { store.query.clearFilters() }
+        expect(store, isNew: false) { store.query.scope = .downloaded }
+        expect(store, isNew: true) { store.query.scope = .all }
+    }
+
+    @Test func theListIsNewInAnotherOrderOnly() {
+        let store = harness.makeStore(titles: 600)
+        expect(store, isNew: true) {
+            store.sortOrder = [KeyPathComparator(\LibraryTitle.titleSortKey, order: .reverse)]
+        }
+        expect(store, isNew: false) { store.sortOrder = store.sortOrder }
+    }
+
+    @Test func titlesASyncAddsLeaveTheListAsItIs() {
+        let store = harness.makeStore(titles: 600)
+        expect(store, isNew: false) {
+            store.items = StoreHarness.titles(700)
+            store.refreshVisibleItems()
+        }
+        #expect(store.visibleItems.count == 700)
+    }
+
+    @Test(arguments: [ViewMode.list, .columns])
+    func clearingASearchShowsANewList(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: mode)
+        let whole = try page.shownTable()
+
+        store.query.searchText = "Title 450"
+        #expect(try await page.wait { page.table?.numberOfRows == 1 })
+        #expect(page.table === whole)
+        store.query.searchText = ""
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== whole })
+    }
+
+    /// Only the list: a table takes no selection from outside in a window nobody can see.
+    @Test func theTitleChosenInASearchShowsAgainInTheWholeList() async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: .list)
+        store.query.searchText = "Title 450"
+        #expect(try await page.wait { page.table?.numberOfRows == 1 })
+        try page.shownTable().selectRowIndexes([0], byExtendingSelection: false)
+        #expect(try await page.wait { page.model.selection == "450" })
+
+        store.query.searchText = ""
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.showsSelectedRow })
+        #expect(page.model.selection == "450")
+    }
+
+    private func expect(
+        _ store: LibraryStore, isNew: Bool, at step: SourceLocation = #_sourceLocation, after change: () -> Void
+    ) {
+        let before = store.listNumber
+        change()
+        #expect((store.listNumber != before) == isNew, sourceLocation: step)
+    }
+}
+
+@MainActor @Observable
+private final class ListModel {
+    var selection: LibraryTitle.ID?
+}
+
+private struct ListPage: View {
+    @Bindable var model: ListModel
+    let mode: ViewMode
+
+    var body: some View {
+        if mode == .list {
+            TitleListView(selection: $model.selection)
+        } else {
+            TitleTableView(selection: $model.selection)
+        }
+    }
+}
+
+/// The list or the table in a window of its own.
+@MainActor
+private final class ListWindow {
+    let model = ListModel()
+    private let window: NSWindow
+
+    init(store: LibraryStore, mode: ViewMode) async throws {
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 700), styleMask: [.titled],
+                          backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: ListPage(model: model, mode: mode).environment(store))
+        window.orderBack(nil)
+        try #require(await wait { self.table?.numberOfRows == store.visibleItems.count })
+    }
+
+    isolated deinit {
+        window.close()
+    }
+
+    var table: NSTableView? {
+        func tables(in view: NSView) -> [NSTableView] {
+            (view as? NSTableView).map { [$0] } ?? view.subviews.flatMap(tables)
+        }
+        return window.contentView.flatMap { tables(in: $0).first }
+    }
+
+    func shownTable() throws -> NSTableView {
+        try #require(table)
+    }
+
+    var showsSelectedRow: Bool {
+        guard let table, table.selectedRow >= 0 else { return false }
+        return table.visibleRect.contains(CGPoint(x: 10, y: table.rect(ofRow: table.selectedRow).midY))
+    }
+
+    /// Waits until `isTrue`, for half a minute at most: a busy Mac draws a window late. False if it never is.
+    func wait(until isTrue: () -> Bool) async throws -> Bool {
+        for _ in 0..<600 where !isTrue() { try await Task.sleep(for: .milliseconds(50)) }
+        return isTrue()
+    }
+}
+
+private extension StoreHarness {
+    static func titles(_ count: Int) -> [LibraryTitle] {
+        (0..<count).map { number in
+            var item = LibraryTitle(id: String(number), sku: String(number), title: "Title \(number)", editions: [])
+            item.titleSortKey = String(1000 + number)
+            item.searchText = "title \(number)"
+            return item
+        }
+    }
+
+    /// A store that lists made-up titles, without a sync.
+    func makeStore(titles count: Int) -> LibraryStore {
+        let store = LibraryStore(environment: environment)
+        store.items = Self.titles(count)
+        store.refreshVisibleItems()
+        return store
+    }
+}
+#endif

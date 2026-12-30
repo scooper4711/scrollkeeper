@@ -15,6 +15,7 @@ struct TitleListView: View {
         #else
         .listStyle(.plain)
         #endif
+        .modifier(NewListWhenNeeded(selection: selection))
     }
 }
 

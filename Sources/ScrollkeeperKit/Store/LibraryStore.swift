@@ -69,12 +69,22 @@ public final class LibraryStore {
     }
 
     public var query = LibraryQuery() {
-        didSet { refreshVisibleItems() }
+        didSet {
+            let old = Set(visibleItems.map(\.id))
+            refreshVisibleItems()
+            if !old.isSuperset(of: visibleItems.map(\.id)) { listNumber += 1 }
+        }
     }
 
     public var sortOrder = [KeyPathComparator(\LibraryTitle.titleSortKey)] {
-        didSet { refreshVisibleItems() }
+        didSet {
+            refreshVisibleItems()
+            if sortOrder != oldValue { listNumber += 1 }
+        }
     }
+
+    /// Changes when the Mac needs a new list. Not for titles a sync added: a new list starts at its top.
+    public private(set) var listNumber = 0
 
     let environment: LibraryEnvironment
     /// The sources the app can sign in to, each with what talks to it.
