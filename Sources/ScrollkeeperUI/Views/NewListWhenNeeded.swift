@@ -5,7 +5,8 @@ import SwiftUI
 ///
 /// Moving the few titles a search left back among all the others, or sorting them all, AppKit works through every row
 /// between them: ten seconds for a list of 2,000 titles, minutes for a table (#226). A new one only makes the rows
-/// that show. For one frame there is none: with a new `.id` instead, SwiftUI gives the titles to the old one first.
+/// that show. Between the two there is none for a moment: with a new `.id` instead, SwiftUI gives the titles to the old
+/// one first.
 struct NewListWhenNeeded<Titles: View>: View {
     @Environment(LibraryStore.self) private var store
     let selection: LibraryTitle.ID?
@@ -20,20 +21,13 @@ struct NewListWhenNeeded<Titles: View>: View {
             if shownNumber == store.listNumber {
                 titles(store.visibleItems).task { await showSelection(with: reader) }
             } else {
-                Color.clear.task(id: store.listNumber) { await showNewList() }
+                EmptyMoment { shownNumber = store.listNumber }
+                    .id(store.listNumber)
             }
         }
         #else
         titles(store.visibleItems)
         #endif
-    }
-
-    /// Waits until the window has been drawn without a list. Set at once, SwiftUI would take both steps together and
-    /// keep the old list.
-    private func showNewList() async {
-        try? await Task.sleep(for: .milliseconds(20))
-        guard !Task.isCancelled else { return }
-        shownNumber = store.listNumber
     }
 
     /// A list only estimates the heights of rows that haven't shown, so the row can move while the rows around it are
@@ -48,3 +42,34 @@ struct NewListWhenNeeded<Titles: View>: View {
         }
     }
 }
+
+#if os(macOS)
+/// Nothing, in the place of the list. Says when it is in the window, which is when the old list has left it. Without
+/// waiting for that, SwiftUI takes both steps together and keeps the old list; a fixed time would only be a guess.
+private struct EmptyMoment: NSViewRepresentable {
+    let whenInWindow: @MainActor () -> Void
+
+    func makeNSView(context _: Context) -> ArrivalView { ArrivalView(whenInWindow: whenInWindow) }
+
+    func updateNSView(_: ArrivalView, context _: Context) { /* It says one thing, once. */ }
+
+    final class ArrivalView: NSView {
+        private let whenInWindow: @MainActor () -> Void
+
+        init(whenInWindow: @escaping @MainActor () -> Void) {
+            self.whenInWindow = whenInWindow
+            super.init(frame: .zero)
+        }
+
+        @available(*, unavailable)
+        required init?(coder _: NSCoder) { fatalError("Made in code only") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil else { return }
+            // After SwiftUI's update, in which this is called: a view's state can't change during it.
+            Task { whenInWindow() }
+        }
+    }
+}
+#endif

@@ -54,6 +54,20 @@ import Testing
         #expect(whole.numberOfRows == 1, "The old one froze when it got the titles before the new one did.")
     }
 
+    /// The new list waits for the old one to leave, not for a time that a busy Mac could let pass unused.
+    @Test(arguments: [ViewMode.list, .columns])
+    func aBusyMacShowsANewListToo(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        store.query.searchText = "Title 450"
+        let page = try await ListWindow(store: store, mode: mode)
+        let found = try page.shownTable()
+
+        store.query.searchText = ""
+        usleep(300_000)
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== found })
+        #expect(found.numberOfRows == 1)
+    }
+
     @Test(arguments: [ViewMode.list, .columns])
     func anotherOrderShowsANewList(in mode: ViewMode) async throws {
         let store = harness.makeStore(titles: 600)
