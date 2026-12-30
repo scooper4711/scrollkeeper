@@ -27,7 +27,26 @@ struct NoResultsView: View {
     }
 }
 
-/// Shown while there is no catalog: either no account yet, or the first sync is running.
+/// Why the library lists no titles.
+enum EmptyLibraryReason: Equatable {
+    /// The app has just started and is still reading the library and the accounts, so it can't say more yet (#225).
+    case opening
+    case noAccount
+    case firstSync
+    case noTitles
+
+    @MainActor init(of store: LibraryStore) {
+        if !store.isLoaded {
+            self = .opening
+        } else if !store.hasAnyAccount {
+            self = .noAccount
+        } else {
+            self = store.isSyncing ? .firstSync : .noTitles
+        }
+    }
+}
+
+/// Shown while there is no catalog.
 struct EmptyLibraryView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(LibrarySession.self) private var session
@@ -35,7 +54,10 @@ struct EmptyLibraryView: View {
     let openAccounts: () -> Void
 
     var body: some View {
-        if !store.hasAnyAccount {
+        switch EmptyLibraryReason(of: store) {
+        case .opening:
+            ContentUnavailableView("Opening Your Library", systemImage: "books.vertical")
+        case .noAccount:
             ContentUnavailableView {
                 Label("No Account", systemImage: "person.crop.circle.badge.questionmark")
             } description: {
@@ -50,13 +72,13 @@ struct EmptyLibraryView: View {
                 #endif
                 Button("Try the Demo Library", action: session.startDemo)
             }
-        } else if store.isSyncing {
+        case .firstSync:
             ContentUnavailableView {
                 Label("Loading Your Library", systemImage: "books.vertical")
             } description: {
                 Text("Listing everything you own takes a few minutes. Titles appear here as they arrive.")
             }
-        } else {
+        case .noTitles:
             ContentUnavailableView {
                 Label("No Titles", systemImage: "books.vertical")
             } description: {
