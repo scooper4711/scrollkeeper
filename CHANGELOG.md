@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When a download can't be deleted or can't go to the Trash, Scrollkeeper says why.
 - Scrollkeeper no longer stalls for a moment, again and again during a sync, when you have downloaded zips with hundreds
   of files.
+- Starting the app no longer shows "No Account" for a moment when you have an account.
 
 ## [2.2.0] - 2026-12-19
 

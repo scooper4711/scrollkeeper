@@ -634,7 +634,8 @@ is parked. It signs in and out through `LibraryStore`:
   the Mac's `AppDelegate` and the iPad's app hold one. `startDemo()` replaces the store with one on `demo()`;
   `leaveDemo()` calls the demo store's `endDemo()` (cancels its downloads, removes its temporary data folder) and
   replaces it with one on `live()`. Views, `LibraryCommands` and `HandoffCoordinator` read `session.store` when
-  they need it, so they follow the switch. `EmptyLibraryView` offers **Try the Demo Library** while signed out;
+  they need it, so they follow the switch. `EmptyLibraryView` says
+  "Opening Your Library" until `LibraryStore.isLoaded` (#225), and offers **Try the Demo Library** while signed out;
   `DemoBanner` above the catalog shows while `isDemo`, with **Leave Demo**.
 - **Accounts in the demo** (13.9): `StoreAccountSections` shows `LeaveDemoSection` in place of the accounts. The
   launch argument `-demoAccounts` keeps the demo's accounts on show, for the UI test that signs out.
