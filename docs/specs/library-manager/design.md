@@ -604,9 +604,10 @@ is parked. It signs in and out through `LibraryStore`:
   Field Guide's filters sheet. `LibraryQuery.choiceLabel` words a row as Field Guide's filters do.
 - `ActiveFiltersBar` — which filters are on (`LibraryQuery.activeFilters`), above the titles while any is.
 - `CoverGridView`, `TitleListView`, `TitleTableView` — the three view modes.
-- `NewListWhenNeeded` — on the Mac, makes the list or the table a new one when `LibraryStore.listNumber` changes: the
-  user's search, filters or sidebar brought titles in, or the order changed. Moving the rows of the old one among
-  thousands of others froze the app (#226). It scrolls a new list to the chosen title.
+- `NewListWhenNeeded` — on the Mac, shows the list or the table, and makes a new one when `LibraryStore.listNumber`
+  changes: the user's search, filters or sidebar brought titles in, or the order changed. The old one is gone for one
+  frame before the new one comes, since moving its rows among thousands of others froze the app (#226). A new list
+  scrolls to the chosen title; a new table starts at its top and keeps the column widths.
 - `TitleDetailView` — cover, summary, metadata, editions and their files, tags.
 - `SyncStatusBar` — progress bars for catalog and artwork.
 - `SettingsView` — credentials and download folder.

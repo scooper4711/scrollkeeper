@@ -51,6 +51,17 @@ import Testing
         #expect(page.table === whole)
         store.query.searchText = ""
         #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== whole })
+        #expect(whole.numberOfRows == 1, "The old one froze when it got the titles before the new one did.")
+    }
+
+    @Test(arguments: [ViewMode.list, .columns])
+    func anotherOrderShowsANewList(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: mode)
+        let whole = try page.shownTable()
+
+        store.sortOrder = [KeyPathComparator(\LibraryTitle.titleSortKey, order: .reverse)]
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== whole })
     }
 
     /// Only the list: a table takes no selection from outside in a window nobody can see.

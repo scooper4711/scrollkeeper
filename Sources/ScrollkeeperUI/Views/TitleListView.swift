@@ -3,19 +3,19 @@ import SwiftUI
 
 /// The library as a list with small covers.
 struct TitleListView: View {
-    @Environment(LibraryStore.self) private var store
     @Binding var selection: LibraryTitle.ID?
 
     var body: some View {
-        List(store.visibleItems, selection: $selection) { item in
-            TitleRow(item: item)
+        NewListWhenNeeded(selection: selection) { titles in
+            List(titles, selection: $selection) { item in
+                TitleRow(item: item)
+            }
+            #if os(macOS)
+            .listStyle(.inset(alternatesRowBackgrounds: true))
+            #else
+            .listStyle(.plain)
+            #endif
         }
-        #if os(macOS)
-        .listStyle(.inset(alternatesRowBackgrounds: true))
-        #else
-        .listStyle(.plain)
-        #endif
-        .modifier(NewListWhenNeeded(selection: selection))
     }
 }
 
