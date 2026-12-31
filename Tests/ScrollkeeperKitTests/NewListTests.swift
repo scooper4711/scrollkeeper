@@ -78,6 +78,35 @@ import Testing
         #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== whole })
     }
 
+    @Test(arguments: [ViewMode.list, .columns])
+    func anotherOrderLeavesTheKeyboardInTheList(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: mode)
+        let whole = try page.shownTable()
+        page.giveKeyboard(to: whole)
+
+        for order in [SortOrder.reverse, .forward] {
+            let old = page.table
+            store.sortOrder = [KeyPathComparator(\LibraryTitle.titleSortKey, order: order)]
+            #expect(try await page.wait { page.table != nil && page.table !== old && page.tableHasKeyboard })
+        }
+    }
+
+    @Test(arguments: [ViewMode.list, .columns])
+    func clearingASearchLeavesTheKeyboardWhereItIs(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        store.query.searchText = "Title 450"
+        let page = try await ListWindow(store: store, mode: mode)
+        page.giveKeyboard(to: page.searchField)
+        let found = try page.shownTable()
+
+        store.query.searchText = ""
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== found })
+        // Long enough for a list that would take the keyboard: it does so when it shows.
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(page.searchFieldHasKeyboard)
+    }
+
     /// Only the list: a table takes no selection from outside in a window nobody can see.
     @Test func theTitleChosenInASearchShowsAgainInTheWholeList() async throws {
         let store = harness.makeStore(titles: 600)
@@ -123,6 +152,8 @@ private struct ListPage: View {
 @MainActor
 private final class ListWindow {
     let model = ListModel()
+    /// Stands for the search field in the toolbar.
+    let searchField = NSTextField(frame: NSRect(x: 0, y: 0, width: 80, height: 20))
     private let window: NSWindow
 
     init(store: LibraryStore, mode: ViewMode) async throws {
@@ -130,8 +161,11 @@ private final class ListWindow {
                           backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: ListPage(model: model, mode: mode).environment(store))
+        window.contentView?.addSubview(searchField)
         window.orderBack(nil)
         try #require(await wait { self.table?.numberOfRows == store.visibleItems.count })
+        // The views look for their table in a task of their own. This one queues behind it, as a click would.
+        await Task { /* Nothing to do. */ }.value
     }
 
     isolated deinit {
@@ -144,6 +178,14 @@ private final class ListWindow {
         }
         return window.contentView.flatMap { tables(in: $0).first }
     }
+
+    func giveKeyboard(to view: NSView) {
+        window.makeFirstResponder(view)
+    }
+
+    var tableHasKeyboard: Bool { table != nil && window.firstResponder === table }
+    /// A field that is typed in hands the keyboard to an editor inside it.
+    var searchFieldHasKeyboard: Bool { searchField.currentEditor() != nil }
 
     func shownTable() throws -> NSTableView {
         try #require(table)
