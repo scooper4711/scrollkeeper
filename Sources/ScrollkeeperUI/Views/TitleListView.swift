@@ -27,15 +27,15 @@ struct TitleListView: View {
 /// changes its look or height after it shows.
 @MainActor
 final class LatestBeginnings {
-    private var items: [LibraryTitle] = []
+    private(set) var items: [LibraryTitle] = []
     private var latest = SharedBeginnings(titles: [])
     /// How often they were worked out, for the tests.
     private(set) var count = 0
 
     func beginnings(in items: [LibraryTitle]) -> SharedBeginnings {
-        // Unless the library has changed, these are the same array, which Swift sees without comparing the titles.
+        // Kept also when it is equal: the next time it is the same array, which Swift sees without comparing titles.
+        defer { self.items = items }
         guard items != self.items else { return latest }
-        self.items = items
         latest = SharedBeginnings(titles: items.map(\.title))
         count += 1
         return latest

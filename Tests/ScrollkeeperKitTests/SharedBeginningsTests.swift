@@ -71,4 +71,16 @@ struct SharedBeginningsTests {
         #expect(latest.beginnings(in: Array(items.dropLast())).parts(of: items[0].title) == nil)
         #expect(latest.count == 2)
     }
+
+    /// The store makes a new array also when nothing in it has changed. Compared with an older one, all titles would be
+    /// compared again each time the list is drawn.
+    @MainActor @Test func theNewestArrayIsKeptAlsoWhenItIsEqual() {
+        func library() -> [LibraryTitle] { maps(5).map { LibraryTitle(id: $0, sku: $0, title: $0, editions: []) } }
+        let latest = LatestBeginnings()
+        _ = latest.beginnings(in: library())
+        let newest = library()
+        _ = latest.beginnings(in: newest)
+        #expect(latest.count == 1)
+        #expect(latest.items.withUnsafeBufferPointer(\.baseAddress) == newest.withUnsafeBufferPointer(\.baseAddress))
+    }
 }
