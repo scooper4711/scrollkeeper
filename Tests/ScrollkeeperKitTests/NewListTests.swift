@@ -171,6 +171,23 @@ import Testing
         #expect(page.firstRow == first)
     }
 
+    /// The everyday case: the list stays, and the title chosen in it is among the matches far down.
+    @Test func aSearchInTheWholeListShowsItsFirstMatchAndNotTheChosenTitle() async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: .list)
+        let whole = try page.shownTable()
+        try await page.scrollToTheEnd()
+        whole.selectRowIndexes([499], byExtendingSelection: false)
+        #expect(try await page.wait { page.model.selection == "499" })
+
+        store.query.searchText = "Title 4"
+        #expect(try await page.wait { page.table?.numberOfRows == store.visibleItems.count })
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(page.showsRow(0))
+        #expect(page.table === whole)
+        #expect(page.model.selection == "499")
+    }
+
     /// Its page opens beside the list, and closes again. Only the list: a table takes no selection in a
     /// window nobody can see.
     @Test func lookingAtATitleFoundLeavesTheListWhereItIs() async throws {

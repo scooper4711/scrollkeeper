@@ -50,8 +50,9 @@ struct NewListWhenNeeded<Titles: View>: View {
     /// scrolled to. Not for a query that asks for everything again, nor for titles that a sync adds.
     /// Asks AppKit, since a table doesn't scroll for a `ScrollViewReader`.
     private func showFirstTitle() {
+        guard shownNumber == store.listNumber else { return }
         shownSearch = store.query.searchText
-        guard shownNumber == store.listNumber, store.query != LibraryQuery() else { return }
+        guard store.query != LibraryQuery() else { return }
         shownList.scrollToTop()
     }
 
@@ -64,12 +65,14 @@ struct NewListWhenNeeded<Titles: View>: View {
     }
 
     /// A list only estimates the heights of rows that haven't shown, so the row can move while the rows around it are
-    /// laid out: it is scrolled to again until they have settled. A table doesn't scroll for this.
+    /// laid out: it is scrolled to again until they have settled, or until the user asks for other titles. A table
+    /// doesn't scroll for this.
     private func showSelection(with reader: ScrollViewProxy) async {
         guard let selection else { return }
+        let query = store.query
         let passes = 6
         for _ in 0..<passes {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, store.query == query else { return }
             reader.scrollTo(selection)
             try? await Task.sleep(for: .milliseconds(50))
         }
