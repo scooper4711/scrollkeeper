@@ -24,15 +24,19 @@ import Testing
         expectSame(cases.dates, recorded.dates)
         expectSame(cases.search, recorded.search)
         expectSame(cases.sortKey, recorded.sortKey)
+        expectSame(cases.sharedBeginnings, recorded.sharedBeginnings)
     }
 
     /// The two spellings of é look the same, and an editor may quietly turn one into the other.
-    @Test func theSearchCasesHoldAnAccentAsOneAndAsTwoCharacters() {
+    @Test func theCasesHoldAnAccentAsOneAndAsTwoCharacters() {
         let combiningAcute: Unicode.Scalar = "\u{301}"
         let titles = cases.search.map(\.input.entitlement.displayName.unicodeScalars)
         let searches = cases.search.map(\.input.search.unicodeScalars)
+        let libraries = cases.sharedBeginnings.flatMap(\.input.titles).map(\.unicodeScalars)
+        let beginnings = cases.sharedBeginnings.flatMap { $0.expected ?? [] }
+            .compactMap { $0?.beginning.unicodeScalars }
 
-        for texts in [titles, searches] {
+        for texts in [titles, searches, libraries, beginnings] {
             #expect(texts.contains { $0.contains(combiningAcute) })
             #expect(texts.contains { $0.contains("\u{E9}") })
         }

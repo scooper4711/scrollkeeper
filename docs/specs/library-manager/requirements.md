@@ -237,6 +237,13 @@ once, online or off.
 
 6.1 The app offers three views of the catalog: cover thumbnails, a list, and a
     column view (table).
+6.1a When five or more different titles of the library share a beginning, such
+    as "Pathfinder Flip-Mat Classics", the list shows it in small text on a line
+    of its own above the rest of the title (#229). The beginning ends at the
+    first colon or before the first number ("#163"), whichever comes first. It
+    is counted in the whole library, so a title looks the same during a search
+    or with a filter set. A long title takes up to two lines, with or without a
+    shared beginning, and all it needs at the accessibility text sizes. Sorting, the search and VoiceOver use the whole title.
 6.2 The column view can be sorted by clicking a column header. The chosen sort
     order also applies to the other two views.
 6.3 A search field filters titles as the user types. It matches the title, SKU,

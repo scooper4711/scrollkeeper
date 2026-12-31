@@ -3787,6 +3787,519 @@
       "name" : "field: game"
     }
   ],
+  "sharedBeginnings" : [
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "five titles"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower"
+        ]
+      },
+      "name" : "four titles are too few"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: Cellar"
+        ]
+      },
+      "name" : "the same title twice counts once"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "ATLAS flip-mat:  cellar"
+        ]
+      },
+      "name" : "titles that differ only in case or spaces count once"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#1: Part 1"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#2: Part 2"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#3: Part 3"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#4: Part 4"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#5: Part 5"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Path #1: Part 1",
+          "Atlas Path #2: Part 2",
+          "Atlas Path #3: Part 3",
+          "Atlas Path #4: Part 4",
+          "Atlas Path #5: Part 5"
+        ]
+      },
+      "name" : "a number sign before the colon"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Set #2: Extra"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: Set #2: Extra"
+        ]
+      },
+      "name" : "a colon before the number sign"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#1: Part 1"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#2: Part 2"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#3: Part 3"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#4: Part 4"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "The Whole Saga"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Path #1: Part 1",
+          "Atlas Path #2: Part 2",
+          "Atlas Path #3: Part 3",
+          "Atlas Path #4: Part 4",
+          "Atlas Path: The Whole Saga"
+        ]
+      },
+      "name" : "numbered or not, the beginning is the same"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "ATLAS FLIP-MAT",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "ATLAS FLIP-MAT: Bridge"
+        ]
+      },
+      "name" : "a beginning that differs only in case"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas  Flip-Mat",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas  Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "a beginning that differs only in spaces, one a no-break space"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "a no-break space after the colon"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "ATLAS ISLES",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "ATLAS ISLES",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Isles",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Isles",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas Isles",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "ATLAS ISLES: Cellar",
+          "ATLAS ISLES: Harbor",
+          "Atlas Isles: Mill",
+          "Atlas Isles: Tower",
+          "Atlas Isles: Bridge"
+        ]
+      },
+      "name" : "case: a capital I, whatever the language of the device"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlás Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "an accent makes another beginning"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip Mat: Bridge"
+        ]
+      },
+      "name" : "punctuation makes another beginning"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#1"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#2"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#3"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#4"
+        },
+        {
+          "beginning" : "Atlas Path",
+          "rest" : "#5"
+        },
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Path #1",
+          "Atlas Path #2",
+          "Atlas Path #3",
+          "Atlas Path #4",
+          "Atlas Path #5",
+          "Atlas Path #½",
+          "Atlas Path #٣"
+        ]
+      },
+      "name" : "digit: only 0 to 9 follow the number sign"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: "
+        ]
+      },
+      "name" : "nothing after the place: whole, and not counted"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas Flip-Mat",
+          "rest" : "Bridge"
+        },
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat: Bridge",
+          ": Atlas Flip-Mat: Quarry"
+        ]
+      },
+      "name" : "nothing before the place: whole at once, the next place is not tried"
+    },
+    {
+      "expected" : [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Flip-Mat: Cellar",
+          "Atlas Flip-Mat: Harbor",
+          "Atlas Flip-Mat: Mill",
+          "Atlas Flip-Mat: Tower",
+          "Atlas Flip-Mat:Bridge"
+        ]
+      },
+      "name" : "a colon without a space does not split"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlés Flip-Mat: Cellar",
+          "Atlés Flip-Mat: Harbor",
+          "Atlés Flip-Mat: Mill",
+          "Atlés Flip-Mat: Tower",
+          "Atlés Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "an accent as one character or as two makes no difference"
+    }
+  ],
   "sortKey" : [
     {
       "expected" : "bounty #000010",
