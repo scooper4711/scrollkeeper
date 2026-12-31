@@ -4264,6 +4264,40 @@
         ]
       },
       "name" : "a colon without a space does not split"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlés Flip-Mat",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlés Flip-Mat: Cellar",
+          "Atlés Flip-Mat: Harbor",
+          "Atlés Flip-Mat: Mill",
+          "Atlés Flip-Mat: Tower",
+          "Atlés Flip-Mat: Bridge"
+        ]
+      },
+      "name" : "an accent as one character or as two makes no difference"
     }
   ],
   "sortKey" : [
