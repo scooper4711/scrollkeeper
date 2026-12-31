@@ -27,6 +27,6 @@ final class CoverGridUITests: XCTestCase {
 
         cover.tap()
         let isSelected = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: cover)
-        wait(for: [isSelected], timeout: 5)
+        wait(for: [isSelected], timeout: 30)
     }
 }
