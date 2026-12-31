@@ -2,6 +2,7 @@ import ScrollkeeperKit
 import SwiftUI
 
 /// Shows the Mac's list or table, and makes it a new one when the store asks for it, scrolled to the chosen title.
+/// A search, a filter or a choice in the sidebar starts at its first title.
 ///
 /// Moving the few titles a search left back among all the others, or sorting them all, AppKit works through every row
 /// between them: ten seconds for a list of 2,000 titles, minutes for a table (#226). A new one only makes the rows
@@ -15,7 +16,9 @@ struct NewListWhenNeeded<Titles: View>: View {
     /// The store's `listNumber` that the list on screen was made for.
     @State private var shownNumber: Int?
     #if os(macOS)
-    @State private var keyboard = ListKeyboard()
+    /// The search the list on screen was last scrolled for; none before the first list.
+    @State private var shownSearch: String?
+    @State private var shownList = ShownList()
     #endif
 
     var body: some View {
@@ -23,10 +26,11 @@ struct NewListWhenNeeded<Titles: View>: View {
         ScrollViewReader { reader in
             if shownNumber == store.listNumber {
                 titles(store.visibleItems)
-                    .background(TableBehind { keyboard.listShows($0) })
-                    .task { await showSelection(with: reader) }
+                    .background(TableBehind { shownList.listShows($0) })
+                    .onChange(of: store.query) { showFirstTitle() }
+                    .task { await showStart(with: reader) }
             } else {
-                EmptyMoment(listLeaves: keyboard.listLeaves) { shownNumber = store.listNumber }
+                EmptyMoment(listLeaves: shownList.listLeaves) { shownNumber = store.listNumber }
                     .id(store.listNumber)
             }
         }
@@ -35,24 +39,52 @@ struct NewListWhenNeeded<Titles: View>: View {
         #endif
     }
 
+    #if os(macOS)
+    /// A new list is at its top already, where another search belongs.
+    private func showStart(with reader: ScrollViewProxy) async {
+        guard !isNewSearch() else { return }
+        await showSelection(with: reader)
+    }
+
+    /// A search or a filter that only takes titles out keeps the list, and with it the place far down that it was
+    /// scrolled to. Not for a query that asks for everything again, nor for titles that a sync adds.
+    /// Asks AppKit, since a table doesn't scroll for a `ScrollViewReader`.
+    private func showFirstTitle() {
+        guard shownNumber == store.listNumber else { return }
+        shownSearch = store.query.searchText
+        guard store.query != LibraryQuery() else { return }
+        shownList.scrollToTop()
+    }
+
+    /// Whether the search has changed since the list was last scrolled. Clearing it isn't a new search, and neither is
+    /// the one that was there before this view: a change from list to table keeps the chosen title in sight.
+    private func isNewSearch() -> Bool {
+        let search = store.query.searchText
+        defer { shownSearch = search }
+        return shownSearch != nil && search != shownSearch && !search.isEmpty
+    }
+
     /// A list only estimates the heights of rows that haven't shown, so the row can move while the rows around it are
-    /// laid out: it is scrolled to again until they have settled. A table doesn't scroll for this.
+    /// laid out: it is scrolled to again until they have settled, or until the user asks for other titles. A table
+    /// doesn't scroll for this.
     private func showSelection(with reader: ScrollViewProxy) async {
         guard let selection else { return }
+        let query = store.query
         let passes = 6
         for _ in 0..<passes {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, store.query == query else { return }
             reader.scrollTo(selection)
             try? await Task.sleep(for: .milliseconds(50))
         }
     }
+    #endif
 }
 
 #if os(macOS)
-/// Gives the new list the keyboard when the old one had it, so that the arrow keys still move through the titles after
-/// a sort. The search field keeps it when a search is cleared.
+/// The AppKit table of the list on screen. Gives the new list the keyboard when the old one had it, so that the arrow
+/// keys still move through the titles after a sort. The search field keeps it when a search is cleared.
 @MainActor
-private final class ListKeyboard {
+private final class ShownList {
     private weak var table: NSTableView?
     private var newListGetsIt = false
 
@@ -69,6 +101,12 @@ private final class ListKeyboard {
         // The window itself has it when nothing else took it in between.
         guard newListGetsIt, let window = table.window, window.firstResponder === window else { return }
         window.makeFirstResponder(table)
+    }
+
+    /// Does nothing when the first row is in sight.
+    func scrollToTop() {
+        guard let table, table.numberOfRows > 0 else { return }
+        table.scrollRowToVisible(0)
     }
 }
 

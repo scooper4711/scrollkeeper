@@ -262,6 +262,10 @@ once, online or off.
     offers to clear them, and VoiceOver hears how many on the filter button.
 6.4a When the search and filters match nothing and a filter is set, the empty
     view offers to clear the filters and the filter button pulses briefly.
+6.4c On the Mac, a search always shows its first match, wherever the list was scrolled to before and also when the
+    chosen title is among the matches. A filter or a choice in the sidebar that only takes titles out starts at the
+    first title too. One that brings titles in, and clearing a search or a filter, shows the chosen title in the list
+    view. Titles that a sync adds don't scroll the list.
 6.4b Holding the pointer over a title in the cover or list view shows quick
     actions, and a right-click (or a long press on the iPad) offers the same in
     every view:
