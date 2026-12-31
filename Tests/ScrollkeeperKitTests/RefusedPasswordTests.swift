@@ -5,7 +5,7 @@ import Testing
 
 /// A password Paizo has refused is not sent again by itself: a few refusals can lock the account.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct RefusedPasswordTests {
+@Suite(.hangLimit) struct RefusedPasswordTests {
     private let harness = StoreHarness()
 
     @Test func oneLaunchWithAnIncompleteListSendsItOnce() async {

@@ -5,7 +5,7 @@ import Testing
 
 /// A DriveThruRPG key that was refused is not sent again by itself (#190), and only a refusal counts as one.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct RefusedKeyTests {
+@Suite(.hangLimit) struct RefusedKeyTests {
     private let harness = StoreHarness(account: nil)
     private let credentials = MemoryCredentialStore(.applicationKey(FakeDriveThru.key))
     private let fake: FakeDriveThru

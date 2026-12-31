@@ -7,7 +7,7 @@ import Testing
 
 /// Remove Library from This Device (#185): what goes, and that the rest goes only when it was chosen.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct RemoveLibraryTests {
+@Suite(.hangLimit) struct RemoveLibraryTests {
     private let harness = StoreHarness()
     private let paizo: TwoCustomerPaizo
     private let provider = FakeProvider(library: [FakeProvider.entitlement("Third Party Book", sku: "DT1")])

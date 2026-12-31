@@ -6,7 +6,7 @@ import Testing
 /// Paizo may refuse a password without the app hearing of it. So after two sign-ins without an answer, the kept
 /// password waits until the user asks for something, and then goes out once more (tabletop-kit#262).
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct LostAnswerTests {
+@Suite(.hangLimit) struct LostAnswerTests {
     private let harness = StoreHarness()
 
     @Test func aLaunchSendsItAtMostTwice() async {

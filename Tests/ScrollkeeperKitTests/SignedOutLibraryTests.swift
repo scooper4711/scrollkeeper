@@ -6,7 +6,7 @@ import Testing
 
 /// The library after Sign Out (#185): it shows, its downloads open, and nothing is asked of the store.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct SignedOutLibraryTests {
+@Suite(.hangLimit) struct SignedOutLibraryTests {
     private let harness = StoreHarness()
 
     @Test func aLaunchWhileSignedOutAsksNothing() async throws {
