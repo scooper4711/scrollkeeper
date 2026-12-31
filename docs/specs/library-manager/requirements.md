@@ -559,7 +559,9 @@ library listing. Field Guide reads two of them for deities' lore.
 17.8 The status bar shows each running sync with its store's name; a DriveThruRPG full sync, which has no total,
      counts the downloads listed and the pages read. A sync that failed has Try Again beside its message, which
      starts only that store's sync, as the kind it was (#221). It isn't offered while only the user can help, as
-     after a refused password. The message stays until that store's next sync, a sign-in or Sign Out.
+     after a refused password. The message stays until that store's next sync, a sign-in or Sign Out. Stores that
+     failed with the same words, as when the device is offline, share one message, and its Try Again asks each of
+     them (#232). A failure that leads to Accounts is never shared.
 17.9 The demo library is signed in to both stores: its DriveThruRPG part adds a third-party adventure and a copy
      of a demo Paizo rulebook, found by name in the demo's Paizo store.
 

@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remove Library from This Device, under Accounts, for when you give a device away. You choose whether your tags and
   your downloaded files go too.
 - About on iPad and iPhone shows which version you have, and links to where you can reach the author.
-- When one store can't be reached, Try Again beside the message asks only that store, not the others too.
+- When one store can't be reached, Try Again beside the message asks only that store, not the others too. When no
+  store can be reached, as when you're offline, there is one message for all of them.
 
 ### Changed
 

@@ -1,8 +1,8 @@
 import ScrollkeeperKit
 import SwiftUI
 
-/// Progress of each store's sync and of the artwork fetch, what went to the Trash and what an earlier account left,
-/// shown along the bottom of the window.
+/// Progress of each store's sync, or why it failed, progress of the artwork fetch, what went to the Trash and what an
+/// earlier account left, shown along the bottom of the window.
 struct SyncStatusBar: View {
     @Environment(LibraryStore.self) private var store
     let openAccounts: () -> Void
@@ -10,11 +10,11 @@ struct SyncStatusBar: View {
     var body: some View {
         if !store.visibleSyncs.isEmpty || store.artwork.isRunning || !store.trashNotices.isEmpty || tellsOfFormerFiles {
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(store.visibleSyncs, id: \.source) { sync in
-                    if sync.progress.isRunning {
-                        catalogProgress(sync.progress)
+                ForEach(SyncRow.rows(for: store.visibleSyncs.map(\.progress))) { row in
+                    if row.progress.isRunning {
+                        catalogProgress(row.progress)
                     } else {
-                        failure(of: sync.progress)
+                        failure(in: row)
                     }
                 }
                 if store.artwork.isRunning {
@@ -37,17 +37,17 @@ struct SyncStatusBar: View {
 
     private var tellsOfFormerFiles: Bool { store.tellsOfFormerFiles && !store.formerFiles.isEmpty }
 
-    private func failure(of sync: SyncProgress) -> some View {
+    private func failure(in row: SyncRow) -> some View {
         NoticeLayout {
-            Label(sync.failure, systemImage: "exclamationmark.triangle")
+            Label(row.progress.failure, systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.red)
                 .font(.callout)
         } buttons: {
-            if sync.canTryAgain {
-                Button("Try Again") { store.tryAgain(sync.source) }
-                    .accessibilityLabel("Try Again, \(sync.source.label)")
+            if row.progress.canTryAgain {
+                Button("Try Again") { row.sources.forEach(store.tryAgain) }
+                    .accessibilityLabel(row.tryAgainLabel)
             }
-            if sync.leadsToAccounts {
+            if row.progress.leadsToAccounts {
                 AccountsButton(openAccounts: openAccounts)
             }
         }
