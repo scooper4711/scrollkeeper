@@ -1,5 +1,6 @@
 import Foundation
 @testable import ScrollkeeperKit
+@testable import ScrollkeeperUI
 
 /// The cases of `Tests/RuleCases/rules.json`: what goes into each rule and all that comes out. Scrollkeeper for Android
 /// tests its port against the same file, so a changed rule shows there too.
@@ -11,6 +12,7 @@ struct RuleCases: Codable {
     var dates: [RuleCase<DateInput, String>]
     var search: [RuleCase<SearchInput, Bool>]
     var sortKey: [RuleCase<TitleInput, String>]
+    var sharedBeginnings: [RuleCase<LibraryTitlesInput, [TitleParts?]>]
 
     static let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appending(path: "RuleCases/rules.json")
@@ -28,7 +30,8 @@ struct RuleCases: Codable {
             group: group.map { $0.recorded { $0.result } },
             dates: dates.map { $0.recorded { $0.result } },
             search: search.map { $0.recorded { $0.result } },
-            sortKey: sortKey.map { $0.recorded { LibraryTitle.naturalSortKey($0.title) } }
+            sortKey: sortKey.map { $0.recorded { LibraryTitle.naturalSortKey($0.title) } },
+            sharedBeginnings: sharedBeginnings.map { $0.recorded { $0.result } }
         )
     }
 }
@@ -134,6 +137,23 @@ struct TitleInput: Codable {
             baseTitle: TitleNormalizer.baseTitle(title), comparisonKey: TitleNormalizer.comparisonKey(title)
         )
     }
+}
+
+/// All titles of a library. The result has each one's two parts in the same order, null for one that stays whole.
+struct LibraryTitlesInput: Codable {
+    var titles: [String]
+
+    var result: [TitleParts?] {
+        let beginnings = SharedBeginnings(titles: titles)
+        return titles.map { title in
+            beginnings.parts(of: title).map { TitleParts(beginning: $0.beginning, rest: $0.rest) }
+        }
+    }
+}
+
+struct TitleParts: Codable, Equatable {
+    var beginning: String
+    var rest: String
 }
 
 struct NormalizedTitle: Codable, Equatable {

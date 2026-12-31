@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When many titles start the same way, such as "Pathfinder Flip-Mat Classics", the list shows that part in small text
+  above the rest of the title, so you see at once which one it is. Long titles take two lines.
 - On the Mac, About is only in the Scrollkeeper menu, no longer in Settings too. It now has the software licenses.
 - When Paizo's answer can't be read, Scrollkeeper says to try again in a few minutes before suggesting that
   Paizo's website has changed.
