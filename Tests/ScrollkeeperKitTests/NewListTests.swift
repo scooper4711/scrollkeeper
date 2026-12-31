@@ -107,6 +107,21 @@ import Testing
         #expect(page.searchFieldHasKeyboard)
     }
 
+    /// A table that kept every row it has shown took seconds to leave after a long scroll. If this fails on a new
+    /// macOS, see `useOneRowHeight`.
+    @Test func theTableKeepsOnlyTheRowsAroundTheVisibleOnes() async throws {
+        let page = try await ListWindow(store: harness.makeStore(titles: 600), mode: .columns)
+        #expect(try page.shownTable().usesAutomaticRowHeights == false)
+        try await page.scrollToTheEnd()
+        #expect(try page.keptRows() < 100)
+    }
+
+    /// The rows of the list may differ in height, so it must never get the table's one height.
+    @Test func theListKeepsAHeightForEachRow() async throws {
+        let page = try await ListWindow(store: harness.makeStore(titles: 600), mode: .list)
+        #expect(try page.shownTable().usesAutomaticRowHeights)
+    }
+
     /// Only the list: a table takes no selection from outside in a window nobody can see.
     @Test func theTitleChosenInASearchShowsAgainInTheWholeList() async throws {
         let store = harness.makeStore(titles: 600)
@@ -177,6 +192,19 @@ private final class ListWindow {
             (view as? NSTableView).map { [$0] } ?? view.subviews.flatMap(tables)
         }
         return window.contentView.flatMap { tables(in: $0).first }
+    }
+
+    /// In steps, so that every row shows on the way.
+    func scrollToTheEnd() async throws {
+        let table = try shownTable()
+        for top in stride(from: 0, to: table.bounds.height, by: 500) {
+            table.scroll(CGPoint(x: 0, y: top))
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    func keptRows() throws -> Int {
+        try shownTable().subviews.count { $0 is NSTableRowView }
     }
 
     func giveKeyboard(to view: NSView) {
