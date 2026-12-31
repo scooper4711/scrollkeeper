@@ -5,7 +5,7 @@ import TablesideAccounts
 
 /// What a second store's sync and sign-out must never do to the other store's library.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct MultipleSourceSignOutTests {
+@Suite(.hangLimit) struct MultipleSourceSignOutTests {
     private let harness = StoreHarness()
     private let store2 = FakeProvider(library: [FakeProvider.entitlement("Third Party Book", sku: "DT1")])
 

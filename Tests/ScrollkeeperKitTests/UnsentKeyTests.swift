@@ -5,7 +5,7 @@ import Testing
 
 /// A DriveThruRPG key that never left the device doesn't count as sent (tabletop-kit#295).
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct UnsentKeyTests {
+@Suite(.hangLimit) struct UnsentKeyTests {
     private let harness = StoreHarness(account: nil)
     private let fake: FakeDriveThru
 

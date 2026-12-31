@@ -6,7 +6,7 @@ import Testing
 
 /// The lists of titles written for other apps (`scrollkeeper://index`) go with the library they were made from.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct ForgottenTitleIndexTests {
+@Suite(.hangLimit) struct ForgottenTitleIndexTests {
     private let harness = StoreHarness()
     private let paizo: TwoCustomerPaizo
     private let provider = FakeProvider(library: [FakeProvider.entitlement("Third Party Book", sku: "DT1")])

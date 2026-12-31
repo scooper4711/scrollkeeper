@@ -5,7 +5,7 @@ import Testing
 
 /// Try Again starts only the store that failed (#221), and a connection Paizo turns away is no wrong password.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct TryAgainTests {
+@Suite(.hangLimit) struct TryAgainTests {
     private let harness = StoreHarness()
     private let listing = "GET \(FakeDriveThru.api)order_products?"
 

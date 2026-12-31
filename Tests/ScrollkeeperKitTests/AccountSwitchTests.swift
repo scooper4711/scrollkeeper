@@ -5,7 +5,7 @@ import Testing
 
 /// Signing in as another Paizo customer (#151): the new account's library replaces the old one's, never mixes with it.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct AccountSwitchTests {
+@Suite(.hangLimit) struct AccountSwitchTests {
     private let harness = StoreHarness()
     private let paizo: TwoCustomerPaizo
 
@@ -71,7 +71,7 @@ import Testing
 }
 
 /// The session's token belongs to the customer signed in last.
-@Suite(.timeLimit(.minutes(1))) struct PaizoSessionAccountTests {
+@Suite(.hangLimit) struct PaizoSessionAccountTests {
     private let paizo = TwoCustomerPaizo()
 
     @Test func signingInAsAnotherCustomerDropsTheCachedToken() async throws {

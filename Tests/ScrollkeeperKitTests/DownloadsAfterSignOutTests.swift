@@ -5,7 +5,7 @@ import Testing
 
 /// Finished downloads are the user's: neither Sign Out nor another account removes them.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct DownloadsAfterSignOutTests {
+@Suite(.hangLimit) struct DownloadsAfterSignOutTests {
     private let harness = StoreHarness()
 
     @Test func signingOutAndInAgainFindsTheDownloadWithoutFetchingItAgain() async throws {

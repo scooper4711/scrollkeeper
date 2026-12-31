@@ -6,7 +6,7 @@ import Testing
 
 /// The offer to remove what an earlier Paizo account downloaded (#185): never without asking, and never anything else.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct FormerFilesOfferTests {
+@Suite(.hangLimit) struct FormerFilesOfferTests {
     private let harness = StoreHarness()
     private let paizo: TwoCustomerPaizo
     private var data: URL { harness.environment.dataDirectory }
