@@ -7,8 +7,9 @@ import Testing
 
 /// Clearing a search froze the Mac's list for seconds and its table for minutes (#226). AppKit doesn't freeze where
 /// nobody is logged in, as on the CI Macs, so these look at what prevents it, not at the time.
+/// One after another: their windows keep the main thread busy, and between two of them the other tests get a turn.
 @MainActor
-@Suite struct NewListTests {
+@Suite(.serialized) struct NewListTests {
     private let harness = StoreHarness(account: nil)
 
     @Test func theListIsNewWhenTitlesComeInAndNotWhenTheyOnlyGo() {
