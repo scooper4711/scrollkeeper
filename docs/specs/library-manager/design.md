@@ -604,6 +604,9 @@ is parked. It signs in and out through `LibraryStore`:
   Field Guide's filters sheet. `LibraryQuery.choiceLabel` words a row as Field Guide's filters do.
 - `ActiveFiltersBar` — which filters are on (`LibraryQuery.activeFilters`), above the titles while any is.
 - `CoverGridView`, `TitleListView`, `TitleTableView` — the three view modes.
+- `SharedBeginnings` — the title beginnings five or more titles share (6.1a), worked out for all titles at once. It
+  imports only Foundation. `TitleListView` keeps them in `LatestBeginnings`, which works them out again only when
+  `LibraryStore.items` changes; a row gets its own title's two parts.
 - `NewListWhenNeeded` — on the Mac, shows the list or the table, and makes a new one when `LibraryStore.listNumber`
   changes: the user's search, filters or sidebar brought titles in, or the order changed. The old one leaves
   the window before the new one is made, since moving its rows among thousands of others froze the app (#226). A new list
