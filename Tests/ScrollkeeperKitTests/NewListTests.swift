@@ -108,7 +108,8 @@ import Testing
     }
 
     /// A table that kept every row it has shown took seconds to leave after a long scroll. If this fails on a new
-    /// macOS, see `useOneRowHeight`.
+    /// macOS, see `useOneRowHeight`. Where nobody is logged in, as on the CI Macs, the rows may never be made: there
+    /// only the first line says something, and the count is proof on a Mac with a screen.
     @Test func theTableKeepsOnlyTheRowsAroundTheVisibleOnes() async throws {
         let page = try await ListWindow(store: harness.makeStore(titles: 600), mode: .columns)
         #expect(try page.shownTable().usesAutomaticRowHeights == false)

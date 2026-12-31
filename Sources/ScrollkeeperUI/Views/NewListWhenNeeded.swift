@@ -56,13 +56,16 @@ private final class ListKeyboard {
     private weak var table: NSTableView?
     private var newListGetsIt = false
 
-    /// Asked while the old list is still in the window.
+    /// Asked while the old list is still in the window. When it has left already, since the list changed twice at
+    /// once, the first answer stays.
     func listLeaves() {
-        newListGetsIt = table.map { $0.window?.firstResponder === $0 } ?? false
+        guard let table, let window = table.window else { return }
+        newListGetsIt = window.firstResponder === table
     }
 
     func listShows(_ table: NSTableView) {
         self.table = table
+        defer { newListGetsIt = false }
         // The window itself has it when nothing else took it in between.
         guard newListGetsIt, let window = table.window, window.firstResponder === window else { return }
         window.makeFirstResponder(table)

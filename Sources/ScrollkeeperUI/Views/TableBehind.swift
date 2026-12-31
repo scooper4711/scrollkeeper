@@ -39,7 +39,8 @@ struct TableBehind: NSViewRepresentable {
             guard !area.isEmpty else { return nil }
             return Self.tables(in: window?.contentView).first { table in
                 guard let scrollView = table.enclosingScrollView else { return false }
-                return scrollView.convert(scrollView.bounds, to: nil).contains(area)
+                // A point more on each side: the two come here through different views, and may differ by a fraction.
+                return scrollView.convert(scrollView.bounds, to: nil).insetBy(dx: -1, dy: -1).contains(area)
             }
         }
 
