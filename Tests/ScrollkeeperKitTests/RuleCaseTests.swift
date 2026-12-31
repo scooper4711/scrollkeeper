@@ -24,6 +24,7 @@ import Testing
         expectSame(cases.dates, recorded.dates)
         expectSame(cases.search, recorded.search)
         expectSame(cases.sortKey, recorded.sortKey)
+        expectSame(cases.sharedBeginnings, recorded.sharedBeginnings)
     }
 
     /// The two spellings of é look the same, and an editor may quietly turn one into the other.

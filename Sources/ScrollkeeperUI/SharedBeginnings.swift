@@ -16,13 +16,13 @@ struct SharedBeginnings: Equatable, Sendable {
 
     private let partsByTitle: [String: Parts]
 
-    /// A title that is there twice, such as one bought in two stores, counts once. Beginnings that differ only in
-    /// case or spaces count as the same one; each title keeps its own spelling.
+    /// A title that is there twice, such as one bought in two stores, counts once. Titles and beginnings that differ
+    /// only in case or spaces count as the same one; each title keeps its own spelling.
     init(titles: some Sequence<String>) {
         var found: [String: Parts] = [:]
         for title in Set(titles) { found[title] = Self.split(title) }
         let groups = Dictionary(grouping: found.keys) { Self.comparable(found[$0]?.beginning ?? "") }
-        let shared = Set(groups.values.filter { $0.count >= Self.fewestTitles }.joined())
+        let shared = Set(groups.values.filter { Set($0.map(Self.comparable)).count >= Self.fewestTitles }.joined())
         partsByTitle = found.filter { shared.contains($0.key) }
     }
 
@@ -32,7 +32,7 @@ struct SharedBeginnings: Equatable, Sendable {
     /// Splits at the first colon before a space, or before the first number such as "#163", whichever comes first.
     /// Nil for a title with nothing before or after that place, which stays whole.
     private static func split(_ title: String) -> Parts? {
-        let colon = title.firstRange(of: ": ")
+        let colon = title.firstRange(of: /:\s/)
         let number = title.firstRange(of: /\s#[0-9]/)
         let end = min(colon?.lowerBound ?? title.endIndex, number?.lowerBound ?? title.endIndex)
         guard end < title.endIndex else { return nil }
@@ -42,7 +42,7 @@ struct SharedBeginnings: Equatable, Sendable {
         return parts.beginning.isEmpty || parts.rest.isEmpty ? nil : parts
     }
 
-    private static func comparable(_ beginning: String) -> String {
-        beginning.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    private static func comparable(_ text: String) -> String {
+        text.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 }

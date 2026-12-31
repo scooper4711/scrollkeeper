@@ -243,7 +243,7 @@ once, online or off.
     first colon or before the first number ("#163"), whichever comes first. It
     is counted in the whole library, so a title looks the same during a search
     or with a filter set. A long title takes up to two lines, with or without a
-    shared beginning. Sorting, the search and VoiceOver use the whole title.
+    shared beginning, and all it needs at the accessibility text sizes. Sorting, the search and VoiceOver use the whole title.
 6.2 The column view can be sorted by clicking a column header. The chosen sort
     order also applies to the other two views.
 6.3 A search field filters titles as the user types. It matches the title, SKU,

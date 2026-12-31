@@ -49,7 +49,7 @@ struct SharedBeginningsTests {
     }
 
     @Test func aTitleFromTwoStoresCountsOnce() {
-        let titles = maps(4) + [maps(4)[0]]
+        let titles = maps(4) + [maps(4)[0], maps(4)[1].uppercased()]
         #expect(SharedBeginnings(titles: titles).parts(of: titles[0]) == nil)
     }
 

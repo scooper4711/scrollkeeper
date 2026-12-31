@@ -44,6 +44,7 @@ final class LatestBeginnings {
 
 private struct TitleRow: View {
     @Environment(LibraryStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var textSize
     let item: LibraryTitle
     /// The title in two, when many titles share its beginning.
     let parts: SharedBeginnings.Parts?
@@ -58,11 +59,12 @@ private struct TitleRow: View {
                     Text(parts.beginning)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(isLargeText ? nil : 1)
+                        // The title below is read with it.
                         .accessibilityHidden(true)
                 }
                 Text(parts?.rest ?? item.title)
-                    .lineLimit(2)
+                    .lineLimit(isLargeText ? nil : 2)
                     .accessibilityLabel(item.title)
                 Text(details)
                     .font(.caption)
@@ -92,6 +94,9 @@ private struct TitleRow: View {
         .onHover { isHovered = $0 }
         .modifier(QuickActionMenu(item: item))
     }
+
+    /// Two lines of the accessibility sizes hold only a word or two.
+    private var isLargeText: Bool { textSize.isAccessibilitySize }
 
     private var isOutdated: Bool { store.outdatedItemIDs.contains(item.id) }
 
