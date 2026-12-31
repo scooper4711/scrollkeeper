@@ -7,7 +7,7 @@ import Testing
 /// A change of Paizo account that is cut off or meets a full disk (#185): no account ever takes another one's list for
 /// its own, and a list goes only once another account is kept.
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct InterruptedAccountChangeTests {
+@Suite(.hangLimit) struct InterruptedAccountChangeTests {
     private let harness = StoreHarness()
     private let paizo: TwoCustomerPaizo
     private var data: URL { harness.environment.dataDirectory }

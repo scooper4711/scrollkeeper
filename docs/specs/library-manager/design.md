@@ -610,7 +610,11 @@ is parked. It signs in and out through `LibraryStore`:
 - `NewListWhenNeeded` — on the Mac, shows the list or the table, and makes a new one when `LibraryStore.listNumber`
   changes: the user's search, filters or sidebar brought titles in, or the order changed. The old one leaves
   the window before the new one is made, since moving its rows among thousands of others froze the app (#226). A new list
-  scrolls to the chosen title; a new table starts at its top and keeps the column widths.
+  scrolls to the chosen title; a new table starts at its top and keeps the column widths. Either
+  gets the keyboard when the old one had it.
+- `TableBehind` — hands over the AppKit table in front of it, which SwiftUI gives no other way to. The Mac's table is
+  told there that its rows are equally high (`useOneRowHeight`), so that it doesn't keep every row it has shown, which
+  made a sort slow after a long scroll. The list isn't: its rows may differ in height.
 - `TitleDetailView` — cover, summary, metadata, editions and their files, tags.
 - `SyncStatusBar` — progress bars for catalog and artwork.
 - `SettingsView` — credentials and download folder.

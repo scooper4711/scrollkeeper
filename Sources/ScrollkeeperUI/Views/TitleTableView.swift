@@ -19,7 +19,10 @@ struct TitleTableView: View {
 
     @ViewBuilder private var content: some View {
         #if os(macOS)
-        NewListWhenNeeded(selection: selection, titles: table(of:))
+        // The Mac shows each cell on one line, whatever its text.
+        NewListWhenNeeded(selection: selection) { titles in
+            table(of: titles).background(TableBehind { $0.useOneRowHeight() })
+        }
         #else
         // An iPad held upright is narrower than the columns need; the table keeps its width and
         // scrolls sideways instead of squeezing the title off the edge.

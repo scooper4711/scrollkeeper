@@ -6,7 +6,7 @@ import Testing
 
 /// A DriveThruRPG key doesn't say whose it is: a full listing decides, by one package in common (#185).
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct DriveThruAccountChangeTests {
+@Suite(.hangLimit) struct DriveThruAccountChangeTests {
     private let harness = StoreHarness()
     private let provider = FakeProvider(library: DriveThruAccountChangeTests.first)
     private static let first = [FakeProvider.entitlement("First Book", sku: "DT1"),

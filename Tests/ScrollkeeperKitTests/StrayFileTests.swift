@@ -5,7 +5,7 @@ import Testing
 
 /// A file the user put beside a download, or into its unpacked folder, is the user's (#187).
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct StrayFileTests {
+@Suite(.hangLimit) struct StrayFileTests {
     private let harness = StoreHarness()
 
     /// Update and Download Again both call `download`.

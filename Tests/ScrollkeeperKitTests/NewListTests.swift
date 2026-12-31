@@ -7,8 +7,9 @@ import Testing
 
 /// Clearing a search froze the Mac's list for seconds and its table for minutes (#226). AppKit doesn't freeze where
 /// nobody is logged in, as on the CI Macs, so these look at what prevents it, not at the time.
+/// One after another: their windows keep the main thread busy, and between two of them the other tests get a turn.
 @MainActor
-@Suite struct NewListTests {
+@Suite(.serialized) struct NewListTests {
     private let harness = StoreHarness(account: nil)
 
     @Test func theListIsNewWhenTitlesComeInAndNotWhenTheyOnlyGo() {
@@ -78,6 +79,51 @@ import Testing
         #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== whole })
     }
 
+    @Test(arguments: [ViewMode.list, .columns])
+    func anotherOrderLeavesTheKeyboardInTheList(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        let page = try await ListWindow(store: store, mode: mode)
+        let whole = try page.shownTable()
+        page.giveKeyboard(to: whole)
+
+        for order in [SortOrder.reverse, .forward] {
+            let old = page.table
+            store.sortOrder = [KeyPathComparator(\LibraryTitle.titleSortKey, order: order)]
+            #expect(try await page.wait { page.table != nil && page.table !== old && page.tableHasKeyboard })
+        }
+    }
+
+    @Test(arguments: [ViewMode.list, .columns])
+    func clearingASearchLeavesTheKeyboardWhereItIs(in mode: ViewMode) async throws {
+        let store = harness.makeStore(titles: 600)
+        store.query.searchText = "Title 450"
+        let page = try await ListWindow(store: store, mode: mode)
+        page.giveKeyboard(to: page.searchField)
+        let found = try page.shownTable()
+
+        store.query.searchText = ""
+        #expect(try await page.wait { page.table?.numberOfRows == 600 && page.table !== found })
+        // Long enough for a list that would take the keyboard: it does so when it shows.
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(page.searchFieldHasKeyboard)
+    }
+
+    /// A table that kept every row it has shown took seconds to leave after a long scroll. If this fails on a new
+    /// macOS, see `useOneRowHeight`. Where nobody is logged in, as on the CI Macs, the rows may never be made: there
+    /// only the first line says something, and the count is proof on a Mac with a screen.
+    @Test func theTableKeepsOnlyTheRowsAroundTheVisibleOnes() async throws {
+        let page = try await ListWindow(store: harness.makeStore(titles: 600), mode: .columns)
+        #expect(try page.shownTable().usesAutomaticRowHeights == false)
+        try await page.scrollToTheEnd()
+        #expect(try page.keptRows() < 100)
+    }
+
+    /// The rows of the list may differ in height, so it must never get the table's one height.
+    @Test func theListKeepsAHeightForEachRow() async throws {
+        let page = try await ListWindow(store: harness.makeStore(titles: 600), mode: .list)
+        #expect(try page.shownTable().usesAutomaticRowHeights)
+    }
+
     /// Only the list: a table takes no selection from outside in a window nobody can see.
     @Test func theTitleChosenInASearchShowsAgainInTheWholeList() async throws {
         let store = harness.makeStore(titles: 600)
@@ -123,6 +169,8 @@ private struct ListPage: View {
 @MainActor
 private final class ListWindow {
     let model = ListModel()
+    /// Stands for the search field in the toolbar.
+    let searchField = NSTextField(frame: NSRect(x: 0, y: 0, width: 80, height: 20))
     private let window: NSWindow
 
     init(store: LibraryStore, mode: ViewMode) async throws {
@@ -130,8 +178,11 @@ private final class ListWindow {
                           backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: ListPage(model: model, mode: mode).environment(store))
+        window.contentView?.addSubview(searchField)
         window.orderBack(nil)
         try #require(await wait { self.table?.numberOfRows == store.visibleItems.count })
+        // The views look for their table in a task of their own. This one queues behind it, as a click would.
+        await Task { /* Nothing to do. */ }.value
     }
 
     isolated deinit {
@@ -144,6 +195,27 @@ private final class ListWindow {
         }
         return window.contentView.flatMap { tables(in: $0).first }
     }
+
+    /// In steps, so that every row shows on the way.
+    func scrollToTheEnd() async throws {
+        let table = try shownTable()
+        for top in stride(from: 0, to: table.bounds.height, by: 500) {
+            table.scroll(CGPoint(x: 0, y: top))
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
+    func keptRows() throws -> Int {
+        try shownTable().subviews.count { $0 is NSTableRowView }
+    }
+
+    func giveKeyboard(to view: NSView) {
+        window.makeFirstResponder(view)
+    }
+
+    var tableHasKeyboard: Bool { table != nil && window.firstResponder === table }
+    /// A field that is typed in hands the keyboard to an editor inside it.
+    var searchFieldHasKeyboard: Bool { searchField.currentEditor() != nil }
 
     func shownTable() throws -> NSTableView {
         try #require(table)

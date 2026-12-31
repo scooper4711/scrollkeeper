@@ -14,14 +14,19 @@ struct NewListWhenNeeded<Titles: View>: View {
     @ViewBuilder let titles: ([LibraryTitle]) -> Titles
     /// The store's `listNumber` that the list on screen was made for.
     @State private var shownNumber: Int?
+    #if os(macOS)
+    @State private var keyboard = ListKeyboard()
+    #endif
 
     var body: some View {
         #if os(macOS)
         ScrollViewReader { reader in
             if shownNumber == store.listNumber {
-                titles(store.visibleItems).task { await showSelection(with: reader) }
+                titles(store.visibleItems)
+                    .background(TableBehind { keyboard.listShows($0) })
+                    .task { await showSelection(with: reader) }
             } else {
-                EmptyMoment { shownNumber = store.listNumber }
+                EmptyMoment(listLeaves: keyboard.listLeaves) { shownNumber = store.listNumber }
                     .id(store.listNumber)
             }
         }
@@ -44,12 +49,40 @@ struct NewListWhenNeeded<Titles: View>: View {
 }
 
 #if os(macOS)
+/// Gives the new list the keyboard when the old one had it, so that the arrow keys still move through the titles after
+/// a sort. The search field keeps it when a search is cleared.
+@MainActor
+private final class ListKeyboard {
+    private weak var table: NSTableView?
+    private var newListGetsIt = false
+
+    /// Asked while the old list is still in the window. When it has left already, since the list changed twice at
+    /// once, the first answer stays.
+    func listLeaves() {
+        guard let table, let window = table.window else { return }
+        newListGetsIt = window.firstResponder === table
+    }
+
+    func listShows(_ table: NSTableView) {
+        self.table = table
+        defer { newListGetsIt = false }
+        // The window itself has it when nothing else took it in between.
+        guard newListGetsIt, let window = table.window, window.firstResponder === window else { return }
+        window.makeFirstResponder(table)
+    }
+}
+
 /// Nothing, in the place of the list. Says when it is in the window, which is when the old list has left it. Without
 /// waiting for that, SwiftUI takes both steps together and keeps the old list; a fixed time would only be a guess.
 private struct EmptyMoment: NSViewRepresentable {
+    /// Called while the old list is still in the window.
+    let listLeaves: @MainActor () -> Void
     let whenInWindow: @MainActor () -> Void
 
-    func makeNSView(context _: Context) -> ArrivalView { ArrivalView(whenInWindow: whenInWindow) }
+    func makeNSView(context _: Context) -> ArrivalView {
+        listLeaves()
+        return ArrivalView(whenInWindow: whenInWindow)
+    }
 
     func updateNSView(_: ArrivalView, context _: Context) { /* It says one thing, once. */ }
 

@@ -32,7 +32,7 @@ struct ParityCase: Sendable, CustomTestStringConvertible {
 }
 
 @MainActor
-@Suite(.timeLimit(.minutes(1))) struct DriveThruLibraryTests {
+@Suite(.hangLimit) struct DriveThruLibraryTests {
     private let thirdParty = FakeDriveThru.item(
         orderProductID: "9100", productID: "370048", name: "The Sunken Vault | PDF", publisherID: 77,
         filters: [("Rule System", "Pathfinder Second Edition Core"),
