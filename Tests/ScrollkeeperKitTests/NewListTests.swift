@@ -140,7 +140,7 @@ import Testing
 
     /// Far down a long list, a search or a filter showed the end of what it left (#235).
     @Test(arguments: [ViewMode.list, .columns], Narrowing.allCases)
-    fileprivate func whatIsLeftAfterALongScrollShowsFromItsStart(in mode: ViewMode, by step: Narrowing) async throws {
+    func whatIsLeftAfterALongScrollShowsFromItsStart(in mode: ViewMode, by step: Narrowing) async throws {
         let store = harness.makeStore(titles: 600)
         let page = try await ListWindow(store: store, mode: mode)
         let whole = try page.shownTable()
@@ -239,19 +239,6 @@ import Testing
         let before = store.listNumber
         change()
         #expect((store.listNumber != before) == isNew, sourceLocation: step)
-    }
-}
-
-/// What takes titles out of the list. Each leaves more than fit in the window.
-private enum Narrowing: CaseIterable {
-    case search, sidebar, filter
-
-    func apply(to query: inout LibraryQuery) {
-        switch self {
-        case .search: query.searchText = "Title 4"
-        case .sidebar: query.scope = .productLine(.adventure)
-        case .filter: query.productLines = [.adventure]
-        }
     }
 }
 #endif

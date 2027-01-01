@@ -124,4 +124,17 @@ extension StoreHarness {
         return store
     }
 }
+
+/// What takes titles out of the list. Each leaves more than fit in the window.
+enum Narrowing: CaseIterable {
+    case search, sidebar, filter
+
+    func apply(to query: inout LibraryQuery) {
+        switch self {
+        case .search: query.searchText = "Title 4"
+        case .sidebar: query.scope = .productLine(.adventure)
+        case .filter: query.productLines = [.adventure]
+        }
+    }
+}
 #endif

@@ -27,7 +27,8 @@ struct NewListWhenNeeded<Titles: View>: View {
             if shownNumber == store.listNumber {
                 titles(store.visibleItems)
                     .background(TableBehind { shownList.listShows($0) })
-                    .onChange(of: store.query) { showFirstTitle() }
+                    .onChange(of: store.query.searchText) { noteSearch() }
+                    .modifier(StartsAtFirstTitle { _ in showFirstTitle() })
                     .task { await showStart(with: reader) }
             } else {
                 EmptyMoment(listLeaves: shownList.listLeaves) { shownNumber = store.listNumber }
@@ -35,7 +36,10 @@ struct NewListWhenNeeded<Titles: View>: View {
             }
         }
         #else
-        titles(store.visibleItems)
+        ScrollViewReader { reader in
+            titles(store.visibleItems)
+                .modifier(StartsAtFirstTitle { reader.scrollTo($0, anchor: .top) })
+        }
         #endif
     }
 
@@ -46,13 +50,17 @@ struct NewListWhenNeeded<Titles: View>: View {
         await showSelection(with: reader)
     }
 
-    /// A search or a filter that only takes titles out keeps the list, and with it the place far down that it was
-    /// scrolled to. Not for a query that asks for everything again, nor for titles that a sync adds.
-    /// Asks AppKit, since a table doesn't scroll for a `ScrollViewReader`.
-    private func showFirstTitle() {
+    /// Not when a new list is on its way: that one asks `isNewSearch` itself. The scroll below happens in the same
+    /// update and doesn't read this, so their order doesn't matter.
+    private func noteSearch() {
         guard shownNumber == store.listNumber else { return }
         shownSearch = store.query.searchText
-        guard store.query != LibraryQuery() else { return }
+    }
+
+    /// For a search or a filter that only takes titles out, which keeps the list. Asks AppKit, since a table doesn't
+    /// scroll for a `ScrollViewReader`.
+    private func showFirstTitle() {
+        guard shownNumber == store.listNumber else { return }
         shownList.scrollToTop()
     }
 

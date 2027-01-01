@@ -28,7 +28,7 @@ struct TitleTableView: View {
         // scrolls sideways instead of squeezing the title off the edge.
         GeometryReader { geometry in
             ScrollView(.horizontal) {
-                table(of: store.visibleItems)
+                NewListWhenNeeded(selection: selection) { table(of: $0) }
                     .frame(width: max(Self.fullWidth, geometry.size.width), height: geometry.size.height)
             }
         }
