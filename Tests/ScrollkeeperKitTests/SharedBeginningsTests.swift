@@ -33,6 +33,21 @@ struct SharedBeginningsTests {
         #expect(parts(of: "Pathfinder Adventure Path: Sample Saga", among: numbered)?.rest == "Sample Saga")
     }
 
+    @Test(arguments: ["0-1: Sample Sea", "10-00: Sample City", "2B-1 - Sample Feast", "4-P1: Sample Market",
+                      "3-P: Sample Tide", "0-0A: Sample Horizon", "2-3"])
+    func aScenarioNumberEndsTheBeginningWithoutANumberSign(rest: String) {
+        let numbered = (1...4).map { "Pathfinder Sample Guild 1-\($0): Sample Part" }
+        #expect(parts(of: "Pathfinder Sample Guild \(rest)", among: numbered)
+            == .init(beginning: "Pathfinder Sample Guild", rest: rest))
+    }
+
+    @Test(arguments: ["2-Pack", "5-Room", "3-in-1", "2 - Two", "12"])
+    func anotherNumberStaysInTheBeginning(number: String) {
+        let titles = maps(5).map { $0.replacing("Flip-Mat", with: "\(number) Maps") }
+        #expect(SharedBeginnings(titles: titles).parts(of: titles[0])
+            == .init(beginning: "Pathfinder \(number) Maps", rest: "Sample Cellar"))
+    }
+
     @Test func aNumberSignLaterInTheRestStaysThere() {
         #expect(parts(of: "Pathfinder Flip-Mat: Sample Pack #2 Extra", among: maps(5))
             == .init(beginning: "Pathfinder Flip-Mat", rest: "Sample Pack #2 Extra"))

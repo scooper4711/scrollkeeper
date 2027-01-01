@@ -29,11 +29,12 @@ struct SharedBeginnings: Equatable, Sendable {
     /// The title in two, or nil when too few titles share its beginning.
     func parts(of title: String) -> Parts? { partsByTitle[title] }
 
-    /// Splits at the first colon before a space, or before the first number such as "#163", whichever comes first.
+    /// Splits at the first colon before a space, or before the first number such as "#163" or "4-P1", whichever comes
+    /// first. Paizo writes a scenario's number with and without the number sign.
     /// Nil for a title with nothing before or after that place, which stays whole.
     private static func split(_ title: String) -> Parts? {
         let colon = title.firstRange(of: /:\s/)
-        let number = title.firstRange(of: /\s#[0-9]/)
+        let number = title.firstRange(of: /\s(?:#[0-9]|[0-9]+[A-Z]?-(?:[0-9]+[A-Z]?|[A-Z][0-9]?)(?:[:\s]|$))/)
         let end = min(colon?.lowerBound ?? title.endIndex, number?.lowerBound ?? title.endIndex)
         guard end < title.endIndex else { return nil }
         let restStart = end == colon?.lowerBound ? title.index(after: end) : end

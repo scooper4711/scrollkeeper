@@ -3982,6 +3982,74 @@
     {
       "expected" : [
         {
+          "beginning" : "Atlas Guild",
+          "rest" : "0-1: Part 1"
+        },
+        {
+          "beginning" : "Atlas Guild",
+          "rest" : "2B-1 - Part 2"
+        },
+        {
+          "beginning" : "Atlas Guild",
+          "rest" : "4-P1: Part 3"
+        },
+        {
+          "beginning" : "Atlas Guild",
+          "rest" : "0-0A: Part 4"
+        },
+        {
+          "beginning" : "Atlas Guild",
+          "rest" : "#10-00: Part 5"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas Guild 0-1: Part 1",
+          "Atlas Guild 2B-1 - Part 2",
+          "Atlas Guild 4-P1: Part 3",
+          "Atlas Guild 0-0A: Part 4",
+          "Atlas Guild #10-00: Part 5"
+        ]
+      },
+      "name" : "a scenario number without a number sign"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas 2-Pack Maps",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas 2-Pack Maps",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas 2-Pack Maps",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas 2-Pack Maps",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas 2-Pack Maps",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas 2-Pack Maps: Cellar",
+          "Atlas 2-Pack Maps: Harbor",
+          "Atlas 2-Pack Maps: Mill",
+          "Atlas 2-Pack Maps: Tower",
+          "Atlas 2-Pack Maps: Bridge"
+        ]
+      },
+      "name" : "another number with a dash stays in the beginning"
+    },
+    {
+      "expected" : [
+        {
           "beginning" : "Atlas Flip-Mat",
           "rest" : "Cellar"
         },
