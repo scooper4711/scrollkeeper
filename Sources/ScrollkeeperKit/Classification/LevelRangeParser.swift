@@ -4,17 +4,19 @@ import ScrollkeeperFiles
 /// Reads the character levels an adventure is written for from its summary.
 enum LevelRangeParser {
     /// A volume of a longer adventure path may name the whole campaign's levels beside its own. A volume never covers
-    /// as many as ten levels, so there its own single level counts.
+    /// as many as ten levels, so there its own single level counts. It is looked for outside the range, whose last
+    /// level would be taken for one: "for 1st to 12th level characters".
     static func parse(_ text: String) -> ClosedRange<Int>? {
         let plain = TitleNormalizer.plainPunctuation(text)
-        let range = rangePatterns.lazy.compactMap { levels($0, in: plain) }.first
-        let single = levels(singlePattern, in: plain)
-        guard let range, let single, range.count >= 10 else { return range ?? single }
+        let range = rangePatterns.lazy.map { $0.captures(in: plain) }.first { levels($0) != nil }
+        guard let range, let found = levels(range) else { return levels(singlePattern.captures(in: plain)) }
+        let rest = plain.replacing(range[0], with: ". ")
+        guard found.count >= 10, let single = levels(singlePattern.captures(in: rest)) else { return found }
         return single
     }
 
-    private static func levels(_ pattern: TextPattern, in text: String) -> ClosedRange<Int>? {
-        let numbers = pattern.captures(in: text).dropFirst().compactMap { Int($0) }
+    private static func levels(_ captures: [String]) -> ClosedRange<Int>? {
+        let numbers = captures.dropFirst().compactMap { Int($0) }
         guard let low = numbers.first, let high = numbers.last, isPlausible(low, high) else { return nil }
         return low...high
     }

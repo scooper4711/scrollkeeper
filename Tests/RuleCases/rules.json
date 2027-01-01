@@ -3272,6 +3272,66 @@
     {
       "expected" : [
         1,
+        10
+      ],
+      "input" : {
+        "text" : "For 1st to 10th level characters."
+      },
+      "name" : "text: For 1st to 10th level characters."
+    },
+    {
+      "expected" : [
+        1,
+        1
+      ],
+      "input" : {
+        "text" : "A campaign for 1st to 12th level characters. Part one is for four 1st-level characters."
+      },
+      "name" : "text: A campaign for 1st to 12th level characters. Part one is for four 1st-level characters."
+    },
+    {
+      "expected" : [
+        5,
+        5
+      ],
+      "input" : {
+        "text" : "An adventure for 4 5th-level characters."
+      },
+      "name" : "text: An adventure for 4 5th-level characters."
+    },
+    {
+      "expected" : [
+        1,
+        12
+      ],
+      "input" : {
+        "text" : "For 1st to 12th level characters"
+      },
+      "name" : "text: For 1st to 12th level characters"
+    },
+    {
+      "expected" : [
+        1,
+        12
+      ],
+      "input" : {
+        "text" : "for characters of 1st to 12th level"
+      },
+      "name" : "text: for characters of 1st to 12th level"
+    },
+    {
+      "expected" : [
+        1,
+        20
+      ],
+      "input" : {
+        "text" : "for levels 1-20"
+      },
+      "name" : "text: for levels 1-20"
+    },
+    {
+      "expected" : [
+        1,
         1
       ],
       "input" : {

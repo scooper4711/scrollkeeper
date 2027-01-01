@@ -270,6 +270,13 @@ import Testing
         ("starting at 1st level and reaching 10th level at the end", 1, 10),
         ("A campaign for characters of 1st to 12th level. Part one is for four 1st-level characters.", 1, 1),
         ("A campaign for characters of 1st to 10th level. Part one is for four 1st-level characters.", 1, 1),
+        ("For 1st to 10th level characters.", 1, 10),
+        ("An adventure for 1st- to 20th-level characters.", 1, 20),
+        ("An adventure for 1st - 12th level characters.", 1, 12),
+        ("An adventure for 1 to 12 level characters.", 1, 12),
+        ("A campaign for 1st to 12th level characters. Part one is for four 1st-level characters.", 1, 1),
+        ("An adventure for 4 5th-level characters.", 5, 5),
+        ("A campaign for levels 1-20.", 1, 20),
         ("For 1st to 9th level characters. It begins with a fight for 1st-level characters.", 1, 9)
     ])
     func parsesRanges(text: String, low: Int, high: Int) {
