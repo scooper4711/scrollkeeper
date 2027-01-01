@@ -1414,6 +1414,56 @@
         ],
         "gameSystem" : "pathfinder1",
         "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "1",
+        "levelRange" : [
+          1,
+          1
+        ],
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "startingLevel" : "10-14",
+        "summary" : "An adventure for 1st-level characters.",
+        "title" : "Pathfinder Adventure Path #125: Tower of the Drowned Dead"
+      },
+      "name" : "the summary beats the starting level"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
+        "levelLabel" : "7–9",
+        "levelRange" : [
+          7,
+          9
+        ],
+        "number" : null,
+        "part" : "",
+        "productLine" : "adventurePath",
+        "season" : null,
+        "series" : ""
+      },
+      "input" : {
+        "startingLevel" : "5-9",
+        "summary" : "An adventure for 7th-level characters. For characters of 7th to 9th level.",
+        "title" : "Pathfinder Adventure Path #125: Tower of the Drowned Dead"
+      },
+      "name" : "a range in the summary beats its single level"
+    },
+    {
+      "expected" : {
+        "formats" : [
+
+        ],
+        "gameSystem" : "pathfinder1",
+        "gameSystemLabel" : "Pathfinder 1E",
         "levelLabel" : "10–14",
         "levelRange" : [
           10,
@@ -1427,10 +1477,10 @@
       },
       "input" : {
         "startingLevel" : "10-14",
-        "summary" : "An adventure for 1st-level characters.",
+        "summary" : "The adventure continues.",
         "title" : "Pathfinder Adventure Path #125: Tower of the Drowned Dead"
       },
-      "name" : "the starting level beats the summary"
+      "name" : "a summary without a level leaves the starting level"
     },
     {
       "expected" : {
@@ -3170,6 +3220,66 @@
       "name" : "text: written for four 1st-level characters"
     },
     {
+      "expected" : [
+        15,
+        15
+      ],
+      "input" : {
+        "text" : "an adventure for four 15th-level mythic characters"
+      },
+      "name" : "text: an adventure for four 15th-level mythic characters"
+    },
+    {
+      "expected" : [
+        4,
+        5
+      ],
+      "input" : {
+        "text" : "a sample adventure for four 4th- or 5th-level characters"
+      },
+      "name" : "text: a sample adventure for four 4th- or 5th-level characters"
+    },
+    {
+      "expected" : [
+        1,
+        20
+      ],
+      "input" : {
+        "text" : "covers the full range of levels from 1 to 20"
+      },
+      "name" : "text: covers the full range of levels from 1 to 20"
+    },
+    {
+      "expected" : [
+        1,
+        10
+      ],
+      "input" : {
+        "text" : "starting at 1st level and reaching 10th level at the end"
+      },
+      "name" : "text: starting at 1st level and reaching 10th level at the end"
+    },
+    {
+      "expected" : [
+        1,
+        1
+      ],
+      "input" : {
+        "text" : "A campaign for characters of 1st to 12th level. Part one is for four 1st-level characters."
+      },
+      "name" : "text: A campaign for characters of 1st to 12th level. Part one is for four 1st-level characters."
+    },
+    {
+      "expected" : [
+        1,
+        9
+      ],
+      "input" : {
+        "text" : "For 1st to 9th level characters. It begins with a fight for 1st-level characters."
+      },
+      "name" : "text: For 1st to 9th level characters. It begins with a fight for 1st-level characters."
+    },
+    {
       "expected" : null,
       "input" : {
         "text" : "A 224-page rulebook"
@@ -3198,7 +3308,10 @@
       "name" : "text: levels 8-3"
     },
     {
-      "expected" : null,
+      "expected" : [
+        4,
+        4
+      ],
       "input" : {
         "text" : "for two or three 4th-level heroes"
       },
@@ -4046,6 +4159,40 @@
         ]
       },
       "name" : "another number with a dash stays in the beginning"
+    },
+    {
+      "expected" : [
+        {
+          "beginning" : "Atlas 2b-1 Maps",
+          "rest" : "Cellar"
+        },
+        {
+          "beginning" : "Atlas 2b-1 Maps",
+          "rest" : "Harbor"
+        },
+        {
+          "beginning" : "Atlas 2b-1 Maps",
+          "rest" : "Mill"
+        },
+        {
+          "beginning" : "Atlas 2b-1 Maps",
+          "rest" : "Tower"
+        },
+        {
+          "beginning" : "Atlas 2b-1 Maps",
+          "rest" : "Bridge"
+        }
+      ],
+      "input" : {
+        "titles" : [
+          "Atlas 2b-1 Maps: Cellar",
+          "Atlas 2b-1 Maps: Harbor",
+          "Atlas 2b-1 Maps: Mill",
+          "Atlas 2b-1 Maps: Tower",
+          "Atlas 2b-1 Maps: Bridge"
+        ]
+      },
+      "name" : "a small letter makes no scenario number"
     },
     {
       "expected" : [

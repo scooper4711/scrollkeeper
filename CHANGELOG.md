@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Adventures show the levels their description names, such as 4–11 or 8. Before, many showed 1–4, 5–9 or 10–14, the
+  brackets of Paizo's store, and the level filter found the wrong ones.
 - On the Mac, clearing a search or a filter, or sorting by a column, no longer freezes the app in a long library.
 - On the Mac, when you have scrolled far down and then search, set a filter or choose something in the sidebar, the list
   starts at the first title found. Before, it could open near the end.
