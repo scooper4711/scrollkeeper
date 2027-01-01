@@ -83,14 +83,25 @@ final class DownloadsListUITests: XCTestCase {
 extension XCUIApplication {
     /// The row of a title in the library list, scrolled into view: the list builds only the rows on screen, and
     /// the demo library has more titles than fit on an iPad. Gives up after `timeout` seconds, which also have to
-    /// cover the library loading on a slow simulator.
+    /// cover the library loading on a slow simulator. A row behind an iPhone's search field, or close above it, exists
+    /// too, but isn't one to press.
     func titleRow(_ title: String, timeout: TimeInterval = 90) -> XCUIElement {
         let row = staticTexts[title]
         let deadline = Date().addingTimeInterval(timeout)
-        while !row.waitForExistence(timeout: 1), Date() < deadline {
+        while !row.waitForExistence(timeout: 1) || isTooNearSearchField(row), Date() < deadline {
             scrollDownWithoutCoasting()
         }
         return row
+    }
+
+    /// iOS itself takes no press close above a search field at the bottom of an iPhone. How close differs: less than 30
+    /// points above the field's frame on an iPhone 18 Pro, less than 26 on an iPhone SE (3rd generation), both on
+    /// iOS 27.2; the suite's ui-tests.md has the measurements. 35 is clear of both, and a caller still asserts what its
+    /// press should have done. A press lands on the row's middle. On an iPad the field is at the top, out of the way.
+    private func isTooNearSearchField(_ row: XCUIElement) -> Bool {
+        let field = searchFields.firstMatch
+        guard field.exists, field.frame.midY > frame.midY else { return false }
+        return row.frame.midY > field.frame.minY - 35
     }
 
     /// A title in the cover grid, where VoiceOver reads each cover as one button, with the line below the title (#206).
