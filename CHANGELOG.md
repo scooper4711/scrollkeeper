@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, clearing a search or a filter, or sorting by a column, no longer freezes the app in a long library.
 - When you have scrolled far down and then search, set a filter or choose something in the sidebar, your library starts
   at the first title found. Before, it could open near the end.
+- On iPhone, Accounts and Settings are straight in the More menu. They were in a menu inside it that kept closing while
+  your titles loaded.
 - In the demo library, Accounts no longer looks like your own and no longer takes a password. It says that this is the
   demo, and offers to leave it.
 - VoiceOver reads each cover in the grid as one button, with its title, whether it is selected, and whether it is

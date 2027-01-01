@@ -1,6 +1,6 @@
 import XCTest
 
-/// The accounts on iPad (#149): the Settings menu's Accounts… opens the shared Accounts sheet, and Sign Out… asks
+/// The accounts on iPad and iPhone (#149): the menu's Accounts… opens the shared Accounts sheet, and Sign Out… asks
 /// first, then signs out of that account alone.
 final class AccountsUITests: XCTestCase {
     override func setUp() {
@@ -54,7 +54,7 @@ final class AccountsUITests: XCTestCase {
 }
 
 extension XCUIApplication {
-    /// Opens the demo library, then the Accounts sheet from the Settings menu.
+    /// Opens the demo library, then the Accounts sheet from the menu that has it.
     func openDemoAccounts() {
         let tryDemo = buttons["Try the Demo Library"]
         XCTAssertTrue(tryDemo.waitForExistence(timeout: 30), "the sign-in screen offers no demo")
@@ -62,16 +62,16 @@ extension XCUIApplication {
         XCTAssertTrue(titleRow("Sample Creature Rulebook").exists, "the demo library didn't load")
         openSettingsMenu()
         let accounts = buttons["Accounts…"]
-        XCTAssertTrue(accounts.waitForExistence(timeout: 10), "the Settings menu has no Accounts…")
+        XCTAssertTrue(accounts.waitForExistence(timeout: 10), "the menu has no Accounts…")
         accounts.tap()
         XCTAssertTrue(navigationBars["Accounts"].waitForExistence(timeout: 10), "Accounts… opened no sheet")
     }
 
-    /// Opens the Settings menu, which an iPhone has inside its More menu.
+    /// Opens the menu with Accounts… and Settings…: an iPad's Settings button, an iPhone's More.
     func openSettingsMenu() {
-        let settings = buttons["Settings"].firstMatch
-        if !settings.exists { buttons["More"].firstMatch.tap() }
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), "there is no Settings menu")
-        settings.tap()
+        let menu = UIDevice.current.userInterfaceIdiom == .phone ? "More" : "Settings"
+        let button = buttons[menu].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "there is no \(menu) menu")
+        button.tap()
     }
 }

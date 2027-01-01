@@ -28,7 +28,7 @@ once, online or off.
 1.1 The accounts use the Tableside Toolkit's shared account settings
     (tabletop-kit `TablesideAccounts`): on the Mac an Accounts tab in Settings
     (⌘,), on iPad and iPhone an Accounts sheet opened from "Accounts…" in the
-    Settings menu. The Paizo store is the "Paizo Library Account", apart from
+    iPad's Settings menu or the iPhone's More menu. The Paizo store is the "Paizo Library Account", apart from
     paizo.com's Organized Play sign-in. Each account shows whether it is signed
     in, with Sign In…, Update Password… (Update Application Key…) and Sign Out…. The app
     never asks for a sign-in at launch.
@@ -398,7 +398,8 @@ once, online or off.
 10.9 The iPad app runs on the iPhone too (iOS 18 or later), one screen at a
      time: the scopes, then the library. The bar holds the title, the
      filters, the downloads and a menu with the view (covers or list), Check
-     for New Titles and Settings. The columns view needs more width than a
+     for New Titles, Accounts… and Settings…, none of them in a submenu, since
+     iOS closes those while titles load. The columns view needs more width than a
      phone has, so the list shows instead. Choosing a title opens its details
      as a sheet; closing it clears the choice, so the same title opens again.
      The downloads list stays a popover.
