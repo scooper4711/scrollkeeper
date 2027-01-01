@@ -7,6 +7,7 @@ struct CoverGridView: View {
     @Binding var selection: LibraryTitle.ID?
     /// Clicking a cover takes the keyboard from the search field, so Space previews (`SpacePreview`).
     @FocusState private var isFocused: Bool
+    @State private var position = ScrollPosition(idType: LibraryTitle.ID.self)
 
     private let columns = [GridItem(.adaptive(minimum: 140, maximum: 190), spacing: 18, alignment: .top)]
 
@@ -22,6 +23,8 @@ struct CoverGridView: View {
             }
             .padding(18)
         }
+        .scrollPosition($position)
+        .modifier(StartsAtFirstTitle { _ in position.scrollTo(edge: .top) })
         .focusable()
         .focusEffectDisabled()
         .focused($isFocused)

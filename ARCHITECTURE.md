@@ -146,6 +146,13 @@ A subsystem isn't always a module: six of the eight are in `ScrollkeeperKit`, an
 | Sharing | the lists for other apps | Library, Screens | main actor; writes run behind it |
 | Demo | a temporary folder | Library | anywhere |
 
+### Screens
+
+- **`StartsAtFirstTitle`** takes the covers, the list and the columns to the first title after a search, a filter or a
+  choice in the sidebar. It listens to the query, not to the titles, so a sync moves nothing.
+- **`NewListWhenNeeded`** makes the Mac a new list when titles come back or the order changes, since AppKit is slow to
+  move thousands of rows. Only there the chosen title is then shown; iPhone, iPad and the covers stay where they are.
+
 ### Library
 
 `LibraryStore` is the one object the views watch. Its extensions are split by task but share one state. An arrow means

@@ -39,8 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventures show the levels their description names, such as 4–11 or 8. Before, many showed 1–4, 5–9 or 10–14, the
   brackets of Paizo's store, and the level filter found the wrong ones.
 - On the Mac, clearing a search or a filter, or sorting by a column, no longer freezes the app in a long library.
-- On the Mac, when you have scrolled far down and then search, set a filter or choose something in the sidebar, the list
-  starts at the first title found. Before, it could open near the end.
+- When you have scrolled far down and then search, set a filter or choose something in the sidebar, your library starts
+  at the first title found. Before, it could open near the end.
 - In the demo library, Accounts no longer looks like your own and no longer takes a password. It says that this is the
   demo, and offers to leave it.
 - VoiceOver reads each cover in the grid as one button, with its title, whether it is selected, and whether it is
