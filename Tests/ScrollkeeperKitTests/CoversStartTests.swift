@@ -24,8 +24,11 @@ import Testing
 
     @Test func clearingASearchAndTitlesASyncAddsLeaveTheCoversWhereTheyAre() async throws {
         let store = harness.makeStore(titles: 600)
-        store.query.searchText = "Title 4"
         let page = try await CoversWindow(store: store)
+        try await page.scrollToTheEnd()
+        // In the open window, so that the covers were sent to their top before.
+        store.query.searchText = "Title 4"
+        #expect(try await page.wait { page.top == 0 })
         let found = page.height
         try await page.scrollToTheEnd()
         let end = page.top
