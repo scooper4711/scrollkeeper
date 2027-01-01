@@ -321,9 +321,12 @@ once, online or off.
     Paizo Printables packs record their series, season and pack number, read
     from the store name when there is one, since not every download name
     carries the season.
-7.5 The level range an adventure is written for is recorded: from the
-    storefront's starting level when it gives one, otherwise from the title or
-    summary.
+7.5 The level range an adventure is written for is recorded: from the title or
+    summary when one names it, otherwise from the storefront's starting level.
+    That is a bracket of the store's search (1-4, 5-9, 10-14), so it can be
+    wider than the adventure or end before it does.
+    When a summary names both a range of ten levels or more and a single level,
+    the range is the whole campaign's, and the single level counts.
 7.6 The file formats of a title (PDF, ZIP, ePub) are recorded.
 7.7 In a title's details the user can choose its product type and game system
     in place of the automatic ones. The menus mark the automatic value, and

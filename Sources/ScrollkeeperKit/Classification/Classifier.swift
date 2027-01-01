@@ -29,9 +29,9 @@ public struct Classifier: Sendable {
             )
         )
         result.formats = input.formats
-        result.levelRange = LevelRangeParser.parseField(input.metadata.startingLevel)
-            ?? LevelRangeParser.parse(title)
+        result.levelRange = LevelRangeParser.parse(title)
             ?? LevelRangeParser.parse(input.metadata.summary)
+            ?? LevelRangeParser.parseField(input.metadata.startingLevel)
         applySeries(to: &result, title: title, storeName: TitleNormalizer.plainPunctuation(input.metadata.name))
         return result
     }

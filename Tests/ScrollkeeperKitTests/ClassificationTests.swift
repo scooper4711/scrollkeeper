@@ -193,11 +193,17 @@ import Testing
         #expect(classify("Pathfinder Society Quest: Fane of Fangs (PFRPG)").number == nil)
     }
 
-    @Test func prefersTheStorefrontStartingLevelOverTheSummary() {
-        var metadata = Fixtures.metadata(sku: "S", summary: "An adventure for 1st-level characters.")
-        metadata.startingLevel = "10-14"
-        #expect(classify("Pathfinder Adventure Path #125: Tower of the Drowned Dead", metadata: metadata)
-            .levelRange == 10...14)
+    /// Paizo's Starting Level is a bracket of its store's search: 1-4 also for an adventure from level 4 to 11.
+    @Test(arguments: [
+        ("A long journey for 4th- to 11th-level characters.", "1-4", 4...11),
+        ("A sample adventure for four 8th-level characters.", "5-9", 8...8),
+        ("\"Sample Echo,\" an adventure for 7th-level characters\nFor characters of 7th to 9th level", "5-9", 7...9),
+        ("The adventure continues.", "10-14", 10...14)
+    ])
+    func prefersTheSummaryOverTheStorefrontStartingLevel(summary: String, field: String, levels: ClosedRange<Int>) {
+        var metadata = Fixtures.metadata(sku: "S", summary: summary)
+        metadata.startingLevel = field
+        #expect(classify("Pathfinder Adventure Path #125: Sample", metadata: metadata).levelRange == levels)
     }
 
     @Test func readsLevelFromSummaryAndKeepsFormats() {
@@ -255,13 +261,23 @@ import Testing
         ("Pathfinder Society Scenario for Levels 5-8", 5, 8),
         ("Tier 1\u{2013}5", 1, 5),
         ("a deadly dungeon for 5th-level characters", 5, 5),
-        ("written for four 1st-level characters", 1, 1)
+        ("written for four 1st-level characters", 1, 1),
+        ("an adventure for four not-too-tidy 1st-level characters", 1, 1),
+        ("an adventure for four 15th-level mythic characters", 15, 15),
+        ("a sample adventure for four 4th- or 5th-level characters", 4, 5),
+        ("covers the full range of levels from 1 to 20", 1, 20),
+        ("made for four characters, starting at 10th level and growing until they reach 20th level", 10, 20),
+        ("starting at 1st level and reaching 10th level at the end", 1, 10),
+        ("A campaign for characters of 1st to 12th level. Part one is for four 1st-level characters.", 1, 1),
+        ("A campaign for characters of 1st to 10th level. Part one is for four 1st-level characters.", 1, 1),
+        ("For 1st to 9th level characters. It begins with a fight for 1st-level characters.", 1, 9)
     ])
     func parsesRanges(text: String, low: Int, high: Int) {
         #expect(LevelRangeParser.parse(text) == low...high)
     }
 
-    @Test(arguments: ["A 224-page rulebook", "levels 30-40", "for 99th-level characters", "levels 8-3"])
+    @Test(arguments: ["A 224-page rulebook", "levels 30-40", "for 99th-level characters", "levels 8-3",
+                      "a tower with 3 or 4 levels", "a cave of 2 to 3 levels"])
     func ignoresTextWithoutPlausibleLevels(text: String) {
         #expect(LevelRangeParser.parse(text) == nil)
     }
