@@ -192,7 +192,8 @@ struct LibraryWindow: View {
     }
 
     /// An iPhone's bar has room for the title and two buttons; the rest is in a menu. Choosing a title opens its
-    /// details there, so it has no Details button.
+    /// details there, so it has no Details button. Nothing is in a submenu: iOS closed one each time a running sync
+    /// listed more titles, while the menu itself stays open.
     @ToolbarContentBuilder private var phoneToolbar: some ToolbarContent {
         ToolbarItem { FilterButton(pulse: filterPulse, showsSheet: showsFiltersAsSheet) }
         ToolbarItem { DownloadsButton() }
@@ -204,7 +205,7 @@ struct LibraryWindow: View {
                     }
                 }
                 refreshButton
-                settingsButton
+                Section { settingsItems }
             } label: {
                 Label("More", systemImage: "ellipsis")
             }
@@ -251,14 +252,18 @@ struct LibraryWindow: View {
         .help("Check your stores for titles added since the last sync")
     }
 
-    /// The iPad and iPhone stand-in for the Mac's Settings window: the accounts, and the other settings.
     private var settingsButton: some View {
         Menu {
-            Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
-            Button { showSettings = true } label: { Label("Settings…", systemImage: "gearshape") }
+            settingsItems
         } label: {
             Label("Settings", systemImage: "gearshape")
         }
+    }
+
+    /// The iPad and iPhone stand-in for the Mac's Settings window: the accounts, and the other settings.
+    @ViewBuilder private var settingsItems: some View {
+        Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
+        Button { showSettings = true } label: { Label("Settings…", systemImage: "gearshape") }
     }
 
     private var title: String {

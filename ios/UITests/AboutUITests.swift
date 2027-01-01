@@ -14,7 +14,7 @@ final class AboutUITests: XCTestCase {
         XCTAssertTrue(downloads.waitForExistence(timeout: 30), "the library didn't open")
         app.openSettingsMenu()
         let open = app.buttons["Settings…"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10), "the Settings menu has no Settings…")
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "the menu has no Settings…")
         open.tap()
         let about = app.buttons["About Scrollkeeper"]
         XCTAssertTrue(about.waitForExistence(timeout: 10), "Settings has no About Scrollkeeper")
