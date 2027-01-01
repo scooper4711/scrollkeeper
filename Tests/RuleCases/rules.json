@@ -3272,6 +3272,23 @@
     {
       "expected" : [
         1,
+        1
+      ],
+      "input" : {
+        "text" : "A campaign for characters of 1st to 10th level. Part one is for four 1st-level characters."
+      },
+      "name" : "text: A campaign for characters of 1st to 10th level. Part one is for four 1st-level characters."
+    },
+    {
+      "expected" : null,
+      "input" : {
+        "text" : "a tower with 3 or 4 levels"
+      },
+      "name" : "text: a tower with 3 or 4 levels"
+    },
+    {
+      "expected" : [
+        1,
         9
       ],
       "input" : {

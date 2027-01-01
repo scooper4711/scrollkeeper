@@ -269,13 +269,15 @@ import Testing
         ("made for four characters, starting at 10th level and growing until they reach 20th level", 10, 20),
         ("starting at 1st level and reaching 10th level at the end", 1, 10),
         ("A campaign for characters of 1st to 12th level. Part one is for four 1st-level characters.", 1, 1),
+        ("A campaign for characters of 1st to 10th level. Part one is for four 1st-level characters.", 1, 1),
         ("For 1st to 9th level characters. It begins with a fight for 1st-level characters.", 1, 9)
     ])
     func parsesRanges(text: String, low: Int, high: Int) {
         #expect(LevelRangeParser.parse(text) == low...high)
     }
 
-    @Test(arguments: ["A 224-page rulebook", "levels 30-40", "for 99th-level characters", "levels 8-3"])
+    @Test(arguments: ["A 224-page rulebook", "levels 30-40", "for 99th-level characters", "levels 8-3",
+                      "a tower with 3 or 4 levels", "a cave of 2 to 3 levels"])
     func ignoresTextWithoutPlausibleLevels(text: String) {
         #expect(LevelRangeParser.parse(text) == nil)
     }

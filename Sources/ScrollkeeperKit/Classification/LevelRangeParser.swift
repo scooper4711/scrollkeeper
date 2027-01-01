@@ -33,7 +33,7 @@ enum LevelRangeParser {
 
     private static let ordinal = #"(\d{1,2})(?:st|nd|rd|th)?"#
     private static let rangePatterns = [
-        TextPattern(ordinal + #"[\s-]*(?:-|through|to|or)[\s-]*"# + ordinal + #"[\s-]+level"#),
+        TextPattern(ordinal + #"[\s-]*(?:-|through|to|or)[\s-]*"# + ordinal + #"[\s-]+level\b"#),
         TextPattern(#"\b(?:levels?|tiers?)\s+(?:from\s+)?(\d{1,2})\s*(?:-|to|through)\s*(\d{1,2})\b"#),
         TextPattern(#"\bstarting at "# + ordinal + #" level and [^.]{0,60}?\breach(?:ing)? "# + ordinal + #" level"#)
     ]
